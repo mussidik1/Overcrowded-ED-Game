@@ -53,6 +53,7 @@ const SEAT = new Map();   // waiting-room seats stay put: patient id -> seat num
 
 /* Status icons, drawn in an 18-unit box around 0,0. The floor plan and the help sheet share them. */
 const ICO = {
+  ecg: '<path d="M-9 1 h4 l2 -7 l3 13 l2.5 -9 l1.5 3 h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',   // v0.34: an ECG waiting for the attending's signature
   steth: '<path d="M-6 -8 v5.5 a4.5 4.5 0 0 0 9 0 V-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M-1.5 2 v2 a4 4 0 0 0 8 0 v-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6.5" cy="0.6" r="2.3" fill="currentColor"/>',
   orders: '<rect x="-6.5" y="-7" width="13" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="-3" y="-9.3" width="6" height="3.6" rx="1.2" fill="currentColor"/><path d="M-3.5 -1.5 h7 M-3.5 2 h7 M-3.5 5.3 h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
   decide: '<text y="6.6" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">?</text>',

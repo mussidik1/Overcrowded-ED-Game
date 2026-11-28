@@ -68,7 +68,9 @@ G.train = null;
   for (let i = 0; i < 220; i++) OC.step(0.1);
   assert((G.stats.md.ecgFalse || 0) === f0 + 1, 'on an ECG with no STEMI, cardiology stands the cath lab down after 20 minutes and it counts'); }
 { const p = CAP('cwp'); p.ecgs = [{ src: 'ems', read: 'Normal sinus rhythm, rate 80', t: G.t, pick: null, tSign: null, done: false }];
-  assert(OC.ecgSign(p.id, 'repeat').ok, 'an ambulance ECG can be signed Repeat ECG on Arrival'); OC.settleEcg(p);
+  assert(!OC.ecgSign(p.id, 'repeat').ok, 'once the patient is in a room, Repeat ECG on Arrival is no longer offered (R5.14-13)');
+  p.loc = 'wall';
+  assert(OC.ecgSign(p.id, 'repeat').ok, 'an ambulance ECG can be signed Repeat ECG on Arrival before the patient is roomed'); OC.settleEcg(p);
   assert((G.stats.md.ecgRight || 0) >= 1, 'Repeat on an ECG with no STEMI is a right call'); }
 { OC.newGame('med', 52, { mode: 'md' }); let t = 0, q = 0;
   while (!OC.G.over) { OC.step(0.1); t += 0.1; if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); if (t >= 2) { t = 0; OC.mdPlay({ budget: 2, acc: 1, line: 1 }); } }
@@ -76,3 +78,12 @@ G.train = null;
   assert(q && q.signed >= 10 && q.right === q.signed && !q.miss && !q.falseCath, `a perfect attending signs every ECG right (${q && q.signed} signed)`); }
 { OC.newGame('med', 53, {}); for (let i = 0; i < 1500; i++) OC.step(0.1);
   assert(Object.values(OC.G.pts).every(p => !p.ecgs || !p.ecgs.length), 'the charge nurse signs no ECGs (the reading shows instead)'); }
+// R5.14-06: a STEMI patient's ECGs are one decision; Repeat ECG on Arrival and then STEMI is right (late), not a miss
+OC.newGame('med', 54, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;
+{ const p = CAP('stemi'); p.loc = 'wall'; p.ecgs = [{ src: 'ems', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
+  OC.ecgSign(p.id, 'repeat'); p.loc = 'room'; p.ecgs.push({ src: 'ed', read: p.find.ecg, t: G.t + 8, pick: null, tSign: null, done: false }); OC.ecgSign(p.id, 'stemi');
+  const lit0 = G.lit || 0; OC.settleEcg(p);
+  assert((G.stats.md.ecgRight || 0) === 1 && !(G.stats.md.ecgMiss) && (G.lit || 0) === lit0, 'Repeat ECG on Arrival, then STEMI on the department ECG: right, scored once, no legal risk'); }
+{ const p = CAP('stemi'); p.ecgs = [{ src: 'ed', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }]; OC.ecgSign(p.id, 'no');
+  const lit0 = G.lit || 0; OC.settleEcg(p);
+  assert((G.lit || 0) - lit0 === 5, `a STEMI signed No STEMI adds 5 legal risk, like a missed must-not-miss diagnosis (${(G.lit || 0) - lit0})`); }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lKi1o5JaL/wpCCR3dQUUMtV0tUulMl1lQ3Iszturm+0=' 'sha256-fA60EY7cWKcMU3QT1TYnG6pO0oVztiNNyCkmNoAoMfQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7XvPwlskv8GnNAXz2UbNVnCeu0dCayl/WtUXOx5jzLQ=' 'sha256-Zv293wJrteoX5oJqcZo/TlFzmCEpA/gfhidc57d/kb8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1233,7 +1233,7 @@ svg.ecg { display: block; width: 100%; height: auto; }
 .ecg-cal { fill: none; stroke: #141414; stroke-width: .32; } .ecg-sep { stroke: #141414; stroke-width: .3; }
 .ecg-t { font: 700 3.6px var(--ui); fill: #141414; }
 .ecg-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; } .ecg-btns .big { flex: 1 1 140px; min-height: 44px; }
-#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { overflow: auto; place-items: start center; }
+#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { display: block; overflow: auto; }   /* R5.14-05: starts at lead I and scrolls; never centred past the left edge */
 #viewer.vw-ecg svg.ecg.big { width: max(100%, 1100px); max-width: none; }
 #viewer.vw-ecg .vw-cap .big { margin-top: 8px; min-height: 44px; }
 
@@ -4975,7 +4975,7 @@ const ecgPending = p => (p && p.ecgs || []).find(e => !e.pick) || null;
 function ecgSign(pid, pick) {
   const p = pt(pid), e = ecgPending(p);
   if (!e) return { ok: false, why: 'No ECG waiting for a signature' };
-  if (!ECG_PICK[pick] || (pick === 'repeat' && e.src !== 'ems')) return { ok: false, why: 'Pick STEMI or No STEMI' };
+  if (!ECG_PICK[pick] || (pick === 'repeat' && (e.src !== 'ems' || p.loc === 'room'))) return { ok: false, why: 'Pick STEMI or No STEMI' };
   e.pick = pick; e.tSign = G.t; const S = G.stats.md; S.ecgSigned = (S.ecgSigned || 0) + 1;
   if (pick === 'repeat' && !p.wk.includes('ecg')) { if (p.loc === 'enroute') p.ecgRepeat = true; else p.ecgRepeatDue = G.t + 8; }
   if (pick === 'stemi') { if (!ecgStemi(p)) e.cathOff = G.t + 20; note(`Cath lab activated for ${label(p)}.`); }
@@ -4998,7 +4998,19 @@ function ecgTick(p) {
   for (const e of p.ecgs || []) if (e.cathOff && !e.done && G.t >= e.cathOff) { toast(`Cardiology read ${label(p)}'s ECG: no STEMI. The cath lab stands down.`, 'bad'); ecgScore(p, e); }
   if (p.ecgRepeatDue && G.t >= p.ecgRepeatDue && p.loc === 'room') { delete p.ecgRepeatDue; ecgRead(p); }
 }
-const settleEcg = (p, end) => { if (p && p.ecgs) for (const e of p.ecgs) ecgScore(p, e, end); };
+/* R5.14-06: a STEMI patient's ECGs are one decision (the ambulance's and the department's): scored once, on the first STEMI or No STEMI.
+   Repeat ECG on Arrival and then STEMI is right but late; a miss weighs like a missed must-not-miss diagnosis (5 legal risk). */
+function ecgStemiScore(p, end) {
+  const L = p.ecgs.filter(e => !e.done); if (!L.length) return; L.forEach(e => { e.done = true; });
+  const S = G.stats.md, first = p.ecgs.find(e => e.pick === 'stemi' || e.pick === 'no');
+  if (!first && end && L.every(e => G.t - e.t < 10)) return;   // done in the last ten minutes: a sign-out
+  if (first && first.pick === 'stemi') { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (p.ecgs.indexOf(first) > 0 || first.tSign - p.ecgs[0].t > 10) care(-4, 'ecg', p); return; }
+  if (first) S.ecgMiss = (S.ecgMiss || 0) + 1; else S.ecgUnsigned = (S.ecgUnsigned || 0) + 1;
+  care(-20, 'ecg', p); litAdd(5, first ? 'signed a STEMI ECG as No STEMI' : 'never signed an ECG that showed a STEMI', p);
+  mm(70, first ? `${p.name}'s ECG showed a STEMI: you signed No STEMI` : `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true);
+  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: (first || p.ecgs[0]).read, pick: first ? first.pick : null, src: (first || p.ecgs[0]).src });
+}
+const settleEcg = (p, end) => { if (!p || !p.ecgs) return; if (ecgStemi(p)) ecgStemiScore(p, end); else for (const e of p.ecgs) ecgScore(p, e, end); };
 function crash(p) {
   const waited = Math.round(G.t - (p.tTriage != null ? p.tTriage : p.tArrive)), shown = vEsi(p);
   const why = p.esiT != null ? `Under-triaged as ESI ${shown} and never rechecked`
@@ -7074,7 +7086,6 @@ function myLeft(p) { const me = E.staff(g().me), k = me && me.q[0]; return k && 
 /* What a room needs next: t = words, c = tone, i = the icon the floor plan shows. */
 function nextStep(p, r, G) {
   const pv = p.prov ? E.staff(p.prov) : null, nm = pv ? (isMe(pv) ? 'You' : esc(pv.short)) : '';
-  if (MD() && !G.train && E.ecgPending(p)) return { t: 'ECG: needs your signature', c: 'n-act fl', i: 'decide' };   // v0.34
   if (MD() && p.prov === G.me && !p.mine && p.ev === 'none' && !p.arrest) return { t: 'On your list: see them', c: 'n-act fl', i: 'steth' };   // R1.13-01
   if (mine(p) && !p.arrest) {
     if (p.ev === 'q') return { t: 'In your line', c: 'n-wait', i: 'steth' };
@@ -7089,6 +7100,7 @@ function nextStep(p, r, G) {
   if (p.bleed === 'mtp' && !p.bb && p.dsp === 'none') return mtpHid(p) ? { t: 'Unstable: pale and fast', c: 'n-bad fl', i: 'alert' } : { t: p.shock ? 'SHOCK: activate MTP' : 'Bleeding: activate MTP', c: 'n-bad fl', i: 'blood' };
   if (!E.zoneNurses(r.z).length && !(E.isBoarder(p) && hasHold())) return { t: 'No nurse!', c: 'n-bad fl', i: 'nurse' };
   if (p.sitter && !r.safe && !p.sitBy) return { t: 'Needs a sitter', c: 'n-bad fl', i: 'eye' };
+  if (MD() && !G.train && E.ecgPending(p)) return { t: 'ECG: needs your signature', c: 'n-act fl', i: 'ecg' };   // v0.34; below a code, bleeding, no nurse (R5.14-02)
   switch (p.dsp) {
     case 'ready': return { t: 'Ready: discharge', c: 'n-go fl', i: 'home' };
     case 'watch': return { t: `Watch until ${E.clock(p.due)}`, c: 'n-wait', i: 'wait' };
@@ -7683,6 +7695,7 @@ function ecgSVG(read, seed, cls) {
   const pid = 'ecgg' + (ecgSVG.n = (ecgSVG.n || 0) + 1);
   return `<svg class="ecg ${cls || ''}" viewBox="0 0 258 128" role="img" aria-label="12-lead ECG"><defs><pattern id="${pid}m" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1,0 V1 H0" class="ecg-g1"/></pattern><pattern id="${pid}M" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#${pid}m)"/><path d="M5,0 V5 H0" class="ecg-g5"/></pattern></defs><rect width="258" height="128" class="ecg-bg"/><rect width="258" height="128" fill="url(#${pid}M)"/>${body}</svg>`;
 }
+const ecgBtns = (p, e) => `<button type="button" class="big bad" data-act="ecgSign" data-arg="${p.id}|stemi">STEMI</button><button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|no">No STEMI</button>${e.src === 'ems' && p.loc !== 'room' ? `<button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|repeat">Repeat ECG on Arrival</button>` : ''}`;
 const ecgSeed = (p, e) => `${p.id}|${Math.round((e && e.t) || 0)}`;
 // What the ECG block shows: on the attending's regular shift, the tracing to sign (no reading); otherwise the tracing and its reading.
 function ecgBlock(p) {
@@ -7692,7 +7705,7 @@ function ecgBlock(p) {
     const src = e.src === 'ems' ? `sent ahead by ${esc(p.unit || 'the ambulance crew')}` : 'done here';
     return `<div class="ecgbox${pend ? ' need' : ''}"><div class="ecg-h"><b>12-lead ECG</b> · ${src}${pend ? ' · <span class="ecg-sig">Requires Physician Signature</span>' : ` · Signed: <b>${esc(E.ECG_PICK[e.pick])}</b>`}</div>`
       + `<button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|${i}" aria-label="Open the ECG full screen">${ecgSVG(e.read, ecgSeed(p, e))}</button>`
-      + (pend ? `<div class="ecg-btns"><button type="button" class="big bad" data-act="ecgSign" data-arg="${p.id}|stemi">STEMI</button><button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|no">No STEMI</button>${e.src === 'ems' ? `<button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|repeat">Repeat ECG on Arrival</button>` : ''}</div><p class="hint" style="margin:0">Your read is your signature. STEMI activates the cath lab.</p>` : '')
+      + (pend ? `<div class="ecg-btns">${ecgBtns(p, e)}</div><p class="hint" style="margin:0">Your read is your signature. STEMI activates the cath lab.</p>` : '')
       + `</div>`;
   }
   const w = p.work && p.work.ecg;
@@ -7704,9 +7717,9 @@ function openEcg(pid, i) {
   const sign = MD() && !(E.G && E.G.train), e = i >= 0 ? (p.ecgs || [])[i] : null, read = e ? e.read : p.find.ecg; if (!read) return;
   closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '12-lead ECG');
   const cap = sign ? (e && e.pick ? `Signed: ${esc(E.ECG_PICK[e.pick])}` : 'Requires Physician Signature') : esc(read);
-  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big')}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, 10 mm/mV</div><div class="vw-f">${cap}</div><button type="button" class="big" data-vw="x">Close</button></div>`;
-  v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); });
-  document.body.appendChild(v); U.viewer = { pid, ecg: i };
+  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big')}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, 10 mm/mV</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); const b = ev.target.closest('[data-act="ecgSign"]'); if (b) { ev.stopPropagation(); ACT.ecgSign(b.dataset.arg); closeViewer(); render(); } });
+  document.body.appendChild(v); U.viewer = { pid, ecg: i }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0;
 }
 function closeViewer() { const v = document.getElementById('viewer'); if (v) v.remove(); U.viewer = null; }
 /* The named tests a card shows: the attending's own orders, or (for the charge nurse) what the provider ordered. */
@@ -9130,6 +9143,10 @@ function needList(G) {
       if (pr) out.push({ k: 'room', id: r.id, pid: p.id, pr: pr + ve(p) / 10, s: E.roomName(r.id), what: `${E.roomName(r.id)}: ${ns.t.replace(/<[^>]+>/g, '').replace(/ · $/, '')}` });
     } else if (!md && r.st === 'dirty' && !r.closed && G.evsQ.indexOf(r.id) < 0) out.push({ k: 'dirty', id: r.id, pr: 8, s: E.roomName(r.id), what: `${E.roomName(r.id)} is dirty` });
   }
+  if (md && !G.train) for (const p of E.active()) if (E.ecgPending(p) && !out.some(x => x.pid === p.id && /ECG/.test(x.what))) {   // R5.14-03: ECGs anywhere (triage, the wall, en route, other doctors' rooms)
+    const where = p.loc === 'room' ? E.roomName(p.room) : p.loc === 'enroute' ? `${p.unit || 'Ambulance'}, en route` : p.loc === 'wall' ? `${p.unit || 'EMS'} at the bay` : p.loc === 'triage' ? 'Triage' : 'Waiting room';
+    out.push({ k: 'pt', id: 'ecg-' + p.id, pid: p.id, pr: 3.6, s: where, what: `${where}: ECG needs your signature (${p.name})` });
+  }
   if (!md) {
     for (const p of E.active()) {
       if (p.loc !== 'wall') continue;
@@ -9770,7 +9787,7 @@ function realTxt(R) {
 }
 function reportHTML(R, ledger, at) {
   const L = E.LEVELS[R.level], led = ledger || g().ledger;
-  const LED = { md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
+  const LED = { ecg: 'ECGs you signed', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
   const rows = Object.entries(led).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${LED[k] || k}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${Math.round(v)}</td></tr>`).join('');
   const t = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' ? 'Attending shift summary' : 'Shift summary'}</h2>${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}. Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
@@ -9793,7 +9810,7 @@ function mdDeptHTML(R, t) {
   return `<h4>The department</h4><table>${t('Arrived this shift', R.seen)}${t('Died in the department', R.expired || 0)}${t('Discharged home', R.dc)}${t('Admitted upstairs', R.adm)}${t('To the OR or cath lab', R.proc)}${t('Transferred out', R.tx)}${t('Left without being seen', R.lwbs)}${t('72-hour returns', R.returns)}${t(`Still in the ED at ${E.clock(E.LEVELS[R.level] ? E.LEVELS[R.level].shift : 720)}`, R.left)}${t('Alert time goals met', `${R.goalsMet} of ${R.goalsMet + R.goalsMiss}`)}</table>`;
 }
 /* v0.25: how the shift went in each of the four scores, with what moved each one most. */
-const SC_TAGS = { clinical: ['md', 'orders', 'harm', 'dispo', 'gray', 'blood', 'safety', 'returns', 'box', 'boxn', 'consult', 'sitter', 'goals', 'ratio', 'uncovered', 'waiting'], admin: ['admin', 'divert', 'wall', 'flow', 'staffing', 'lwbs', 'ama', 'hall', 'chair', 'transfer', 'experience'] };
+const SC_TAGS = { clinical: ['md', 'ecg', 'orders', 'harm', 'dispo', 'gray', 'blood', 'safety', 'returns', 'box', 'boxn', 'consult', 'sitter', 'goals', 'ratio', 'uncovered', 'waiting'], admin: ['admin', 'divert', 'wall', 'flow', 'staffing', 'lwbs', 'ama', 'hall', 'chair', 'transfer', 'experience'] };
 /* v0.28: the attending's accuracy, legal risk, and the diagnoses missed. */
 function litHTML(R) {
   if (R.mode !== 'md' || R.acc == null) return '';
@@ -10163,6 +10180,7 @@ const SEAT = new Map();   // waiting-room seats stay put: patient id -> seat num
 
 /* Status icons, drawn in an 18-unit box around 0,0. The floor plan and the help sheet share them. */
 const ICO = {
+  ecg: '<path d="M-9 1 h4 l2 -7 l3 13 l2.5 -9 l1.5 3 h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',   // v0.34: an ECG waiting for the attending's signature
   steth: '<path d="M-6 -8 v5.5 a4.5 4.5 0 0 0 9 0 V-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M-1.5 2 v2 a4 4 0 0 0 8 0 v-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6.5" cy="0.6" r="2.3" fill="currentColor"/>',
   orders: '<rect x="-6.5" y="-7" width="13" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="-3" y="-9.3" width="6" height="3.6" rx="1.2" fill="currentColor"/><path d="M-3.5 -1.5 h7 M-3.5 2 h7 M-3.5 5.3 h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
   decide: '<text y="6.6" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">?</text>',

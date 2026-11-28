@@ -13,7 +13,7 @@ def ok(cond, msg):
 
 SETUP = """([k, src]) => { const G = OC.G; G.card = null; const U = OCUI.U; U.modal = null; U.paused = true; U.view = 'list';
   const room = G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso).id;
-  const p = OC.pt(OC.trainPatient(k, 'room', { room })); p.unit = 'Medic 9';
+  const p = OC.pt(OC.trainPatient(k, 'room', { room })); p.unit = 'Medic 9'; if (src === 'ems') p.loc = 'wall';   /* at the bay: Repeat ECG on Arrival is still possible */
   if (src) p.ecgs = [{ src, read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
   else { p.wk = p.wk.includes('ecg') ? p.wk : p.wk.concat('ecg'); p.work.ecg = { st: 'done', tDone: G.t }; }
   U.sheet = { type: 'pt', pid: p.id }; OCUI.render(); return p.id; }"""

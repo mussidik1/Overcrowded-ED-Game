@@ -3665,7 +3665,7 @@ const ecgPending = p => (p && p.ecgs || []).find(e => !e.pick) || null;
 function ecgSign(pid, pick) {
   const p = pt(pid), e = ecgPending(p);
   if (!e) return { ok: false, why: 'No ECG waiting for a signature' };
-  if (!ECG_PICK[pick] || (pick === 'repeat' && e.src !== 'ems')) return { ok: false, why: 'Pick STEMI or No STEMI' };
+  if (!ECG_PICK[pick] || (pick === 'repeat' && (e.src !== 'ems' || p.loc === 'room'))) return { ok: false, why: 'Pick STEMI or No STEMI' };
   e.pick = pick; e.tSign = G.t; const S = G.stats.md; S.ecgSigned = (S.ecgSigned || 0) + 1;
   if (pick === 'repeat' && !p.wk.includes('ecg')) { if (p.loc === 'enroute') p.ecgRepeat = true; else p.ecgRepeatDue = G.t + 8; }
   if (pick === 'stemi') { if (!ecgStemi(p)) e.cathOff = G.t + 20; note(`Cath lab activated for ${label(p)}.`); }
@@ -3688,7 +3688,19 @@ function ecgTick(p) {
   for (const e of p.ecgs || []) if (e.cathOff && !e.done && G.t >= e.cathOff) { toast(`Cardiology read ${label(p)}'s ECG: no STEMI. The cath lab stands down.`, 'bad'); ecgScore(p, e); }
   if (p.ecgRepeatDue && G.t >= p.ecgRepeatDue && p.loc === 'room') { delete p.ecgRepeatDue; ecgRead(p); }
 }
-const settleEcg = (p, end) => { if (p && p.ecgs) for (const e of p.ecgs) ecgScore(p, e, end); };
+/* R5.14-06: a STEMI patient's ECGs are one decision (the ambulance's and the department's): scored once, on the first STEMI or No STEMI.
+   Repeat ECG on Arrival and then STEMI is right but late; a miss weighs like a missed must-not-miss diagnosis (5 legal risk). */
+function ecgStemiScore(p, end) {
+  const L = p.ecgs.filter(e => !e.done); if (!L.length) return; L.forEach(e => { e.done = true; });
+  const S = G.stats.md, first = p.ecgs.find(e => e.pick === 'stemi' || e.pick === 'no');
+  if (!first && end && L.every(e => G.t - e.t < 10)) return;   // done in the last ten minutes: a sign-out
+  if (first && first.pick === 'stemi') { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (p.ecgs.indexOf(first) > 0 || first.tSign - p.ecgs[0].t > 10) care(-4, 'ecg', p); return; }
+  if (first) S.ecgMiss = (S.ecgMiss || 0) + 1; else S.ecgUnsigned = (S.ecgUnsigned || 0) + 1;
+  care(-20, 'ecg', p); litAdd(5, first ? 'signed a STEMI ECG as No STEMI' : 'never signed an ECG that showed a STEMI', p);
+  mm(70, first ? `${p.name}'s ECG showed a STEMI: you signed No STEMI` : `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true);
+  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: (first || p.ecgs[0]).read, pick: first ? first.pick : null, src: (first || p.ecgs[0]).src });
+}
+const settleEcg = (p, end) => { if (!p || !p.ecgs) return; if (ecgStemi(p)) ecgStemiScore(p, end); else for (const e of p.ecgs) ecgScore(p, e, end); };
 function crash(p) {
   const waited = Math.round(G.t - (p.tTriage != null ? p.tTriage : p.tArrive)), shown = vEsi(p);
   const why = p.esiT != null ? `Under-triaged as ESI ${shown} and never rechecked`

@@ -88,7 +88,7 @@ for (const k of ['syncope', 'synchigh', 'cpmod', 'cwp']) { const p = OC.pt(OC.tr
 // QA6-2: patients put on the attending's list and never seen count against the attending
 { OC.newGame('med', 705, { mode: 'md' }); while (!OC.G.over) { OC.step(0.5); if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); }
   const R = OC.G.report, n = (OC.G.stats.md || {}).unseen || 0;
-  assert(n > 0 && R.own.clinical < 90 && (R.mm || []).some(m => /never seen/.test(m.what)) && R.stars <= 1, `an idle attending's unseen patients cost Clinical and stars and reach the M&M (${n} unseen, Clinical ${R.own.clinical}%, ${R.stars} stars)`); }
+  assert(n > 0 && R.own.clinical < 90 && ((R.mm || []).some(m => /never seen/.test(m.what)) || (OC.G.stats.litLog || []).some(x => /never seen/.test(x.why))) && R.stars <= 1, `an idle attending's unseen patients cost Clinical and stars and reach the M&M or the legal list (unsigned STEMI ECGs can rank higher) (${n} unseen, Clinical ${R.own.clinical}%, ${R.stars} stars)`); }
 
 // R5.13-01: the board log doesn't post the true diagnosis when the attending calls it on a shift (played the way a player does)
 { OC.newGame('med', 5, { mode: 'md' }); const g = OC.G; let picks = 0, leaks = 0;
