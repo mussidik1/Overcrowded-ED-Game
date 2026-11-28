@@ -1,5 +1,5 @@
-commit 1ae8ab03b79b5817067da3e13861236032008187
-date   2026-11-28 05:20 UTC
+commit 2b4a2fc65870a1006701a84f3c53d307838ed432
+date   2026-11-28 18:36 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,8 +13,8 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 1602, "wait": 11, "sat": 57, "stars": 2, "seen": 112, "dc": 37, "adm": 34, "lwbs": 0, "ama": 0, "returns": 0, "mtp": 4, "interp": 18, "pitSeen": 0}
-52:No errors.
+1:report {"care": 1624, "wait": 11, "sat": 58, "stars": 2, "seen": 112, "dc": 37, "adm": 34, "lwbs": 0, "ama": 0, "returns": 0, "mtp": 4, "interp": 18, "pitSeen": 0}
+53:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
 ok   back to the menu
@@ -22,12 +22,14 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 1719, 'stars': 2, 'wait': 22, 'left': 19} {'seen': 40, 'fast': 17, 'ordRight': 141, 'ordExtra': 9, 'ordMiss': 2, 'clean': 31, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 34, 'dispoWrong': 0, 'dxCalled': 25, 'dxRight': 21, 'unseen': 2, 'wrongDrug': 2, 'log': [{'name': 'Tamika W.', 'dx': 'Diabetic ketoacidosis', 'miss': [], 'extra': ['Regular insulin 10 units IV (wrong drug)', 'Glucagon (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs show the sugar, the acid, and the potassium. Fluids first. Insulin once the potassium is known. Potassium replaced: insulin drives it into the cells. ICU.'}, {'name': 'Tom R.', 'dx': 'Medication refill', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'Nothing to order. No symptoms: the refill is written at discharge.'}, {'name': 'Thi T.', 'dx': 'Simple laceration', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'No tests. Clean it and stitch it.'}, {'name': 'Malik E.', 'dx': 'Chest pain', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'ECG, troponin, and a chest X-ray: all normal. Aspirin until the troponin is back; then ibuprofen for the chest wall, and home.'}, {'name': 'Earl T.', 'dx': 'Massive pulmonary embolism', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Too unstable for the scanner. A bedside heart ultrasound shows a failing right heart with a pressure under 90: that is massive PE. The clot buster (tenecteplase) now, and oxygen. ICU.'}, {'name': 'Jim K.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Earl V.', 'dx': 'Dehydration', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Labs show the kidneys are dry. Fluids fix it.'}], 'dxWrong': 4, 'dxLog': [{'name': 'Wei F.', 'said': 'Appendicitis', 'dx': 'Kidney stone', 'must': False}, {'name': 'Lucia J.', 'said': 'Biliary colic', 'dx': 'Cholecystitis', 'must': False}, {'name': 'Jim K.', 'said': 'Bowel obstruction', 'dx': 'Gastroenteritis', 'must': False}, {'name': 'Yara A.', 'said': 'Lung cancer', 'dx': 'Pneumonia', 'must': False}], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
-36:No errors.
-ok   the team sheet has no nurse controls for the attending
-ok   the attending shift report
-ok   best score kept for the attending (average of the four: 76)
-No errors.
+1:report {'care': 1402, 'stars': 0, 'wait': 28, 'left': 32} {'seen': 34, 'fast': 17, 'ordRight': 123, 'ordExtra': 6, 'ordMiss': 10, 'clean': 26, 'gaps': 3, 'harm': 0, 'untreated': 0, 'dispoRight': 23, 'dispoWrong': 3, 'dxCalled': 28, 'dxRight': 20, 'ecgUnsigned': 5, 'ecgLog': [{'name': 'Kwame E.', 'read': 'Irregularly irregular, no P waves, rate 166', 'pick': None, 'src': 'ed'}, {'name': 'Brenda T.', 'read': 'Normal sinus rhythm, rate 61', 'pick': None, 'src': 'ed'}, {'name': 'Hector E.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ems'}, {'name': 'Hector E.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ed'}, {'name': 'Thi J.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed'}, {'name': 'Rosa S.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ed'}, {'name': 'Andre S.', 'read': 'Irregularly irregular, no P waves, rate 164', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Frank T.', 'read': 'Sinus tachycardia, rate 109', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Andre J.', 'read': 'Nonspecific ST changes', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Frank D.', 'read': 'Irregularly irregular, no P waves, rate 152', 'pick': 'stemi', 'src': 'ems'}, {'name': 'Carmen K.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ems'}, {'name': 'Carmen K.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ed'}], 'unseen': 2, 'ecgSigned': 32, 'log': [{'name': 'Rosa S.', 'dx': 'Anterior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis. Labs go, but don’t wait for the troponin. Aspirin and heparin. Cardiology and the cath lab.'}, {'name': 'Tom P.', 'dx': 'Acute ischemic stroke', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.'}, {'name': 'Linda R.', 'dx': 'Hip fracture', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Fatima L.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Keisha F.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Linda D.', 'dx': 'Pneumonia', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Tom S.', 'dx': 'Dehydration', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs show the kidneys are dry. Fluids fix it.'}, {'name': 'Linda F.', 'dx': 'Sepsis (urinary source)', 'miss': ['Antibiotics'], 'extra': ['Cefepime (wrong drug)', 'Metronidazole (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs with a lactate. Fluids and antibiotics inside the hour.'}], 'ecgRight': 15, 'ecgMiss': 3, 'dxWrong': 4, 'dxLog': [{'name': 'Dmitri K.', 'said': 'Aortic dissection', 'dx': 'Anterior STEMI', 'must': True}, {'name': 'Ruth L.', 'said': 'Angioedema from an ACE inhibitor', 'dx': 'Anaphylaxis', 'must': True}, {'name': 'Linda T.', 'said': 'Bell’s palsy', 'dx': 'Acute ischemic stroke', 'must': True}, {'name': 'Keisha F.', 'said': 'Bowel obstruction', 'dx': 'Gastroenteritis', 'must': False}], 'wrongDrug': 4, 'ecgFalse': 4, 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+36:ERRORS:
+37:  CHECK FAILED: the attending shift report
+38:  CHECK FAILED: best score kept for the attending (average of the four: 61)
+FAIL best score kept for the attending (average of the four: 61)
+ERRORS:
+  CHECK FAILED: the attending shift report
+  CHECK FAILED: best score kept for the attending (average of the four: 61)
 
 === MODE=rn python test/train_test.py ===
 PASS
@@ -58,7 +60,7 @@ PASS
 11:No errors.
  7/8 h6
  8/8 h7
-taps: 11, game clock: 07:40, care 131, cards read 8, words 213, longest 36
+taps: 11, game clock: 07:41, care 131, cards read 8, words 213, longest 36
 No errors.
 
 === MODE=rn python test/finger_test.py ===
@@ -76,7 +78,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.33.0-e7b0cca1e3']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.34.0-2267b3f0fd']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -116,11 +118,12 @@ ok   side: About on the menu opens it again, with Back
 No errors.
 
 === python test/events_test.py ===
-FAIL
-CHECK FAILED: the ambulance drives in (an animation, not a jump)
-CHECK FAILED: it drives up facing the way it goes, then turns to park ([])
-CHECK FAILED: and pulls past its stall before backing in
-CHECK FAILED: the crew and patient stay out of sight while the ambulance pulls in
+PASS
+16:No errors.
+ok   the bell opens Events, and the arrivals are listed there
+ok   an icon that needs you shakes every couple of seconds (2 now)
+ok   and the others keep still
+No errors.
 
 === python test/class_test.py ===
 FAIL
@@ -139,9 +142,17 @@ CHECK FAILED: Tab stays inside an open patient sheet
 === python test/career_test.py ===
 PASS
 8:No errors.
-ok   the Rush adds its stars as points once (2 stars, now 33)
+ok   the Rush adds its stars as points once (3 stars, now 34)
 ok   the report says what the shift added to the rank
 ok   going back to the menu doesn't count the shift again
+No errors.
+
+=== python test/ecg_test.py ===
+PASS
+11:No errors.
+ok   signing shows "Signed: STEMI" and the buttons go
+ok   an ECG done here offers STEMI or No STEMI (['STEMI', 'No STEMI'])
+ok   the charge nurse sees the tracing with its reading and no signature
 No errors.
 
 SOME FAILED
