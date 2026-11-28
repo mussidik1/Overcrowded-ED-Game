@@ -76,9 +76,9 @@ const PREROLL = 120;          // the night shift's last two hours, simulated
 const HOUR_MUL = [0.45, 0.4, 0.35, 0.35, 0.35, 0.4, 0.45, 0.55, 0.7, 0.85, 0.95, 1.05, 1.1, 1.15, 1.15, 1.15, 1.1, 1.1, 1.05, 1.0, 0.95, 0.85, 0.7, 0.55];
 
 const LEVELS = {
-  easy: { name: 'Quiet Tuesday', blurb: 'Fewer ambulances, no call-outs. Learn the board.', walk: 3.6, ems: 1.8, alerts: 0.6, consult: [42, 64], events: [52, 76], callouts: 0, board: 0.85, sickMax: 1, boarders: 2, shift: 720 },
-  med:  { name: 'Manic Monday', blurb: 'A normal busy day. Somebody always calls out.', walk: 4.8, ems: 2.4, alerts: 0.85, consult: [32, 50], events: [40, 60], callouts: 1, board: 1, sickMax: 2, boarders: 3, shift: 720 },
-  hard: { name: 'Full Moon Friday', blurb: 'Everything, all at once. Good luck.', walk: 6.2, ems: 3.1, alerts: 1.15, consult: [26, 40], events: [32, 50], callouts: 2, board: 1.15, sickMax: 3, boarders: 4, shift: 720 },
+  easy: { name: 'Quiet Tuesday', blurb: 'Fewer ambulances, no call-outs. Learn the board.', walk: 3.6, ems: 1.8, alerts: 0.45, consult: [42, 64], events: [52, 76], callouts: 0, board: 0.85, sickMax: 1, boarders: 2, shift: 720 },
+  med:  { name: 'Manic Monday', blurb: 'A normal busy day. Somebody always calls out.', walk: 4.8, ems: 2.4, alerts: 0.7, consult: [32, 50], events: [40, 60], callouts: 1, board: 1, sickMax: 2, boarders: 3, shift: 720 },
+  hard: { name: 'Full Moon Friday', blurb: 'Everything, all at once. Good luck.', walk: 6.2, ems: 3.1, alerts: 1.0, consult: [26, 40], events: [32, 50], callouts: 2, board: 1.15, sickMax: 3, boarders: 4, shift: 720 },
   // A short shift for demos and class: two packed hours, about five minutes at normal speed.
   rush: { name: 'Five-Minute Rush', blurb: 'Two packed hours, 07:00 to 09:00. About five minutes.', walk: 8.5, ems: 4.4, alerts: 1.7, consult: [14, 22], events: [16, 26], callouts: 1, board: 1.1, sickMax: 1, boarders: 5, shift: 120 },
   // Orientation: no random arrivals, events, or bad luck. The UI's preceptor brings in one scripted patient at a time.
@@ -1034,11 +1034,14 @@ function stepInner(dt) {
 /* Each arrival stream keeps its own spacing log and looks only at streams no player can change (walk-ins look at walk-ins only),
    so the same class code brings the same patients whatever the player does. */
 const CASE_SEES = { walk: ['walk'], ems: ['ems', 'walk'], surge: ['surge', 'ems', 'walk'], alert: ['alert'] };
+/* F-143 (v0.35): real EDs see about 1 to 2% ESI 1 and 20 to 30% ESI 2. A teaching game runs sicker on purpose, but not half ESI 1 and 2
+   on a quiet day: walk-ins and ambulances (not the alerts, which are the teaching core) are weighted toward ESI 3 to 5, least on Full Moon. */
+const ESI_MIX = { easy: { 1: 0.15, 2: 0.55, 4: 1.4, 5: 1.4 }, med: { 1: 0.25, 2: 0.65, 4: 1.3, 5: 1.3 }, hard: { 1: 0.4, 2: 0.8, 4: 1.15, 5: 1.15 }, rush: { 1: 0.3, 2: 0.7, 4: 1.3, 5: 1.3 } };
 function pickCase(srcs, log) {
   log = log || 'x';
   const C = G.caseLog || (G.caseLog = {}), lg = k => C['_' + k] || (C['_' + k] = {}), L = lg(log), sees = (CASE_SEES[log] || [log]).map(lg);
-  const mix = wxOf().mix || {};
-  const c = wpick(CASES.filter(c => srcs.includes(c.src)), c => { const w = c.wt * (mix[c.k] || 1); let last = null; for (const S of sees) if (S[c.k] && (last == null || S[c.k].t > last)) last = S[c.k].t; if (last == null) return w; const ago = G.t - last; return w * (ago < 45 ? 0.1 : ago < 120 ? 0.4 : 1); });
+  const mix = wxOf().mix || {}, em = srcs.includes('a') ? {} : (ESI_MIX[G.level] || {});
+  const c = wpick(CASES.filter(c => srcs.includes(c.src)), c => { const w = c.wt * (mix[c.k] || 1) * (em[c.esi] || 1); let last = null; for (const S of sees) if (S[c.k] && (last == null || S[c.k].t > last)) last = S[c.k].t; if (last == null) return w; const ago = G.t - last; return w * (ago < 45 ? 0.1 : ago < 120 ? 0.4 : 1); });
   L[c.k] = { n: (L[c.k] ? L[c.k].n : 0) + 1, t: G.t };
   return c;
 }

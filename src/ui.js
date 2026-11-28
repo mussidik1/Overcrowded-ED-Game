@@ -2204,12 +2204,12 @@ const cbInitials = n => {
   if (groups.every(x => [...x].length === 1)) return true;
   return groups.length === 1 && /^\p{Lu}{2,3}$/u.test(groups[0]);
 };
-const CB_RUDE_I = /^(fuck|shit|cunt|fag|ass|arse|cock|cum|tit|tits|dick|piss|twat|wank|sex|porn|poo|poop|butt|kkk|nazi|hell|damn|crap|slut|whor|bich)$/;
+const CB_RUDE_I = /^(fuck|fuk|fck|shit|cunt|fag|fags|ass|arse|cock|cum|tit|tits|dick|piss|twat|wank|sex|porn|poo|poop|butt|kkk|nazi|hell|damn|crap|slut|whor|bich|nig|nigg|nigr|coon|spic|spik|kike|chink|gook|wop|dyke|homo|tard|kill|rape|kys|die|dead|hang|isis|hitl|jihd|nogs|wog|pak|paki|gyp|gypo|jap|retd)$/;   // F-136: slurs and threats too
 const cbRude = n => CB_RUDE_I.test(cbLetters(n).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase());
 const cbSendable = v => { const n = cbClean(v); return n && cbInitials(n) && !cbRude(n) ? n : null; };
 const cbNameWhy = v => { const n = String(v || '').trim(), c = cbClean(n); return !n ? 'Type your initials.' : /\p{N}/u.test(n) ? 'No numbers: your initials, like S.K. or JS.'
   : /\p{Default_Ignorable_Code_Point}/u.test(n) ? 'Your keyboard added a hidden character: type your initials again.'
-  : c && cbInitials(c) && cbRude(c) ? 'Please use your own initials.' : 'Initials only: 1 to 4 letters, like S.K., J S or JS. No names.'; };
+  : c && cbInitials(c) && cbRude(c) ? 'Those letters can’t be sent. Try adding a middle initial.' : 'Initials only: 1 to 4 letters, like S.K., J S or JS. No names.'; };
 const cbAlpha = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
 const cbCodeNorm = v => { const t = cbAlpha(v); return /^[0-9A-HJKMNP-TV-Z]{6}$/.test(t) ? t.slice(0, 3) + '-' + t.slice(3) : null; };   // any well-formed code, whatever its version
 const cbKeyNorm = v => { const t = cbAlpha(v); return /^[0-9A-HJKMNP-TV-Z]{16}$/.test(t) ? t : null; };
