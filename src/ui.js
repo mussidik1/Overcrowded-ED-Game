@@ -1174,7 +1174,9 @@ function ecgSVG(read, seed, cls, hr) {
     if (T.s.half) g += `<text class="ecg-t ecg-std" x="${X0 + 2.6}" y="126.4">5 mm/mV (half standard)</text>`;
     body = g; ECG_CACHE.set(key, body); if (ECG_CACHE.size > 40) ECG_CACHE.delete(ECG_CACHE.keys().next().value);
   }
-  const pid = 'ecgg' + (ecgSVG.n = (ecgSVG.n || 0) + 1);
+  /* R3.15-01: the pattern id comes from the tracing itself, so a redraw gives the same markup and morph() keeps the buttons */
+  let h = 2166136261; for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  const pid = 'ecgg' + (h >>> 0).toString(36);
   return `<svg class="ecg ${cls || ''}" viewBox="0 0 258 128" role="img" aria-label="12-lead ECG"><defs><pattern id="${pid}m" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1,0 V1 H0" class="ecg-g1"/></pattern><pattern id="${pid}M" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#${pid}m)"/><path d="M5,0 V5 H0" class="ecg-g5"/></pattern></defs><rect width="258" height="128" class="ecg-bg"/><rect width="258" height="128" fill="url(#${pid}M)"/>${body}</svg>`;
 }
 const ecgBtns = (p, e) => `<button type="button" class="big bad" data-act="ecgSign" data-arg="${p.id}|stemi">STEMI</button><button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|no">No STEMI</button>${e.src === 'ems' && p.loc !== 'room' ? `<button type="button" class="big" data-act="ecgSign" data-arg="${p.id}|repeat">Repeat ECG on Arrival</button>` : ''}`;
