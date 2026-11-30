@@ -3,263 +3,263 @@
  "shifts": {
   "rn/rush/none": {
    "arrivals": 27,
-   "arrivalsHash": "f432188f",
-   "seen": 26,
-   "dc": 6,
-   "adm": 6,
-   "proc": 2,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 23,
-   "care": 430,
-   "wait": 21,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "7bceb04a"
-  },
-  "rn/easy/none": {
-   "arrivals": 86,
-   "arrivalsHash": "1db4443c",
-   "seen": 86,
-   "dc": 46,
-   "adm": 29,
-   "proc": 7,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 6,
-   "care": 1900,
-   "wait": 12,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "a7f2ec01"
-  },
-  "rn/med/none": {
-   "arrivals": 110,
-   "arrivalsHash": "9be3e56f",
-   "seen": 110,
-   "dc": 49,
-   "adm": 37,
-   "proc": 9,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 11,
-   "care": 2067,
-   "wait": 16,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "493e9c84"
-  },
-  "rn/hard/none": {
-   "arrivals": 125,
-   "arrivalsHash": "aaf84b8f",
-   "seen": 125,
-   "dc": 65,
-   "adm": 32,
-   "proc": 11,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 1,
-   "expired": 1,
-   "left": 21,
-   "care": 1498,
-   "wait": 38,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "1cd41eef"
-  },
-  "md/rush/none": {
-   "arrivals": 28,
-   "arrivalsHash": "c7841a98",
+   "arrivalsHash": "b23eed11",
    "seen": 27,
-   "dc": 7,
-   "adm": 5,
+   "dc": 6,
+   "adm": 7,
    "proc": 2,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 25,
-   "care": 176,
-   "wait": 23,
-   "stars": 2,
-   "fail": null,
-   "lit": 32,
-   "acc": 82,
-   "stateHash": "2da52a17"
-  },
-  "md/easy/none": {
-   "arrivals": 77,
-   "arrivalsHash": "9de6c457",
-   "seen": 77,
-   "dc": 44,
-   "adm": 23,
-   "proc": 4,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 8,
-   "care": 1344,
-   "wait": 18,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 77,
-   "acc": 70,
-   "stateHash": "a7907200"
-  },
-  "md/med/none": {
-   "arrivals": 106,
-   "arrivalsHash": "31bc02c3",
-   "seen": 106,
-   "dc": 58,
-   "adm": 32,
-   "proc": 8,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 11,
-   "care": 1771,
-   "wait": 23,
-   "stars": 1,
-   "fail": null,
-   "lit": 88,
-   "acc": 75,
-   "stateHash": "bada9bd4"
-  },
-  "md/hard/none": {
-   "arrivals": 79,
-   "arrivalsHash": "96003867",
-   "seen": 79,
-   "dc": 41,
-   "adm": 17,
-   "proc": 4,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 22,
-   "care": 901,
-   "wait": 34,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 75,
-   "acc": 74,
-   "stateHash": "91324921"
+   "care": 516,
+   "wait": 23,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "1027031d"
   },
-  "rn/med/ct": {
-   "arrivals": 107,
-   "arrivalsHash": "0b76126b",
-   "seen": 107,
-   "dc": 48,
-   "adm": 41,
+  "rn/easy/none": {
+   "arrivals": 87,
+   "arrivalsHash": "c9fce142",
+   "seen": 86,
+   "dc": 51,
+   "adm": 30,
+   "proc": 3,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 4,
+   "care": 1647,
+   "wait": 15,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "2f25ee3e"
+  },
+  "rn/med/none": {
+   "arrivals": 109,
+   "arrivalsHash": "8f8e47aa",
+   "seen": 108,
+   "dc": 63,
+   "adm": 31,
    "proc": 9,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 9,
-   "care": 2092,
-   "wait": 17,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "4fdf05c4"
-  },
-  "rn/med/mci": {
-   "arrivals": 115,
-   "arrivalsHash": "ce916a88",
-   "seen": 115,
-   "dc": 54,
-   "adm": 40,
-   "proc": 10,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 9,
-   "care": 2046,
+   "left": 6,
+   "care": 2268,
    "wait": 21,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "f0ea0a3b"
+   "stateHash": "8e454465"
   },
-  "rn/med/board": {
-   "arrivals": 117,
-   "arrivalsHash": "0c22c80c",
-   "seen": 117,
-   "dc": 52,
-   "adm": 29,
-   "proc": 6,
+  "rn/hard/none": {
+   "arrivals": 127,
+   "arrivalsHash": "20de76ab",
+   "seen": 126,
+   "dc": 63,
+   "adm": 36,
+   "proc": 13,
    "tx": 0,
    "lwbs": 0,
-   "ama": 1,
-   "expired": 0,
-   "left": 33,
-   "care": 1138,
-   "wait": 25,
+   "ama": 0,
+   "expired": 1,
+   "left": 16,
+   "care": 934,
+   "wait": 43,
    "stars": 1,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "6f842b05"
+   "stateHash": "c1c7f346"
   },
-  "rn/med/short": {
-   "arrivals": 112,
-   "arrivalsHash": "9aa821a7",
-   "seen": 112,
-   "dc": 52,
-   "adm": 38,
+  "md/rush/none": {
+   "arrivals": 26,
+   "arrivalsHash": "ffd0dba1",
+   "seen": 26,
+   "dc": 8,
+   "adm": 7,
+   "proc": 2,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 21,
+   "care": 176,
+   "wait": 23,
+   "stars": 2,
+   "fail": null,
+   "lit": 25,
+   "acc": 82,
+   "stateHash": "46861a6f"
+  },
+  "md/easy/none": {
+   "arrivals": 87,
+   "arrivalsHash": "038801e0",
+   "seen": 87,
+   "dc": 55,
+   "adm": 27,
+   "proc": 3,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 6,
+   "care": 1919,
+   "wait": 22,
+   "stars": 2,
+   "fail": null,
+   "lit": 52,
+   "acc": 78,
+   "stateHash": "6493cc7e"
+  },
+  "md/med/none": {
+   "arrivals": 66,
+   "arrivalsHash": "79249c8c",
+   "seen": 66,
+   "dc": 36,
+   "adm": 14,
+   "proc": 3,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 16,
+   "care": 657,
+   "wait": 25,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 76,
+   "acc": 67,
+   "stateHash": "4a5e8073"
+  },
+  "md/hard/none": {
+   "arrivals": 76,
+   "arrivalsHash": "7ab50da6",
+   "seen": 75,
+   "dc": 33,
+   "adm": 18,
+   "proc": 5,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 26,
+   "care": 697,
+   "wait": 31,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 75,
+   "acc": 68,
+   "stateHash": "1782db56"
+  },
+  "rn/med/ct": {
+   "arrivals": 107,
+   "arrivalsHash": "676a8ca5",
+   "seen": 106,
+   "dc": 58,
+   "adm": 30,
    "proc": 9,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 13,
-   "care": 1495,
-   "wait": 19,
+   "left": 7,
+   "care": 2085,
+   "wait": 22,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "ef9414c5"
+   "stateHash": "0f3b3fef"
+  },
+  "rn/med/mci": {
+   "arrivals": 120,
+   "arrivalsHash": "8912156b",
+   "seen": 119,
+   "dc": 65,
+   "adm": 36,
+   "proc": 10,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 6,
+   "care": 2261,
+   "wait": 25,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "78e7773b"
+  },
+  "rn/med/board": {
+   "arrivals": 104,
+   "arrivalsHash": "c84cab07",
+   "seen": 104,
+   "dc": 58,
+   "adm": 27,
+   "proc": 7,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 2,
+   "expired": 0,
+   "left": 14,
+   "care": 1535,
+   "wait": 18,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "50f1dfdf"
+  },
+  "rn/med/short": {
+   "arrivals": 108,
+   "arrivalsHash": "2bf43e5f",
+   "seen": 107,
+   "dc": 61,
+   "adm": 32,
+   "proc": 9,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 5,
+   "care": 2253,
+   "wait": 22,
+   "stars": 3,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "76ef7474"
   },
   "md/med/board": {
-   "arrivals": 96,
-   "arrivalsHash": "7cc7640f",
-   "seen": 96,
-   "dc": 50,
-   "adm": 20,
-   "proc": 6,
-   "tx": 1,
+   "arrivals": 101,
+   "arrivalsHash": "fd5d68ec",
+   "seen": 101,
+   "dc": 60,
+   "adm": 24,
+   "proc": 7,
+   "tx": 0,
    "lwbs": 0,
    "ama": 1,
    "expired": 0,
-   "left": 26,
-   "care": 1356,
-   "wait": 26,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 76,
-   "acc": 79,
-   "stateHash": "d068bb05"
+   "left": 15,
+   "care": 1648,
+   "wait": 27,
+   "stars": 1,
+   "fail": null,
+   "lit": 77,
+   "acc": 68,
+   "stateHash": "38e5a694"
   }
  },
  "streams": {
@@ -267,22 +267,22 @@
    "sameEarlyArrivals": true,
    "sameWalkIns": true,
    "sameFacts": true,
-   "hash": "f7221b69",
-   "walkHash": "874745ee"
+   "hash": "3ed8fb89",
+   "walkHash": "c4803119"
   },
   "rn/hard": {
    "sameEarlyArrivals": true,
    "sameWalkIns": true,
    "sameFacts": true,
-   "hash": "31a2aabd",
-   "walkHash": "28110a98"
+   "hash": "18e5a479",
+   "walkHash": "923ffb3e"
   },
   "md/med": {
    "sameEarlyArrivals": true,
    "sameWalkIns": true,
    "sameFacts": true,
-   "hash": "f7221b69",
-   "walkHash": "d278af3c"
+   "hash": "3ed8fb89",
+   "walkHash": "37aab5e6"
   }
  },
  "codes": [
@@ -626,6 +626,7 @@
   },
   "uti": {
    "tests": [
+    "hcg",
     "ua"
    ],
    "treats": [
@@ -665,8 +666,7 @@
    "tests": [
     "bmp",
     "cbc",
-    "ctap",
-    "hcg"
+    "ctap"
    ],
    "treats": [
     "meds"
@@ -1057,8 +1057,7 @@
    ],
    "contra": [
     "ibu",
-    "ketor",
-    "metop"
+    "ketor"
    ]
   },
   "cwp": {
@@ -1328,8 +1327,7 @@
    ],
    "contra": [
     "ibu",
-    "ketor",
-    "metop"
+    "ketor"
    ]
   },
   "stroke": {
@@ -1990,6 +1988,72 @@
    "ok": null,
    "also": null,
    "contra": []
+  },
+  "stemiinf": {
+   "tests": [
+    "trop"
+   ],
+   "treats": [
+    "meds=asa+heparin/enox"
+   ],
+   "dx": "Inferior STEMI",
+   "ok": null,
+   "also": [
+    "ntg",
+    "morph",
+    "fent",
+    "hydro",
+    "metop",
+    "ondan"
+   ],
+   "contra": [
+    "ibu",
+    "ketor",
+    "metop"
+   ]
+  },
+  "stemilat": {
+   "tests": [
+    "trop"
+   ],
+   "treats": [
+    "meds=asa+heparin/enox"
+   ],
+   "dx": "Lateral STEMI",
+   "ok": null,
+   "also": [
+    "ntg",
+    "morph",
+    "fent",
+    "hydro",
+    "metop",
+    "ondan"
+   ],
+   "contra": [
+    "ibu",
+    "ketor",
+    "metop"
+   ]
+  },
+  "pericard": {
+   "tests": [
+    "cbc",
+    "trop"
+   ],
+   "treats": [
+    "meds=ibu/ketor+colch"
+   ],
+   "dx": "Acute pericarditis",
+   "ok": null,
+   "also": [
+    "apap",
+    "ondan",
+    "asa"
+   ],
+   "contra": [
+    "enox",
+    "heparin"
+   ]
   }
  },
  "codeKey": {
@@ -2427,6 +2491,11 @@
     "morph",
     "ntg"
    ],
+   "pericard": [
+    "apap",
+    "asa",
+    "ondan"
+   ],
    "salod": [
     "charcoal",
     "d50",
@@ -2451,6 +2520,22 @@
     "metop",
     "morph",
     "ntg"
+   ],
+   "stemiinf": [
+    "fent",
+    "hydro",
+    "metop",
+    "morph",
+    "ntg",
+    "ondan"
+   ],
+   "stemilat": [
+    "fent",
+    "hydro",
+    "metop",
+    "morph",
+    "ntg",
+    "ondan"
    ],
    "tcaod": [
     "loraz",
@@ -2546,6 +2631,10 @@
    "pe": [
     "tnk"
    ],
+   "pericard": [
+    "enox",
+    "heparin"
+   ],
    "sah": [
     "@bleed",
     "apixa"
@@ -2567,6 +2656,24 @@
     "nicard"
    ],
    "stemi": [
+    "fent",
+    "hydro",
+    "ibu",
+    "ketor",
+    "metop",
+    "morph",
+    "ntg"
+   ],
+   "stemiinf": [
+    "fent",
+    "hydro",
+    "ibu",
+    "ketor",
+    "metop",
+    "morph",
+    "ntg"
+   ],
+   "stemilat": [
     "fent",
     "hydro",
     "ibu",
@@ -2628,6 +2735,20 @@
     "tnk"
    ],
    "stemi": [
+    "fent",
+    "hydro",
+    "metop",
+    "morph",
+    "ntg"
+   ],
+   "stemiinf": [
+    "fent",
+    "hydro",
+    "metop",
+    "morph",
+    "ntg"
+   ],
+   "stemilat": [
     "fent",
     "hydro",
     "metop",
@@ -2796,6 +2917,39 @@
       "cefepime"
      ]
     ]
+   },
+   "stemiinf": {
+    "meds": [
+     [
+      "asa"
+     ],
+     [
+      "heparin",
+      "enox"
+     ]
+    ]
+   },
+   "stemilat": {
+    "meds": [
+     [
+      "asa"
+     ],
+     [
+      "heparin",
+      "enox"
+     ]
+    ]
+   },
+   "pericard": {
+    "meds": [
+     [
+      "ibu",
+      "ketor"
+     ],
+     [
+      "colch"
+     ]
+    ]
    }
   },
   "REQ_AGE": {
@@ -2852,6 +3006,6 @@
  },
  "codeRuns": {
   "allRight": 25,
-  "allWrong": 6
+  "allWrong": 3
  }
 }

@@ -9,7 +9,7 @@ function mine(k, o) {
   const p = OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: roomFree() }, o || {}))); p.prov = OC.G.me; p.mine = true; p.ev = 'done'; OC.awaitOrders(p); return p;
 }
 const md = () => OC.G.stats.md;
-const sign = (k, tests, treats) => { const p = mine(k); const x0 = md().ordExtra || 0, w0 = md().wrongDrug || 0, h0 = md().harm || 0;
+const sign = (k, tests, treats) => { const p = mine(k, { sex: 'M' });   /* a man: no pregnancy test in the way of the drug key being checked */ const x0 = md().ordExtra || 0, w0 = md().wrongDrug || 0, h0 = md().harm || 0;
   const r = OC.signOrders(p.id, tests == null ? OC.needOf(p).n : tests, treats);   /* null: the case's needed tests */ return { p, r, miss: OC.missNow(p), extra: (md().ordExtra || 0) - x0, wrong: (md().wrongDrug || 0) - w0, harm: (md().harm || 0) - h0 }; };
 
 // R6-09 severe asthma: magnesium is no substitute for a systemic steroid
