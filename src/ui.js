@@ -2803,7 +2803,7 @@ function tapRoom(id) {
   if (s && s.type === 'tri') { toast('Triage happens at the door. Tap a patient in the ambulance bay or waiting room.', 'info'); return; }
   if (s && (s.type === 'pt' || s.type === 'move')) {
     const out = s.type === 'pt' ? E.place(s.pid, id) : E.move(s.pid, id);
-    if (out.ok) { U.sel = null; sfx('tap'); } else { s.why = out.why; toast(out.why, 'bad'); }   // the reason stays on the bar: a passing message was easy to miss
+    if (out.ok) { U.sel = null; sfx('tap'); if (!MD()) U.cnGo = { room: id, until: performance.now() + 6000 }; } else { s.why = out.why; toast(out.why, 'bad'); }   // the charge nurse walks to the room she beds (the owner, Nov 30, 2026)   // the reason stays on the bar: a passing message was easy to miss
     return;
   }
   if (s && s.type === 'prov') {
