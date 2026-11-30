@@ -322,7 +322,7 @@ function render() {
   const G = g(); if (!G) return;
   U.wide = window.matchMedia('(min-width: 1100px)').matches && U.view !== 'map';   // the floor plan uses the dock at every size
   document.body.classList.toggle('md', MD());
-  const brand = document.querySelector('.brand small'), role = MD() ? 'Attending' : 'Charge RN';
+  const brand = document.querySelector('.brand small'), role = MD() ? 'Attending' : SOLO() ? 'Full ED' : 'Charge RN';
   if (brand && brand.textContent !== role) brand.textContent = role;
   document.body.classList.toggle('mapmode', U.view === 'map');
   document.body.classList.toggle('ingame', U.scene === 'game');
@@ -569,9 +569,9 @@ function myLeft(p) { const me = E.staff(g().me), k = me && me.q[0]; return k && 
 function nextStep(p, r, G) {
   const pv = p.prov ? E.staff(p.prov) : null, nm = pv ? (isMe(pv) ? 'You' : esc(pv.short)) : '';
   if (MD() && p.prov === G.me && !p.mine && p.ev === 'none' && !p.arrest) return { t: 'On your list: see them', c: 'n-act fl', i: 'steth' };   // R1.13-01
-  if (mine(p) && !p.arrest) {
-    if (p.ev === 'q') return { t: 'In your line', c: 'n-wait', i: 'steth' };
-    if (p.ev === 'doing') { const n = myLeft(p); return { t: 'You’re in the room' + (n ? ` · ${n} min left` : ''), c: 'n-wait', i: 'steth' }; }
+  if (mine(p) && !p.arrest && !(SOLO() && p.ev === 'none')) {   // v0.42: in the one-mode game, a directed patient with no provider yet needs one from the board
+    if (p.ev === 'q') return { t: SOLO() ? `${nm || 'Provider'}: in line · yours to direct` : 'In your line', c: 'n-wait', i: 'steth' };
+    if (p.ev === 'doing') { const n = SOLO() ? 0 : myLeft(p); return { t: (SOLO() ? `${nm || 'Provider'} is examining · yours to direct` : 'You’re in the room') + (n ? ` · ${n} min left` : ''), c: 'n-wait', i: 'steth' }; }
     if (p.ord === 'need') return { t: 'Write orders', c: 'n-act fl', i: 'orders' };
     if (p.ord === 'more') return { t: 'Add to the workup', c: 'n-act fl', i: 'orders' };
     if (p.dxq) return { t: 'Name the diagnosis', c: 'n-act fl', i: 'decide' };   // v0.28.1: on the map and in Next
@@ -1667,14 +1667,15 @@ const shiftSpan = () => { const G = g(); return `07:00 to ${U.scene === 'game' &
 function helpHTML() {
   if ((U.scene === 'game' && MD()) || (U.scene !== 'game' && U.mode === 'md')) return helpMD();
   const fp = U.view === 'map';
-  return head('How to run the board', `You’re the charge nurse, ${shiftSpan()}. Keep patients moving, staff happy, and the Box answered.`) + WORDS_BTN + (fp ? legendHTML(false) : '') + `<ol class="help">
+  return head('How to run the ED', `You run the whole department, ${shiftSpan()}. Keep patients moving, staff happy, and the Box answered. Direct the care of the patients you choose.`) + WORDS_BTN + (fp ? legendHTML(false) : '') + `<ol class="help">
+<li><b>Direct their care.</b> Tap a patient who hasn’t been examined, then <b>Direct their care</b>. Their provider does the exam; then you write the orders, sign the ECGs, name the diagnosis and decide where they go. Patients you don’t direct, their provider runs. Your stars count the patients you direct.</li>
 <li><b>Intake.</b> Everyone needs quick registration and triage. Tap a registrar or triage nurse ${fp ? (U.rails ? 'on the left' : 'at the bottom left') : 'in the intake row'}, then a patient. Ambulance crews wait on the wall until a nurse takes report.</li>
 <li><b>Bed first.</b> A very sick patient (ESI 1 or 2) can get a bed before registration. Send a registrar later. Nobody leaves unregistered.</li>
 <li><b>The waiting room.</b> Recheck people who’ve waited a while. Some are sicker than they looked. Walk the waiting room to keep people from leaving.</li>
 <li><b>Beds.</b> Tap a patient, then a green room. ESI 1 goes to Resus. Fast Track (from 09:00) takes ESI 4 and 5. Rooms 8 and 16 are isolation. 19 and 20 are safe rooms. Chairs free a bed for someone just waiting on results.</li>
 <li><b>Providers.</b> Nobody is seen until you send a provider. Tap one ${SIDE()}, then the patients. PAs and NPs take ESI 2–5. A long line means more mistakes.</li>
 <li><b>Gray-zone calls.</b> Chest pain, fainting, TIA and mild pneumonia (CURB-65) get a risk score. You pick home, observation, or admit.</li>
-<li><b>The Box.</b> Take alert reports. When a medic needs medical direction, tap Find a doctor and pick one who isn’t in a code.</li>
+<li><b>The Box.</b> Take alert reports. When a medic needs medical direction, tap Find a doctor and pick one who isn’t in a code. Then you give the orders through them.</li>
 <li><b>Consults.</b> Call the right service once their results are back.</li>
 <li><b>Meds and blood.</b> The pharmacist checks most meds first. Bleeding trauma needs massive transfusion fast.</li>
 <li><b>Interpreters.</b> A language tag means get one. Without it, care is slower and riskier.</li>
@@ -2648,8 +2649,9 @@ function renderModal(G) {
   } else if (U.modal && U.modal.type === 'first') {
     const md = MD(), lines = md
       ? [U.view === 'map' && floor3d() ? 'A **stethoscope** means waiting for a doctor. Tap the room, then **See this patient**.' : U.view === 'map' ? 'A **blue room** is waiting for a doctor. Tap it, then **See this patient**.' : '**Needs a provider** means waiting for a doctor. Tap it, then **See this patient**.', '**Write orders**, then **make the call** when results are back.', 'Lost? Tap **Next**.']
+      : SOLO() ? ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls yourself. Anyone you don’t direct, their provider runs.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`]
       : [U.view === 'map' && floor3d() ? 'A **shaking icon** is waiting on you. A **flashing red ring** is a patient crashing.' : U.view === 'map' ? 'A **solid-coloured room** is waiting on you.' : '**Blue** words are waiting on you.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`, 'A **card that stops the clock** needs a decision. Every choice costs something.'];
-    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift as ${md ? 'the attending' : 'charge nurse'}</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey(md ? 'md' : 'rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
+    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift${SOLO() ? '' : ` as ${md ? 'the attending' : 'charge nurse'}`}</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey(md ? 'md' : 'rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
   } else if (U.scene === 'game' && U.paused && !U.sheet) {
     h = `<div class="mc-who">${lessonKey() ? 'Lesson: ' + esc(LESSONS[lessonKey()].name) : esc(E.LEVELS[G.level].name)}${G.scen && G.scen !== 'none' && E.SCENS[G.scen] ? ' · ' + esc(E.SCENS[G.scen].name) + ' scenario' : ''} · ${E.clock()}</div><h3>Menu</h3><p>The shift is paused and saved on this device.</p><div class="mc-ch"><button type="button" data-act="resume"><b>Resume</b></button><button type="button" data-act="restart"><b>${U.armR && performance.now() - U.armR < 3000 ? 'Tap again to restart' : 'Restart this shift'}</b></button><button type="button" data-act="menu"><b>Main menu</b></button><button type="button" data-act="help"><b>How to play</b></button><button type="button" data-act="words"><b>What the words mean</b></button><button type="button" data-act="sound"><b>Sound: ${U.sound ? 'on' : 'off'}</b></button><button type="button" data-act="plain"><b>Plain words: ${PLAIN() ? 'on' : 'off'}</b></button><button type="button" data-act="view"><b>${U.view === 'map' ? 'Switch to the list board' : 'Switch to the floor plan'}</b></button>${U.view === 'map' ? `<button type="button" data-act="three"><b>${U.three ? '3D floor: on' : '3D floor: off'}</b></button>` : ''}${U.view === 'map' && U.three ? `<button type="button" data-act="q3d"><b>3D detail: ${Q3D_NAME[U.q3d]}</b></button>` : ''}${document.fullscreenEnabled ? `<button type="button" data-act="fullscreen"><b>${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</b></button>` : ''}</div>`;
   }
@@ -2698,7 +2700,7 @@ function needList(G) {
       if (pr) out.push({ k: 'room', id: r.id, pid: p.id, pr: pr + ve(p) / 10, s: E.roomName(r.id), what: `${E.roomName(r.id)}: ${ns.t.replace(/<[^>]+>/g, '').replace(/ · $/, '')}` });
     } else if (!md && r.st === 'dirty' && !r.closed && G.evsQ.indexOf(r.id) < 0) out.push({ k: 'dirty', id: r.id, pr: 8, s: E.roomName(r.id), what: `${E.roomName(r.id)} is dirty` });
   }
-  if (md && !G.train) for (const p of E.active()) if (E.ecgPending(p) && !out.some(x => x.pid === p.id && /ECG/.test(x.what))) {   // R5.14-03: ECGs anywhere (triage, the wall, en route, other doctors' rooms)
+  if (DOC() && !G.train) for (const p of E.active()) if (E.ecgPending(p) && !out.some(x => x.pid === p.id && /ECG/.test(x.what))) {   // R5.14-03: ECGs anywhere (triage, the wall, en route, other doctors' rooms)
     const where = p.loc === 'room' ? E.roomName(p.room) : p.loc === 'enroute' ? `${p.unit || 'Ambulance'}, en route` : p.loc === 'wall' ? `${p.unit || 'EMS'} at the bay` : p.loc === 'triage' ? 'Triage' : 'Waiting room';
     out.push({ k: 'pt', id: 'ecg-' + p.id, pid: p.id, pr: 3.6, s: where, what: `${where}: ECG needs your signature (${p.name})` });
   }
@@ -3227,13 +3229,14 @@ function resumeSave() {
 /* ---------- scenes ---------- */
 const DOT = { easy: 'var(--e4)', med: 'var(--e3)', hard: 'var(--e1)', rush: '#7B4A9E' };
 const _BLURB_MD = { easy: 'Fewer patients, fewer radio calls. Learn the orders.', med: 'A normal busy day. The radio keeps ringing.', hard: 'Sicker patients, all at once. Good luck.' };
-function bestOf(l, mode) { return +(store('oc-best4-' + ((mode || U.mode) === 'md' ? 'md-' : '') + l) || 0); }
-const bestStars = (l, mode) => { const v = store('oc-bests-' + ((mode || U.mode) === 'md' ? 'md-' : '') + l); const n = v != null ? +v : bestOf(l, mode) ? E.scoreStars(bestOf(l, mode)) : 0; return n >= 0 && n <= 3 ? n | 0 : 0; };   // R3.13-06: a bad stored value can't blank the menu   // QA6-5: the stars a shift earned (the Rush pace cap, the attending's own grade)   // v0.25: the best average of the four scores
+const bestPre = m => ({ md: 'md-', ed: 'ed-' })[m] || '';   // v0.42: the one-mode game keeps its own bests ('ed')
+function bestOf(l, mode) { return +(store('oc-best4-' + bestPre(mode || 'ed') + l) || 0); }
+const bestStars = (l, mode) => { const v = store('oc-bests-' + bestPre(mode || 'ed') + l); const n = v != null ? +v : bestOf(l, mode) ? E.scoreStars(bestOf(l, mode)) : 0; return n >= 0 && n <= 3 ? n | 0 : 0; };   // R3.13-06: a bad stored value can't blank the menu   // QA6-5: the stars a shift earned (the Rush pace cap, the attending's own grade)   // v0.25: the best average of the four scores
 const trainedKey = mode => (mode === 'md' ? 'oc-trained-md' : 'oc-trained');
 const IOS_TIP = /iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !document.fullscreenEnabled;
 function titleHTML() {
   const md = U.mode === 'md';
-  const fresh = !['easy', 'med', 'hard'].some(k => bestOf(k));
+  const fresh = !['easy', 'med', 'hard'].some(k => bestOf(k) || bestOf(k, 'rn') || bestOf(k, 'md'));
   const modes = `<p class="t-role" id="roleLab">Orientation, in two parts:</p><div class="modes" role="group" aria-labelledby="roleLab"><button type="button" class="mode${md ? '' : ' on'}" data-act="mode" data-arg="rn" aria-pressed="${!md}"><b>1. The board</b><small>Rooms, staff, flow</small></button><button type="button" class="mode${md ? ' on' : ''}" data-act="mode" data-arg="md" aria-pressed="${md}"><b>2. The patients</b><small>Orders, diagnosis, radio</small></button></div>`;   // v0.42: one game; Orientation teaches the board, then the doctor's calls
   const tb = (md ? 'A preceptor walks you through it.' : E.LEVELS.train.blurb) + ' A teaching game, not clinical guidance.';   // QA-7: Orientation is reachable from the main menu too
   const chM = md ? 'md' : 'rn', chN = chList(chM).length, chD = chList(chM).filter(c => chDone(chM, c.k)).length;   // once a chapter is done, the row opens the chapter list
@@ -3509,8 +3512,9 @@ function showReport() {
   U.scene = 'report'; U.sheet = null; U.modal = null; U.sel = null;
   clearToasts(); hush();
   store('oc-save', null);
-  if (!R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, R.mode)) store('oc-best4-' + (R.mode === 'md' ? 'md-' : '') + R.level, String(R.avg));
-  if (!R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + (R.mode === 'md' ? 'md-' : '') + R.level) || -1))) store('oc-bests-' + (R.mode === 'md' ? 'md-' : '') + R.level, String(R.stars | 0));
+  const bm = R.solo ? 'ed' : R.mode === 'md' ? 'md' : 'rn';
+  if (!R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-best4-' + bestPre(bm) + R.level, String(R.avg));
+  if (!R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + bestPre(bm) + R.level) || -1))) store('oc-bests-' + bestPre(bm) + R.level, String(R.stars | 0));
   const at = Date.now();
   U.career = careerAdd(R, at);
   U.cbName = ''; U.leaveAsk = null;
