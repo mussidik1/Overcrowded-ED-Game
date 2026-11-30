@@ -24,6 +24,9 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 
 ## End and resume
 - [ ] Leave mid-shift through the menu; **Resume your shift** brings it back at the same time.
+- [ ] Sideways on the flat floor plan (3D floor off): a tap between two staff at the nurses' station opens **Which one?**; a tap on a room opens the room; the waiting meter sits in the left rail above Next; every label on the floor is readable.
+- [ ] On the list board, scroll to the end: the meter (left) and Next (right) share one row and cover neither the last room nor the radio log.
+- [ ] As the attending, call one diagnosis wrong and sign one ECG wrong, then end the shift: the summary shows why for each, and the ECG's tracing.
 - [ ] Finish a Five-Minute Rush; the end-of-shift report shows scores, stars and the M&M lines. As charge nurse it shows the pace line (door to provider); the menu shows the career rank and the report says what the shift added.
 - [ ] Attending: the report's four scores are your own (Clinical, Diagnoses, Radio, Legal). During the shift a diagnosis card keeps your call with no right or wrong, and a wrong consultant doesn't name the right one.
 - [ ] With a shift saved, start a different one: it asks before replacing the saved shift; "Keep my shift" goes back.
