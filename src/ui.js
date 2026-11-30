@@ -1414,7 +1414,7 @@ const GLOSS = [
     ['Clinical', 'Clinical accuracy: the right care, on time. Harm, misses, and returns pull it down.'],
     ['Admin', 'Admin satisfaction: flow and cost. Walkouts, wall time, and needless costs pull it down.'],
     ['Staff', 'How your team is holding up. Tired, overloaded staff slow down, and at the bottom they walk out.'],
-    ['Waiting on you', 'The meter by the zoom buttons: patients waiting for your next step. Green is fine. Red and shaking means more than 10.'],
+    ['Waiting on you', 'The coloured meter at the bottom of the board: patients waiting for your next step. Green is fine. Red and shaking means more than 10.'],
     ['LWBS', 'Left without being seen. People who gave up and walked out of the waiting room.'],
     ['Wall', 'Ambulance crews waiting to hand over a patient.'],
     ['Experience', 'How a patient and the family feel about the visit, as a percent. Long waits with no update pull it down.'],
@@ -1639,7 +1639,7 @@ function helpHTML() {
 <li><b>Nurses.</b> Each nurse handles 4 points. Tap a pod ${fp ? 'sign' : 'header'} to move nurses. Casey floats. Reyes is new: no Resus or triage. Give breaks.</li>
 <li><b>Divert.</b> Match the divert to what broke: CT, STEMI (cath lab), Trauma, or Internal Disaster (lab or power). Lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
 <li><b>Rehab.</b> Some older patients can leave but can’t manage at home. Discharge them to rehab, then have the unit secretary (<b>UC</b>, on the left) call the ride.</li>
-<li><b>Scores.</b> Four: Patients, Clinical, Admin, Staff. The meter by the zoom buttons counts patients waiting on their next step. Your summary rates each score and shows your three worst moments.</li>
+<li><b>Scores.</b> Four: Patients, Clinical, Admin, Staff. The meter ${meterAt()} counts patients waiting on their next step; tap it for the list. Your summary rates each score and shows your three worst moments.</li>
 </ol>`;
 }
 function helpMD() {
@@ -1658,7 +1658,7 @@ function helpMD() {
 <li><b>Sign the ECGs.</b> Every ECG in the department comes to you as a tracing marked <b>Requires Physician Signature</b>. Read it and sign within <b>10 minutes</b>: <b>STEMI</b> (activates the cath lab), <b>No STEMI</b>, or for an ECG the ambulance sends ahead, <b>Repeat ECG on Arrival</b>. A signature gets no verdict during the shift (cardiology stands down a cath lab called for no STEMI). The <b>shift summary</b> lists each ECG you got wrong, with the reading and why.</li>
 <li><b>Answer the radio.</b> Tap Answer, read the call, approve or deny. Only you can.</li>
 <li><b>Alerts.</b> Time goals: ECG in 10, CT in 25, needle in 60, balloon in 90.</li>
-<li><b>Your scores.</b> Your own calls: Clinical (your own patients), Diagnoses (called; how many were right shows at the end; one left uncalled is a miss), Radio (medical-direction calls answered right) and Legal (100 minus the <b>highest</b> your legal risk reached: clean time lowers the risk, not the grade). Each mistake counts in one of them: the call in Diagnoses; orders, ECGs and the disposition in Clinical. The stars come from the <b>average</b> of the four. The department's Patients, Admin and Staff show on your summary as context. <b>Seeing patients is the job:</b> the stars are capped by how many you saw (30, 24, 18 on a shift; 5, 4, 3 in the Rush). The meter counts patients waiting on a next step.</li>
+<li><b>Your scores.</b> Your own calls: Clinical (your own patients), Diagnoses (called; how many were right shows at the end; one left uncalled is a miss), Radio (medical-direction calls answered right) and Legal (100 minus the <b>highest</b> your legal risk reached: clean time lowers the risk, not the grade). Each mistake counts in one of them: the call in Diagnoses; orders, ECGs and the disposition in Clinical. The stars come from the <b>average</b> of the four. The department's Patients, Admin and Staff show on your summary as context. <b>Seeing patients is the job:</b> the stars are capped by how many you saw (30, 24, 18 on a shift; 5, 4, 3 in the Rush). The meter ${meterAt()} counts patients waiting on a next step; tap it for the list.</li>
 </ol>`;
 }
 function renderSheet(G) {
@@ -1677,6 +1677,7 @@ function renderSheet(G) {
     else if (s.type === 'words') h = wordsHTML();
     else if (s.type === 'msgs') h = msgsHTML(s);
     else if (s.type === 'queue') h = queueHTML(G);
+    else if (s.type === 'pick') h = pickHTML(s);
     else if (s.type === 'uc') h = ucSheet(G, E.staff(s.sid));
     else if (s.type === 'hosp') h = hospSheet(G, E.pt(s.pid));
     else if (s.type === 'beds') h = bedsHTML(G);
@@ -1744,6 +1745,7 @@ const intakeStep = (key, rsid, tsid) => ({
   auto: () => { const p = tid(key); if (p.reg === 'none') E.register(p.id, rsid); if (p.tri === 'none') E.triage(p.id, tsid); },
 });
 const FP = () => U.view === 'map';   // words that differ between the floor plan and the list board
+const meterAt = () => (U.view === 'map' && !U.rails ? 'by the zoom buttons' : 'at the bottom left');   // where the waiting meter is (v0.36)
 const TD = () => FP() && floor3d();   // and the few that differ on the 3D floor
 const bedStep = (key, rid) => ({
   spot: () => { const p = tid(key); return selPt(p) ? [`#room-${rid}, #mroom-${rid}`] : ptSpot(p); },
@@ -1785,7 +1787,7 @@ const STEPS = [
   { id: 'm9', title: 'Discharge', text: `She can go home. That’s a **discharge**.\nTap **her room**, then **Discharge home**.`, ...roomAct('maria', '[data-act="dc"]'),
     done: () => ['dc', 'dcing'].includes(tid('maria').dsp) || tid('maria').loc === 'gone', auto: () => E.discharge(tid('maria').id) },
   { id: 'm10', wait: true, title: 'Discharge teaching', text: `Her nurse goes over the antibiotic and the **warning signs** to come back for.`, setup: () => ({ room1: tid('maria').room || '1' }), done: () => tid('maria').loc === 'gone' },
-  { id: 'top', next: true, title: 'The clock and your scores', text: () => `The shift runs **07:00 to 19:00**. Four scores grade you:\n**Patients**: how they feel about the visit.\n**Clinical**: the right care, on time.\n**Admin**: flow and cost.\n**Staff**: team morale.${FP() ? '\nThe **meter** by the zoom buttons counts patients waiting on their next step.' : ''}`, spot: () => ['#top .pills', '#waitMeter'] },
+  { id: 'top', next: true, title: 'The clock and your scores', text: () => `The shift runs **07:00 to 19:00**. Four scores grade you:\n**Patients**: how they feel about the visit.\n**Clinical**: the right care, on time.\n**Admin**: flow and cost.\n**Staff**: team morale.\nThe **meter** ${meterAt()} counts patients waiting on their next step.`, spot: () => ['#top .pills', '#waitMeter'] },
   { id: 'n1', title: 'What needs you', text: () => `${E.roomName(TR().ids.room1)} stays **dirty** until you send someone.\n**Next**, ${FP() ? (U.rails ? 'bottom left' : 'in the corner') : 'bottom right'}, counts what’s waiting on you and jumps to the most urgent.\nTap **Next**.`,
     setup: () => { TR().need = 1; return null; }, spot: () => ['#needBtn'], done: () => (TR().nx || 0) >= 1 || E.room(TR().ids.room1).st !== 'dirty' || g().evsQ.includes(TR().ids.room1), auto: () => { TR().nx = 1; } },
   { id: 'm11', title: 'Clean the room', text: () => `Here’s ${E.roomName(TR().ids.room1)}.\n**EVS**, the housekeepers, only clean when you send them.\nTap **the dirty room**.`, spot: () => [`#room-${TR().ids.room1}, #mroom-${TR().ids.room1}`],
@@ -1914,7 +1916,7 @@ const STEPS_MD = [
   { id: 'rack', next: true, title: 'Who needs you', text: () => (FP() ? 'A **blue** room is waiting for a doctor. Yours get a **gold ring**.' : 'Rooms marked **Needs a provider** are waiting for a doctor. Yours show **YOU**.') + '\nA **pod** is four rooms and one nurse.\nThe circle is the **ESI**: **1** needs life-saving help now, **5** is minor.\nWait too long and another doctor takes them.', spot: () => ['#zh-a, #mzh-a', '#zbar'] },
   { id: 'you', next: true, title: 'Your line', text: () => `You’re **Dr. Patel**, ${SIDE()}. Your button shows what you’re doing and who’s waiting on you.\nThe others are another attending and the **PAs and NPs**.`, spot: () => ['#dockProv [data-arg="md1"]', '#sideProv [data-arg="md1"]'] },
 
-  { id: 'top', next: true, title: 'Your scores', text: () => `Four scores grade **your own calls**:\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus your legal risk.${FP() ? '\nThe **meter** by the zoom buttons counts patients waiting on a next step.' : ''}`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
+  { id: 'top', next: true, title: 'Your scores', text: () => `Four scores grade **your own calls**:\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus the highest your legal risk gets.\nThe **meter** ${meterAt()} counts patients waiting on a next step.`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
 
   { id: 'j1', title: 'Sore throat', text: `**Room 1**: [[Jordan]], 22, sore throat and fever.\nTap **his room**, then **See this patient**.`,
     setup: () => ({ jordan: E.trainPatient('strep', 'room', { room: '1', name: 'Jordan P.', age: 22, sex: 'M' }) }), ...seeStep('jordan') },
@@ -2554,7 +2556,7 @@ function renderCoach() {
 }
 
 /* One tap, from anywhere: the floor plan calls this with what is exactly under the finger. */
-function mapAct(el, cx, cy) {
+function mapAct(el, cx, cy, many) {
   const tg = U.tapGuard;   // a double tap: the second tap lands where the first one closed a sheet
   if (el && tg && performance.now() < tg.t && Math.hypot(cx - tg.x, cy - tg.y) < 40 && !el.closest('#sheet, #modal, #coach')) return;
   const hadSheet = !!U.sheet; setTimeout(() => { if (hadSheet && !U.sheet) U.tapGuard = { t: performance.now() + 400, x: cx, y: cy }; }, 0);
@@ -2562,8 +2564,16 @@ function mapAct(el, cx, cy) {
   if (!el || el.disabled) return;
   if (U.startGuard && performance.now() < U.startGuard && U.scene === 'game' && !el.closest('#modal, #coach')) return;
   ensureAudio();
+  if (many && many.length > 1) {   // v0.36 (F-137): several small things under one fingertip: ask which one
+    U.sheet = { type: 'pick', items: many.map(n => ({ act: n.dataset.act, arg: n.dataset.arg == null ? null : n.dataset.arg, label: n.getAttribute('aria-label') || n.textContent.trim() })).filter(it => ACT[it.act]) };
+    render(); return;
+  }
   const fn = ACT[el.dataset.act];
   if (fn) { try { fn(el.dataset.arg, el); render(); } catch (e) { if (U.scene === 'game') crash(e, 'tap ' + el.dataset.act); else throw e; } }
+}
+function pickHTML(s) {
+  const row = (it, i) => { const m = /^(.+?)[:,]\s+(.*)$/.exec(it.label) || [0, it.label, '']; /* "Room 2" and the rest; "Dr. Okafor" and "MD" */ return `<button type="button" class="qrow" data-act="pickGo" data-arg="${i}"><b>${esc(m[1])}</b>${m[2] ? `<span>${esc(m[2].replace(/\.$/, ''))}</span>` : ''}</button>`; };
+  return head('Which one?', 'These sit under one fingertip. Pick one, or <b>zoom in</b> to tap them directly.') + `<div class="qlist">${s.items.map(row).join('')}</div>`;
 }
 
 /* On the floor plan the preceptor's card keeps off what it points at: the far side first, then the other end of the screen. */
@@ -2680,7 +2690,8 @@ function renderNeed(G) {
   const rail = $('#railL'), inRail = !!(rail && U.view === 'map' && U.rails && !MD() && U.scene === 'game');
   if (rail) { const home = inRail ? rail : rail.parentNode; if (el.parentNode !== home) { if (inRail) home.appendChild(el); else home.insertBefore(el, rail); } }
   const list = U.scene === 'game' && needOn(G) ? needList(G) : [], n = list.length, nx = needPick(list);
-  const h = n ? `<span class="nb-n"><b>${n}</b> Next</span><span class="nb-w">${esc(nx.s)}</span>` : '<span class="nb-n"><b>✓</b> Clear</span>';
+  const lone = U.view !== 'map';   // v0.36 (R4.13-08): on the list board the meter beside it holds the count; Next says where it goes
+  const h = n ? `<span class="nb-n">${lone ? '' : `<b>${n}</b> `}Next</span><span class="nb-w">${esc(nx.s)}</span>` : '<span class="nb-n"><b>✓</b> Clear</span>';
   setH(el, h); setC(el, 'needbtn' + (n ? ' on' : '') + (n && nx.pr < 3 ? ' hot' : '') + (inRail ? ' inrail' : ''));
   el.setAttribute('aria-label', n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} you. Go to the next one: ${nx.what}` : 'Nothing is waiting on you');
   if (U.view === 'map') { const r = U.needRing, it = r && performance.now() < r.until ? list.find(x => x.id === r.id) : null, x = it ? needEl(it) : null; mapSpot(x ? [x] : [], 'mNeed', 'needring'); }
@@ -2696,12 +2707,24 @@ function renderMeter(G, list) {
   if (!r || !r.width) { if (!m.hidden) m.hidden = true; return; }
   if (m.hidden) m.hidden = false;
   const n = qCount(list), hue = n <= 2 ? 130 : n >= 10 ? 0 : Math.round(120 - (n - 2) / 8 * 120);
-  const z = U.view === 'map' && $('#mzoom'), zr = z && getComputedStyle(z).display !== 'none' ? z.getBoundingClientRect() : null;   // beside the zoom buttons, out of the way of the rooms
-  if (zr && zr.width) { m.style.left = 'auto'; m.style.top = 'auto'; m.style.right = (window.innerWidth - zr.left + 8) + 'px'; m.style.bottom = (window.innerHeight - zr.bottom) + 'px'; }
-  else { const th = ($('#top') || {}).offsetHeight || 0; m.style.right = 'auto'; m.style.bottom = 'auto'; m.style.left = (r.left + 8) + 'px'; m.style.top = (Math.max(r.top, th) + 8) + 'px'; }   // QA2-6: never over the scores
-  m.style.setProperty('--wm', `hsl(${hue} 72% ${n >= 10 ? 44 : 40}%)`);
-  setC(m, 'wmeter' + (n > 10 ? ' crit' : n >= 7 ? ' hot' : ''));
-  const h = `<b>${n}</b><span>waiting on<br>a next step</span>`; setH(m, h);   // R4-05: not the waiting room; patients whose next step is yours
+  // v0.36 (R4.13-08): on a phone the meter sits with Next, at the bottom left, clear of the rooms. Sideways on the floor plan both ride
+  // the left rail (the attending has no rail: they float over the door; the meter used to float by the zoom buttons there, over the
+  // fast-track rooms). On the list board they share the row above the dock, and the board's padding keeps the last rooms and the log
+  // clear of them. On a tablet or laptop floor plan (a dock, no rails) it stays by the zoom buttons, where it covers no room.
+  const nb = $('#needBtn'), shown = !!nb && nb.getClientRects().length > 0, rail = shown && nb.classList.contains('inrail');
+  const z = U.view === 'map' && !U.rails && $('#mzoom'), zr = z && getComputedStyle(z).display !== 'none' ? z.getBoundingClientRect() : null;
+  if (rail) { if (m.nextSibling !== nb) nb.parentNode.insertBefore(m, nb); for (const k of ['left', 'right', 'top', 'bottom']) m.style[k] = ''; }
+  else if (zr && zr.width) { if (m.parentNode !== document.body) document.body.appendChild(m); m.style.left = 'auto'; m.style.top = 'auto'; m.style.right = (window.innerWidth - zr.left + 8) + 'px'; m.style.bottom = (window.innerHeight - zr.bottom) + 'px'; }
+  else {
+    if (m.parentNode !== document.body) document.body.appendChild(m);
+    const nr = shown ? nb.getBoundingClientRect() : null, left = !nr || nr.left < window.innerWidth / 2;   // Next is at the left (the floor plan, a wide list board) or the right (a phone's list board)
+    m.style.right = 'auto'; m.style.top = 'auto';
+    m.style.left = (nr && left ? nr.right + 8 : Math.max(8, r.left + (U.view === 'map' ? 8 : 0))) + 'px';
+    m.style.bottom = (nr ? window.innerHeight - nr.bottom : U.view === 'map' ? 8 : (($('#dock') || {}).offsetHeight || 84) + 10) + 'px';
+  }
+  m.style.setProperty('--wm', `hsl(${hue} 72% ${n >= 10 ? 40 : 26}%)`);   // v0.36: white text at 4.5:1 or better on every colour of the meter (it was 2.9:1 from green to yellow)
+  setC(m, 'wmeter' + (n > 10 ? ' crit' : n >= 7 ? ' hot' : '') + (rail ? ' inrail' : ''));
+  const h = rail ? `<b>${n}</b><span>waiting on you</span>` : `<b>${n}</b><span>waiting on<br>a next step</span>`; setH(m, h);   // R4-05: not the waiting room; patients whose next step is yours
   m.setAttribute('aria-label', `${n} patient${n === 1 ? '' : 's'} waiting on a next step. Tap for the list.`);
 }
 function ucSheet(G, s) {   // v0.25: what the unit secretary is doing, and the clerical work waiting
@@ -3010,6 +3033,7 @@ const ACT = {
   },
   needGo: id => { const G = g(), it = (needOn(G) ? needList(G) : []).find(x => String(x.id) === String(id)); if (it) needGo(it); else U.sheet = null; },
   queue: () => { U.sel = null; U.sheet = U.sheet && U.sheet.type === 'queue' ? null : { type: 'queue' }; },
+  pickGo: i => { const s = U.sheet, it = s && s.type === 'pick' ? s.items[+i] : null; U.sheet = null; if (it && ACT[it.act]) ACT[it.act](it.arg, null); },   // the chosen one does what a direct tap would
   boxTap: () => { const b = $('#boxbar .bx-btn'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset.arg, b); else { const c = g().box.cur; toast(!c ? 'The Box is quiet' : c.kind === 'notify' ? (MD() ? 'An alert report. The charge nurse is taking it.' : 'An alert report is coming in') : 'A doctor is on the line with the medic', 'info'); } },
   fullscreen: () => {
     const d = document, el = d.documentElement;
@@ -3315,7 +3339,7 @@ function litHTML(R) {
   const stage = R.fail === 'fired' ? 'Fired' : R.litStage != null ? ST[Math.min(3, R.litStage)] : L >= 75 ? 'Fired' : L >= 50 ? ST[3] : L >= 40 ? ST[2] : L >= 25 ? ST[1] : ST[0];
   // v0.36 (R5.13-10): each one with the finding that made the diagnosis, and the diagnosis in plain words
   const lc = t => (t && !/[A-Z]/.test(t.charAt(1)) ? t.charAt(0).toLowerCase() + t.slice(1) : t), dot = t => (/[.!?]$/.test(t) ? t : t + '.');
-  const dxWhy = d => (d.find ? `<span class="ol-w"><b>${esc(d.key || 'Finding')}:</b> ${esc(dot(d.find))}${PLAIN() && E.FIND_PLAIN[d.find] ? ` (${esc(E.FIND_PLAIN[d.find])}.)` : ''}${d.plain ? ` <b>${esc(d.dx)}:</b> ${esc(dot(lc(d.plain)))}` : ''}</span>` : '');
+  const dxWhy = d => (d.find ? `<span class="ol-w"><b>${esc(d.key || 'Finding')}:</b> ${esc(dot(d.find))}${d.plain ? ` <b>${esc(d.dx)}:</b> ${esc(dot(lc(d.plain)))}` : ''}</span>` : '');
   const miss = (R.dxLog || []).map(d => `<li><b>${esc(d.name)}</b>: ${d.said === 'no diagnosis called' ? 'no diagnosis called' : `you called ${esc(d.said)}`}. It was <b>${esc(d.dx)}</b>${d.must ? ' (must not miss)' : ''}.${dxWhy(d)}</li>`).join('');
   return `<div class="litbox"><div class="lit-row"><div><b>${R.acc}%</b><small>Orders and diagnoses right</small></div><div><b>${R.dxRight} of ${R.dxRight + R.dxWrong}</b><small>Diagnoses right</small></div><div class="${L >= 50 ? 'bad' : L >= 25 ? 'warn' : ''}"><b>${L}%</b><small>Legal risk at its peak · ${stage}</small></div></div>${miss ? `<h4>Diagnoses to review</h4><ul class="dxmiss">${miss}</ul>` : ''}${(R.litLog || []).length ? `<details><summary>What raised your legal risk</summary><ul>${R.litLog.map(x => `<li>+${x.n}: ${esc(x.why)}</li>`).join('')}</ul></details>` : ''}${R.lawCalls ? `<p class="hint">Lawyers called ${R.lawCalls} time${R.lawCalls > 1 ? 's' : ''}.</p>` : ''}</div>`;
 }
@@ -3644,5 +3668,5 @@ function boot2(data) {
 /*MAP*/
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
-window.OCUI = { U, render, save: f => save(f), ecgSVG: (r, s, h) => ecgSVG(r, s, '', h), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
+window.OCUI = { hitAt: (x, y, exact) => hitAt(x, y, exact), U, render, save: f => save(f), ecgSVG: (r, s, h) => ecgSVG(r, s, '', h), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
 })();

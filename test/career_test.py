@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     page.locator('#title [data-act="mode"][data-arg="rn"]').tap(); page.wait_for_timeout(300)
     def finish(level, worked):   # start a shift and jump to its end; `worked`: a patient went home through the player's work
         J(f"window.OCUI.start('{level}')"); page.wait_for_timeout(500)
-        J("(w) => { const U = window.OCUI.U; U.modal = null; U.paused = false; U.view = 'list'; window.OC.G.card = null; if (w) window.OC.G.stats.dc += 1; window.OC.G.t = window.OC.G.shift - 0.2; }", worked)
+        J("(w) => { const U = window.OCUI.U; U.modal = null; U.paused = false; U.view = 'list'; window.OC.G.card = null; const S = window.OC.G.stats; if (w) S.dc += 1; else for (const k of ['dc', 'admit', 'icu', 'bh', 'or', 'cath', 'tx', 'pitDc']) S[k] = 0; window.OC.G.t = window.OC.G.shift - 0.2; }", worked)
         for _ in range(40):
             if J("window.OCUI.U.scene") == 'report': break
             J("(() => { window.OC.G.card = null; window.OCUI.U.modal = null; })()"); page.wait_for_timeout(250)
