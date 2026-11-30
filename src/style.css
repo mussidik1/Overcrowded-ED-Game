@@ -1206,7 +1206,7 @@ svg.ecg { display: block; width: 100%; height: auto; }
 .ecg-cal { fill: none; stroke: #141414; stroke-width: .32; } .ecg-sep { stroke: #141414; stroke-width: .3; }
 .ecg-t { font: 700 3.6px var(--ui); fill: #141414; }
 .ecg-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; } .ecg-btns .big { flex: 1 1 140px; min-height: 44px; }
-#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { display: block; overflow: auto; }   /* R5.14-05: starts at lead I and scrolls; never centred past the left edge */
+#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { display: block; overflow: auto; place-items: normal; justify-items: normal; }   /* R5.14-05: starts at lead I and scrolls; never centred past the left edge */
 #viewer.vw-ecg svg.ecg.big { width: max(100%, 1100px); max-width: none; }
 #viewer.vw-ecg .vw-cap .big { margin-top: 8px; min-height: 44px; }
 /* v0.35: the ECG lesson's practice answers */
@@ -1263,3 +1263,12 @@ body.ingame:not(.mapmode) .wmeter { box-shadow: 0 4px 12px rgba(0, 0, 0, .28); }
 body.mapmode .selbar { right: calc(var(--railR, 0px) + 158px); }
 /* the scores in the floor plan's top strip stay 44 px wide while a message is up (sideways only: upright, the floor asks for the phone to be turned, and four fixed widths would push the strip off the screen) */
 @media (orientation: landscape) { body.mapmode.msgon:not(.msgover) .pill { min-width: 44px; } }
+/* R4.15-03: a tall coach card (the ECG practice) scrolls inside the screen, its buttons always in reach */
+#coach .coach-c { max-height: calc(100dvh - 104px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+body.mapmode #coach .coach-c { max-height: calc(100dvh - var(--dockH, 70px) - var(--topH, 40px) - 24px - env(safe-area-inset-bottom)); }
+@media (min-width: 1100px) { #coach .coach-c { max-height: calc(100dvh - 36px); } }
+#coach .coach-c .cb { position: sticky; bottom: -10px; background: #FFF6D9; padding-bottom: 4px; }
+.coach-c .ecg-thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+/* round 15: status notices on the floor plan are read-only text; a tap goes through them to the room underneath (Beds stays a button) */
+body.mapmode .objs, body.mapmode .objs .ob { pointer-events: none; }
+body.mapmode .objs button.ob { pointer-events: auto; }
