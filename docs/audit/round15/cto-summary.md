@@ -1,6 +1,6 @@
 # CTO summary: overnight run, Nov 30, 2026
 
-**Bottom line:** v0.35.0 and v0.36.0 are live behind the gate. Round 15 reviewed everything since v0.33.0. All seven verified Highs are fixed in v0.36.1, which ships behind the gate once CI is green. No Criticals. No database change. The gate stays on.
+**Bottom line:** v0.35.0 and v0.36.0 are live behind the gate. Round 15 reviewed everything since v0.33.0. All seven verified Highs are fixed in v0.36.1, now live behind the gate (`main` adbcab0, Deploy green). No Criticals. No database change. The gate stays on.
 
 ## What shipped
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | v0.35.0 | STEMI mimics (pericarditis false alert), inferior and lateral STEMI, walk-in STEMIs, case mix by ESI per level | Live, Deploy run 7 green |
 | v0.36.0 | Framework: 44 px taps and the "Which one?" sheet, 12 px floor labels, the meter with Next, every risk-score part listed, attending grading (average stars, Legal at its peak), career rank by level, review reasons for diagnoses and ECGs, five ECG drawing fixes, the gate's empty-password message | Live, `main` 15cd66a, Deploy green |
-| v0.36.1 | Round 15 fixes (below) | On `3d`; to `main` when CI is green |
+| v0.36.1 | Round 15 fixes (below), plus two CI flakes fixed (tap_test chairs under floor notices; events_test card) | Live, `main` adbcab0, Deploy green |
 
 ## Round 15: six hostile reviewers, then a second agent checked each Critical and High
 
@@ -60,6 +60,7 @@
   - The WebKit job hides failures.
   - `ui_test` uses a random seed and flakes.
   - `map3d_test`'s 3D room tap flaked once on `main`.
+  - Fixed this run: `tap_test` (floor notices blocked taps on chairs) and `events_test` (R2.13-03).
 - **Process:**
   - The phone check (`docs/SMOKE.md`) has not been run on v0.34 to v0.36.
   - No licensed clinician sign-off yet. The owner reviews once the game is built.
