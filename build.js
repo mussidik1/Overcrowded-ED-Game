@@ -5,14 +5,16 @@ const BACKEND = (b => { if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(b.url) |
 // The version goes into class codes and every class result, and the database takes only x.y.z (audit R1.7): stop here, not in class.
 if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(require('./package.json').version)) { console.error('build stopped: package.json version must be x.y.z (the class-results database takes no other form)'); process.exit(1); }
 const src = p => fs.readFileSync(path.join(__dirname, 'src', p), 'utf8');
-const font = (fam, file, weight, style = 'normal') => {
+const font = (fam, file, weight, style = 'normal', adjust = '') => {
   const b64 = fs.readFileSync(path.join(__dirname, 'node_modules/@fontsource', file)).toString('base64');
-  return `@font-face{font-family:"${fam}";font-style:${style};font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2");}`;
+  return `@font-face{font-family:"${fam}";font-style:${style};font-weight:${weight};font-display:swap;${adjust ? `size-adjust:${adjust};` : ''}src:url(data:font/woff2;base64,${b64}) format("woff2");}`;
 };
 const fonts = [
   font('Cardo', 'cardo/files/cardo-latin-400-normal.woff2', 400),
   font('Cardo', 'cardo/files/cardo-latin-700-normal.woff2', 700),
   font('Cardo', 'cardo/files/cardo-latin-400-italic.woff2', 400, 'italic'),
+  font('Rubik', 'rubik/files/rubik-latin-500-normal.woff2', 500, 'normal', '84%'),   // v0.41: the game font for numbers, timers and buttons (the owner, Nov 30, 2026)
+  font('Rubik', 'rubik/files/rubik-latin-700-normal.woff2', 700, 'normal', '84%'),   // Rubik draws much larger than Cardo at the same size: scaled so every layout keeps its fit
 ].join('\n');
 // v0.29.1: load the engine for real, so the load-time case checks (addCase, lintCases) run here, not first in a player's browser.
 try { require('./src/engine.js'); } catch (e) { console.error(`build stopped: the engine fails at load: ${e.message}`); process.exit(1); }

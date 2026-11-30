@@ -18,6 +18,7 @@ with sync_playwright() as pw:
     b = launch(pw)
     ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.add_init_script("try { localStorage.setItem('oc-seen-first', '1'); localStorage.setItem('oc-3d', '0'); } catch (e) {}")
+    ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run: a random one sometimes filled the bay before Ed's ambulance
     page = ctx.new_page(); J = page.evaluate
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.goto(URL); page.wait_for_timeout(700)
@@ -65,6 +66,9 @@ with sync_playwright() as pw:
     J("OC.trainPatient('stemi', 'ems', { name: 'Ed B.', age: 60, sex: 'M', unit: 'Medic 9' }); OCUI.render()"); page.wait_for_timeout(150)
     J(f"{AMB_ANIMS}.forEach(a => a.finish())")
     ed = J("(Object.values(OC.G.pts).find(p => p.name === 'Ed B.') || {}).id")
+    for _ in range(30):   # a slow runner draws the new ambulance a few frames later
+        if not ed or J(f"!!document.querySelector('#mAmbs [data-id=\"a-{ed}\"]')"): break
+        page.wait_for_timeout(100); J(f"{AMB_ANIMS}.forEach(a => a.finish())")
     if ed:
         tEd = J(f"document.querySelector('#mAmbs [data-id=\"a-{ed}\"]').style.transform")
         J(f"OC.G.pts[{walter!r}].loc = 'gone'; OCUI.render()"); page.wait_for_timeout(150)

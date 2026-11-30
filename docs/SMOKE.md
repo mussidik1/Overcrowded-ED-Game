@@ -62,3 +62,4 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] End of an attending shift with an ECG signed wrong: its tracing on the summary opens full screen with the reading.
 - [ ] Lessons > ECG on an upright phone: no "Turn your phone sideways" card.
 - [ ] 3D floor (served, not file://): it opens top-down; Settings > 3D view switches to angled and back; taps on a room work in both.
+- [ ] Numbers, timers, buttons and chips are in the bold game font (Rubik); titles and card text stay in Cardo; nothing wraps or overflows on an upright phone; cards and sheets slide in.
