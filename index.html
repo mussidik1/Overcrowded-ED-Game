@@ -1300,6 +1300,9 @@ body.mapmode #coach .coach-c { max-height: calc(100dvh - var(--dockH, 70px) - va
 @media (min-width: 1100px) { #coach .coach-c { max-height: calc(100dvh - 36px); } }
 #coach .coach-c .cb { position: sticky; bottom: -10px; background: #FFF6D9; padding-bottom: 4px; }
 .coach-c .ecg-thumb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+/* round 15: status notices on the floor plan are read-only text; a tap goes through them to the room underneath (Beds stays a button) */
+body.mapmode .objs, body.mapmode .objs .ob { pointer-events: none; }
+body.mapmode .objs button.ob { pointer-events: auto; }
 
 </style>
 </head>
