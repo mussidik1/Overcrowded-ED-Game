@@ -96,9 +96,13 @@ OC.newGame('med', 54, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;
   assert(['II', 'III', 'aVF'].every(k => i(k).ST >= 0.1) && i('III').ST > i('II').ST && i('aVL').ST < -0.05 && ['V1', 'V2', 'V3'].every(k => i(k).ST < 0.1), 'inferior STEMI: ST elevation in II, III, aVF (III over II), the mirror in aVL, nothing anterior');
   const lat = T2('ST elevation I, aVL, V5–V6'), l2 = k => beat(lat, k);
   assert(['I', 'aVL', 'V5', 'V6'].every(k => l2(k).ST >= 0.1) && l2('III').ST < -0.05, 'lateral STEMI: ST elevation in I, aVL, V5, V6 with the mirror in III');
-  const per = T2('Diffuse ST elevation with PR depression'), pc = k => beat(per, k);
-  const up = ['I', 'II', 'aVF', 'V3', 'V4', 'V5', 'V6'].filter(k => pc(k).ST >= 0.08).length;
-  assert(up >= 6 && pc('aVR').ST < 0 && per.s.PR > 0, `pericarditis: ST up in nearly every lead (${up} of 7), down in aVR, with PR depression`);
+  const per = T2('Diffuse ST elevation with PR depression');
+  // R6.15-02: measured at the J point against the TP segment (not from the depressed PR segment), with Spodick's ST/T ratio in V6
+  const pb = per.beats.filter(x => x > 1 && x < 9)[0], pn = per.beats.find(x => x > pb + 0.05), pat = (L, x) => per.out[L][Math.round(x / DT)] || 0;
+  const tp = L => pat(L, pn - 0.22), J = L => pat(L, pb + per.qEnd) - tp(L), PRd = L => pat(L, pb - 0.025) - tp(L);
+  let tV6 = 0; for (let x = pb + per.qEnd + 0.05; x < pb + per.qt; x += DT) tV6 = Math.max(tV6, pat('V6', x) - tp('V6'));
+  const up = ['I', 'II', 'aVF', 'V3', 'V4', 'V5', 'V6'].filter(k => J(k) >= 0.1).length;
+  assert(up >= 6 && J('aVR') < -0.05 && PRd('II') <= -0.08 && J('V6') / tV6 >= 0.25, `pericarditis: J point up 1 mm or more in ${up} of 7 leads, down in aVR, PR down ${(PRd('II') * 10).toFixed(1)} mm in II, ST/T in V6 ${(J('V6') / tV6).toFixed(2)}`);
   const n80 = T2('ST elevation V1–V4');
   assert(Math.abs(60 / (n80.beats[4] - n80.beats[3]) - 80) < 4, 'a reading with no rate is drawn at the monitor\'s rate (R6.14-05)'); }
 OC.newGame('med', 55, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;

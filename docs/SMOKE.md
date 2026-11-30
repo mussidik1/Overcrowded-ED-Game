@@ -58,3 +58,6 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Reduced motion on (phone setting): figures stop walking, nothing blinks.
 - [ ] Attending: open an ECG full screen on a phone. It starts at lead I. Sign it with a mouse on a laptop: one click takes.
 - [ ] ECG lesson, sideways: the card stays on screen and scrolls; tapping a practice tracing opens it full size.
+- [ ] Attending: the full-screen ECG stops the clock; Escape (or Back) closes it and the patient card stays.
+- [ ] End of an attending shift with an ECG signed wrong: its tracing on the summary opens full screen with the reading.
+- [ ] Lessons > ECG on an upright phone: no "Turn your phone sideways" card.

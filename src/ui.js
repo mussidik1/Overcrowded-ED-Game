@@ -269,7 +269,9 @@ function arrPop(p, ems, how) {
   if (!box) { box = document.createElement('div'); box.id = 'arrivals'; box.className = 'arrivals'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
   const host = $(U.view === 'map' ? '#map' : '#board'), r = host && host.getBoundingClientRect();
   if (!r || !r.width) return;
-  box.style.left = (r.left + 8) + 'px'; box.style.bottom = (window.innerHeight - r.bottom + 8) + 'px'; box.style.maxWidth = Math.min(250, r.width - 16) + 'px';
+  const L = r.left + 8, W = Math.min(250, r.width - 16); let B = window.innerHeight - r.bottom + 8;
+  for (const sel of ['#needBtn', '#waitMeter']) { const n = $(sel), q = n && !n.hidden && n.getBoundingClientRect(); if (q && q.width && q.left < L + W && q.right > L && q.top < window.innerHeight - B) B = Math.max(B, window.innerHeight - q.top + 6); }   // R4.15-08: above Next and the meter, never over them
+  box.style.left = L + 'px'; box.style.bottom = B + 'px'; box.style.maxWidth = W + 'px';
   const el = document.createElement('div');
   el.className = 'arr ' + (ems ? 'k-ems' : 'k-walk');
   el.innerHTML = `${ems ? icoInline('amb', 'act') : icoInline('walkin', 'act')}<span><b>New: ${esc(p.name)}</b>, ${esc(E.ageSex(p))} · ${esc(p.cc)}<small>${esc(how)}</small></span>`;
@@ -322,6 +324,7 @@ function render() {
   if (brand && brand.textContent !== role) brand.textContent = role;
   document.body.classList.toggle('mapmode', U.view === 'map');
   document.body.classList.toggle('ingame', U.scene === 'game');
+  document.body.classList.toggle('norot', floorless());   // R4.15-05: a lesson that never uses the floor doesn't ask to turn the phone
   const rails = layoutMode();
   document.body.classList.toggle('rails', rails);
   { const ist = $('#istaff'), want = U.view !== 'map' ? $('#intake') : rails ? $('#railL') : $('#dock');   // in the floor plan, registrars and triage nurses ride in a rail or the dock
@@ -820,7 +823,7 @@ function pathRows(p, G) {
     else if (w.st === 'todo') v = k === 'lab' ? (p.loc === 'room' || p.pitSeen ? 'Waiting for a PCT (the nurse draws it if techs are tied up)' : 'Drawn once roomed') : k === 'ecg' ? 'Waiting for a PCT or nurse' : 'In line for the scanner';
     else if (w.st === 'doing') v = k === 'lab' ? 'Drawing now' : k === 'ecg' ? 'Doing it now' : 'Scanning now';
     else if (w.st === 'run') v = `Resulting in <span data-cd="${w.due}"></span>`;
-    else if (k === 'ecg' && MD() && !g().train) { const e = (p.ecgs || []).slice().reverse().find(x => x.src === 'ed'); v = e && e.pick ? `Your read: <b>${esc(E.ECG_PICK[e.pick])}</b>` : '<b>Requires Physician Signature</b> (the tracing is above)'; st = e && e.pick ? 'ok' : 'need'; }   // v0.34: no written reading on the attending's shift
+    else if (k === 'ecg' && MD() && !g().train) { const e = (p.ecgs || []).slice().reverse().find(x => x.src === 'ed'); v = e && e.pick ? `${e.night ? 'Night doctor’s read' : 'Your read'}: <b>${esc(E.ECG_PICK[e.pick])}</b>` : '<b>Requires Physician Signature</b> (the tracing is above)'; st = e && e.pick ? 'ok' : 'need'; }   // v0.34: no written reading on the attending's shift
     else { const f = p.find[k] || 'Resulted', pl = PLAIN() && !dxPending(p) && (E.FIND_PLAIN[f] || (/^Normal sinus rhythm/.test(f) ? 'a normal heartbeat' : /^Sinus tachycardia, rate/.test(f) ? 'a fast, regular heartbeat' : /^Sinus bradycardia/.test(f) ? 'a slow, regular heartbeat' : '')); v = `<b>${esc(f)}</b>${pl ? `<small class="dxp">${esc(pl)}</small>` : ''}`; st = 'ok'; }
     rows.push(row(nm, v, st));
   }
@@ -1187,7 +1190,7 @@ function ecgBlock(p) {
   if (sign && list.length) {
     const e = pend || list[list.length - 1], i = list.indexOf(e);
     const src = e.src === 'ems' ? `sent ahead by ${esc(p.unit || 'the ambulance crew')}` : 'done here';
-    return `<div class="ecgbox${pend ? ' need' : ''}"><div class="ecg-h"><b>12-lead ECG</b> · ${src}${pend ? ' · <span class="ecg-sig">Requires Physician Signature</span>' : ` · Signed: <b>${esc(E.ECG_PICK[e.pick])}</b>`}</div>`
+    return `<div class="ecgbox${pend ? ' need' : ''}"><div class="ecg-h"><b>12-lead ECG</b> · ${src}${pend ? ' · <span class="ecg-sig">Requires Physician Signature</span>' : ` · ${e.night ? 'Signed overnight' : 'Signed'}: <b>${esc(E.ECG_PICK[e.pick])}</b>`}</div>`
       + `<button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|${i}" aria-label="Open the ECG full screen">${ecgSVG(e.read, ecgSeed(p, e), '', e.hr)}</button>`
       + (pend ? `<div class="ecg-btns">${ecgBtns(p, e)}</div><p class="hint" style="margin:0">Your read is your signature. STEMI activates the cath lab.</p>` : '')
       + `</div>`;
@@ -1196,24 +1199,32 @@ function ecgBlock(p) {
   if (!sign && w && w.st === 'done' && p.find.ecg) return `<div class="ecgbox"><div class="ecg-h"><b>12-lead ECG</b> · ${esc(p.find.ecg)}</div><button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|-1" aria-label="Open the ECG full screen">${ecgSVG(p.find.ecg, ecgSeed(p, null), '', p.ecgHr)}</button></div>`;
   return '';
 }
+// R4.15-09: a reviewed ECG on the summary opens full screen, with its reading (the shift is over)
+function openEcgRead(read, seed, hr, who) {
+  const back = document.activeElement; closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '12-lead ECG');
+  v.innerHTML = `<div class="vw-img">${ecgSVG(read, seed, 'big', hr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(who || '')} · 25 mm/s, ${E.ecgSpec(read, hr).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><div class="vw-f">${esc(read)}</div><button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); });
+  document.body.appendChild(v); U.viewer = { rev: 1, back }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0; const c = v.querySelector('[data-vw="x"]'); if (c) try { c.focus(); } catch (e) { /* old browsers */ }
+}
 // R4.15-04: a lesson's practice tracing opens full screen, with its reading only after the practice answer is in
 function openEcgLesson(sid) {
   const s = TR() && STEPS_NOW().find(x => x.id === sid); if (!s || !s.ecg) return;
-  closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '12-lead ECG');
+  const back = document.activeElement; closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '12-lead ECG');
   v.innerHTML = `<div class="vw-img">${ecgSVG(s.ecg, 'lesson-' + s.id, 'big')}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · practice · 25 mm/s, ${E.ecgSpec(s.ecg).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><button type="button" class="big" data-vw="x">Close</button></div>`;
   v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); });
-  document.body.appendChild(v); U.viewer = { lesson: sid }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0; const c = v.querySelector('[data-vw="x"]'); if (c) c.focus();
+  document.body.appendChild(v); U.viewer = { lesson: sid, back }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0; const c = v.querySelector('[data-vw="x"]'); if (c) c.focus();
 }
 function openEcg(pid, i) {
   const p = E.pt(pid); if (!p) return;
   const sign = MD() && !(E.G && E.G.train), e = i >= 0 ? (p.ecgs || [])[i] : null, read = e ? e.read : p.find.ecg; if (!read) return;
-  closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '12-lead ECG');
+  const back = document.activeElement; closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '12-lead ECG');
   const cap = sign ? (e && e.pick ? `Signed: ${esc(E.ECG_PICK[e.pick])}` : 'Requires Physician Signature') : esc(read);
-  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big', e ? e.hr : p.ecgHr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, ${E.ecgSpec(read, e ? e.hr : p.ecgHr).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big', e ? e.hr : p.ecgHr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, ${E.ecgSpec(read, e ? e.hr : p.ecgHr).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><div class="vw-f">${cap}</div>${sign && e && !e.pick && !e.done && p.loc !== 'gone' ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
   v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); const b = ev.target.closest('[data-act="ecgSign"]'); if (b) { ev.stopPropagation(); ACT.ecgSign(b.dataset.arg); closeViewer(); render(); } });
-  document.body.appendChild(v); U.viewer = { pid, ecg: i }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0;
+  document.body.appendChild(v); U.viewer = { pid, ecg: i, back }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0;
+  const f = v.querySelector('[data-act="ecgSign"]') || v.querySelector('[data-vw="x"]'); if (f) try { f.focus(); } catch (e) { /* old browsers */ }   // R4.15-07
 }
-function closeViewer() { const v = document.getElementById('viewer'); if (v) v.remove(); U.viewer = null; }
+function closeViewer() { const v = document.getElementById('viewer'), back = U.viewer && U.viewer.back; if (v) v.remove(); U.viewer = null; if (v && back && back.isConnected) try { back.focus(); } catch (e) { /* old browsers */ } }
 /* The named tests a card shows: the attending's own orders, or (for the charge nurse) what the provider ordered. */
 function detShown(p) {
   if (p.det && p.det.length) return p.det;
@@ -1531,6 +1542,18 @@ const GLOSS = [
     ['Hypotensive', 'With a low blood pressure.'],
     ['STEMI', 'The kind of heart attack that needs a blocked artery opened in the cath lab right away. On the ECG: ST elevation in two leads next to each other.'],
     ['Physician signature', 'Every ECG must be read and signed by a doctor. Here the attending signs each one: STEMI, No STEMI, or Repeat ECG on Arrival for one sent from the ambulance.'],
+    ['QRS', 'The big spike on the ECG: the main pumping chambers (the ventricles) firing. Normally narrower than 0.12 seconds (3 small boxes).'],
+    ['ST segment, J point', 'The flat stretch just after the QRS. The J point is where the QRS ends and the ST segment starts. Measure ST elevation or depression there, against the flat line before the next beat.'],
+    ['ST elevation', 'The ST segment sitting above the baseline. In two leads next to each other, with a mirror image elsewhere, it means a STEMI until proven otherwise.'],
+    ['ST depression', 'The ST segment sitting below the baseline. A sign of a heart short of blood (as in an NSTEMI), or the mirror image of a STEMI elsewhere.'],
+    ['NSTEMI', 'A heart attack without ST elevation: the troponin is high, and the ECG may show ST depression. Treated with medicines and a cath lab within a day, not right away.'],
+    ['Pericarditis', 'Inflammation of the sac around the heart. Sharp pain, better leaning forward. On the ECG: ST elevation in nearly every lead and PR depression, with no mirror image except aVR.'],
+    ['PR depression', 'The flat line between the small P wave and the QRS sitting slightly low. A clue to pericarditis.'],
+    ['aVR', 'The one lead that looks at the heart from the upper right. It is usually upside down; in pericarditis it shows the opposite of every other lead.'],
+    ['Bundle branch block (BBB, LBBB)', 'One of the two wiring branches to the ventricles is blocked, so the QRS is wide (over 0.12 seconds). A left one (LBBB) hides a STEMI; special rules (Sgarbossa) help read it.'],
+    ['Sgarbossa criteria', 'Rules for spotting a heart attack through a left bundle branch block, such as ST elevation of 1 mm or more in a lead where the QRS points up.'],
+    ['LVH', 'Left ventricular hypertrophy: a thick heart wall, usually from years of high blood pressure. Tall QRS spikes, sometimes with ST changes that look like strain, not a heart attack.'],
+    ['Half standard (5 mm/mV)', 'The ECG drawn at half size because the spikes are too tall to fit. Every height on it counts double.'],
     ['12-lead ECG', 'Twelve views of the heart\'s electricity on pink paper: each small box is 0.04 seconds wide and 0.1 mV tall; a big box is five small ones.'],
     ['Stroke, LVO', 'A blocked or burst blood vessel in the brain. An LVO, large-vessel occlusion, is a big clot that may need to be pulled out.'],
     ['TIA', 'A stroke that clears up on its own within minutes. A warning sign.'],
@@ -2033,12 +2056,12 @@ const LESSONS = {
     { id: 'ca5', final: true, title: 'Cardiac arrest: the short version', text: `Your patient loses their pulse? Tap **Run the code**. Each **rhythm check** is a card, about two minutes apart.\nRight calls and a fast start raise the odds of **ROSC** (a pulse coming back). Nobody runs it for 20 minutes, and they die.` },
   ] },
   ecgread: { name: 'ECG: is it a STEMI?', sys: 'cardio', blurb: 'Read the 12-lead, then sign it: STEMI or not.', steps: [
-    { id: 'eg0', next: true, title: 'The 12-lead', ecg: 'Normal sinus rhythm, rate 75', text: `Twelve views of the heart's electricity. Each **small box** is 0.04 seconds wide and **1 mm** (0.1 mV) tall; a **big box** is five small ones.\nThis one is **normal**: upright waves in I and II, a small r growing into a tall R across V1 to V6.` },
-    { id: 'eg1', next: true, title: 'ST elevation', ecg: 'ST elevation V1–V4', text: `Find where the QRS ends (the **J point**) and compare it with the flat line before the QRS.\nA **STEMI**: new ST elevation of **1 mm or more** in **two leads that look at the same wall**, and 2 mm in V2 and V3. Here: **V1 to V4**, the front wall.` },
-    { id: 'eg2', next: true, title: 'The walls and the mirror', ecg: 'ST elevation II, III, aVF', text: `The groups: **II, III, aVF** (bottom), **V1 to V4** (front), **I, aVL, V5, V6** (side).\nA real STEMI often shows a **mirror image**: here the bottom leads are up and **aVL** is down. Before nitroglycerin in a bottom-wall STEMI, check the pressure: the right ventricle may be in trouble.` },
+    { id: 'eg0', next: true, title: 'The 12-lead', ecg: 'Normal sinus rhythm, rate 75', text: `Twelve views of the heart's electricity. Each **small box** is 0.04 seconds wide and **1 mm** (0.1 mV) tall; a **big box** is five small ones.\nThe **QRS** is the big spike: the main pumping chambers firing.\nThis one is **normal**: upright waves in I and II, a small r growing into a tall R across V1 to V6.` },
+    { id: 'eg1', next: true, title: 'ST elevation', ecg: 'ST elevation V1–V4', text: `Find where the QRS ends (the **J point**) and compare it with the flat line **between beats** (after the T wave, before the next P).\nA **STEMI**: new ST elevation of **1 mm or more** in **two leads that look at the same wall**, and 2 mm in V2 and V3. Here: **V1 to V4**, the front wall.` },
+    { id: 'eg2', next: true, title: 'The walls and the mirror', ecg: 'ST elevation II, III, aVF', text: `The groups: **II, III, aVF** (bottom), **V1 to V4** (front), **I, aVL, V5, V6** (side).\nA real STEMI often shows a **mirror image**: here the bottom leads are up and **aVL** is down. In a bottom-wall STEMI with **full neck veins**, the **right ventricle** may be in trouble: get **right-sided leads (V4R)** and give **no nitroglycerin**.` },
     { id: 'eg3', next: true, title: 'Not every elevation is a STEMI', ecg: 'Diffuse ST elevation with PR depression', text: `**Pericarditis**: ST up in nearly **every** lead, the flat line before the QRS pushed **down** (PR depression), and **no mirror** except aVR. Pain is sharp and better leaning forward.\nA **left bundle branch block** or a **thick heart muscle** (LVH) can raise the ST too.` },
     { id: 'eg4', next: true, quiz: 'stemi', title: 'Practice: sign it', ecg: 'ST elevation I, aVL, V5–V6', text: `A walk-in with chest pain. The triage ECG **requires your signature**.`, why: 'STEMI: ST elevation in I, aVL, V5 and V6 (the side wall), with the mirror in III and aVF. This one walked in: your signature activates the cath lab.' },
-    { id: 'eg5', next: true, quiz: 'no', title: 'Practice: sign it', ecg: 'New bundle branch block', text: `Fainted while sitting. The ECG **requires your signature**.`, why: 'No STEMI: a left bundle branch block. Wide QRS, ST and T opposite the QRS. By itself it is not a STEMI; look for ST change in the same direction as the QRS (Sgarbossa).' },
+    { id: 'eg5', next: true, quiz: 'no', title: 'Practice: sign it', ecg: 'New bundle branch block', text: `Fainted while sitting. The ECG **requires your signature**.`, why: 'No STEMI: a left bundle branch block. Wide QRS, ST and T opposite the QRS. By itself it is not a STEMI; look for ST change in the same direction as the QRS (the **Sgarbossa** rules, in Words).' },
     { id: 'eg6', next: true, quiz: 'no', title: 'Practice: sign it', ecg: 'Diffuse ST elevation with PR depression', text: `An EMS **STEMI alert**: 34-year-old, sharp pain after a cold. The ECG **requires your signature**.`, why: 'No STEMI: pericarditis. Elevation everywhere, PR depression, no mirror. Sign No STEMI and the cath lab stands down.' },
     { id: 'eg7', final: true, title: 'Signing on a shift', text: `As the attending, **every ECG** comes to you marked **Requires Physician Signature**: **STEMI**, **No STEMI**, or for one the ambulance sends ahead, **Repeat ECG on Arrival**.\nSign within **10 minutes**. An EMS alert can be wrong: read the tracing, not the label.` },
   ] },
@@ -2167,7 +2190,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.36.0'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.36.1'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -2625,7 +2648,9 @@ function renderModal(G) {
   if (h && was && !wrap.contains(document.activeElement)) { const f = el.querySelector('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* focus is a nicety */ } }
 }
 const ROT = window.matchMedia('(orientation: portrait) and (max-width: 700px)');   // the same test the "Turn your phone sideways" card uses
-function isPaused() { const G = g(); return U.paused || !!U.modal || (G && !!G.card && (G.mode !== 'md' || G.card.mine)) || U.scene !== 'game' || (U.view === 'map' && ROT.matches); }   // the computer charge nurse answers cards for the attending
+// lessons with no floor work (Practice and Read-through cards)
+function floorless() { const G = g(); return !!(U.scene === 'game' && G && G.train && G.tr && G.tr.lesson && LSN_KIND(G.tr.lesson) !== 'On a patient' && !G.tr.lesson.startsWith('c_')); }
+function isPaused() { const G = g(); return U.paused || !!U.modal || (G && !!G.card && (G.mode !== 'md' || G.card.mine)) || U.scene !== 'game' || (U.view === 'map' && ROT.matches && !floorless()) || !!U.viewer; }   /* R4.15-07: the clock waits while the full-screen ECG covers the department */   // the computer charge nurse answers cards for the attending
 
 /* ---------- live timers ---------- */
 function live(G) {
@@ -2834,6 +2859,7 @@ const ACT = {
   img: a => { const [pid, d] = a.split('|'); openViewer(pid, d); },
   ecgView: a => { const [pid, i] = a.split('|'); openEcg(pid, +i); },
   ecgLesson: a => openEcgLesson(a),
+  ecgRev: a => { const R = g() && g().report, x = R && (R.ecgLog || [])[+a]; if (x) openEcgRead(x.read, 'rev|' + x.name, x.hr, x.name); },
   ecgSign: a => { const [pid, k] = a.split('|'); res(E.ecgSign(pid, k)); },
   q3d: () => { const o = ['low', 'med', 'high', 'auto']; U.q3d = o[(o.indexOf(U.q3d) + 1) % o.length]; store('oc-3dq', U.q3d); if (window.OC3D && OC3D.quality) OC3D.quality(U.q3d); if (U.scene === 'title') setH($('#title'), titleHTML()); },
   three: () => { U.three = !U.three; store('oc-3d', U.three ? '1' : '0'); if (U.scene === 'title') setH($('#title'), titleHTML()); },
@@ -3264,7 +3290,7 @@ function start(lvl, lesson, chapter, code) {
   ensureAudio();
   if (!LESSONS[lesson]) lesson = null;
   U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = 1;
-  U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0;
+  U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
   E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null });
   if (lesson) g().tr.lesson = lesson;   // kept with the game, so a saved lesson resumes as that lesson
@@ -3385,7 +3411,7 @@ function ecgLogHTML(R) {   // v0.34: the ECGs signed wrong or never signed, with
   const q = R.ecg; if (!q || !q.signed && !q.unsigned) return '';
   const L = (R.ecgLog || []).slice(0, 8);
   return `<h4>ECGs you signed</h4><p class="hint">${q.right | 0} of ${(q.signed | 0) + (q.unsigned | 0)} right${q.falseCath ? `; ${q.falseCath | 0} cath lab activation${q.falseCath === 1 ? '' : 's'} for no STEMI` : ''}${q.unsigned ? `; ${q.unsigned | 0} never signed` : ''}.</p>`
-    + (L.length ? `<ul class="ordlog ecglog">${L.map((x, i) => `<li><b>${esc(x.name)}</b>: ${x.pick ? `you signed ${esc(E.ECG_PICK[x.pick])}` : 'never signed'}<span class="ol-w">The reading: ${esc(x.read)}.${E.ecgWhy(x.read) ? ' ' + esc(E.ecgWhy(x.read)) : ''}</span>${i < 4 ? `<span class="ecg-rev">${ecgSVG(x.read, 'rev|' + x.name, '', x.hr)}</span>` : ''}</li>`).join('')}</ul><p class="hint">Sign within 10 minutes: a right read signed later earns nothing.</p>` : '');
+    + (L.length ? `<ul class="ordlog ecglog">${L.map((x, i) => `<li><b>${esc(x.name)}</b>: ${x.pick ? `you signed ${esc(E.ECG_PICK[x.pick])}` : 'never signed'}<span class="ol-w">The reading: ${esc(x.read)}.${E.ecgWhy(x.read) ? ' ' + esc(E.ecgWhy(x.read)) : ''}</span>${i < 4 ? `<button type="button" class="ecg-rev" data-act="ecgRev" data-arg="${i}" aria-label="Open ${esc(x.name)}’s ECG full screen">${ecgSVG(x.read, 'rev|' + x.name, '', x.hr)}</button>` : ''}</li>`).join('')}</ul><p class="hint">Sign within 10 minutes: a right read signed later earns nothing.</p>` : '');
 }
 function radioLogHTML(R) {
   const L = (R.radioLog || []); if (!L.length) return '';
@@ -3424,10 +3450,12 @@ const RANKS = {
 };
 const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
 const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9 };   // points per star
+// R5.15-05: the attending's Rush is two hours with no legal build-up and a low workload cap, so it earns half (rounded down): 3 or 2 stars give 1 point
+const rankGain = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
 function career() {
   try {
-    const c = JSON.parse(store('oc-career') || 'null');
+    const c = JSON.parse(store('oc-career2') || store('oc-career') || 'null');   // R3.15-03: v2 lives in its own key; 'oc-career' keeps a v1 copy so a rollback to v0.35 keeps the rank
     if (c && (c.v === 1 || c.v === 2) && careerPart(c.rn) && careerPart(c.md) && Number.isFinite(c.last || 0)) {
       if (c.v === 1) { c.rn.pts *= 3; c.md.pts *= 3; c.v = 2; }   // the v0.33 scale: the same rank on the new one
       return c;
@@ -3445,8 +3473,9 @@ function rankOf(mode, pts) {
 function careerAdd(R, at) {
   if (!R || R.level === 'train' || !E.LEVELS[R.level]) return null;
   const c = career(), m = R.mode === 'md' ? 'md' : 'rn'; if (c.last && c.last >= at) return null;
-  const before = rankOf(m, c[m].pts), gain = careerWorked(R) ? (R.stars | 0) * (RANK_PTS[R.level] || 0) : 0;
-  c[m].pts += gain; c[m].n++; c.last = at; store('oc-career', JSON.stringify(c));
+  const before = rankOf(m, c[m].pts), gain = careerWorked(R) ? rankGain(m, R.level, R.stars | 0) : 0;
+  c[m].pts += gain; c[m].n++; c.last = at; store('oc-career2', JSON.stringify(c));
+  store('oc-career', JSON.stringify({ v: 1, rn: { pts: Math.floor(c.rn.pts / 3), n: c.rn.n }, md: { pts: Math.floor(c.md.pts / 3), n: c.md.n }, last: c.last }));
   const after = rankOf(m, c[m].pts);
   return { gain, rank: after, up: after.i > before.i, idle: !careerWorked(R) };
 }
@@ -3586,6 +3615,11 @@ function bind() {
       if (f.length && (e.shiftKey ? i <= 0 : i < 0 || i === f.length - 1)) { e.preventDefault(); try { (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } catch (er) { /* old browsers */ } }
       return;
     }
+    if (e.key === 'Tab' && document.getElementById('viewer')) {   // R4.15-07: Tab stays inside the full-screen viewer
+      const f = focusables(document.getElementById('viewer')), i = f.indexOf(document.activeElement);
+      if (f.length && (e.shiftKey ? i <= 0 : i < 0 || i === f.length - 1)) { e.preventDefault(); try { (e.shiftKey ? f[f.length - 1] : f[0]).focus(); } catch (er) { /* old browsers */ } }
+      return;
+    }
     // QA2-4: Tab stays inside an open card (a modal dialog) in a shift too
     if (e.key === 'Tab' && !$('#modalWrap').hidden) {
       const f = focusables($('#modal')), i = f.indexOf(document.activeElement);
@@ -3595,7 +3629,8 @@ function bind() {
     // QA2-4: a room or patient on the floor plan opens with Enter or Space, like a button
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('[data-act]:not(button):not(input):not(a):not(select)')) { e.preventDefault(); mapAct(e.target, 0, 0); render(); return; }
     if (e.key === 'Escape') {   // a question open in the class sheet is answered "no" first; then the sheet closes
-      if (U.sel) U.sel = null;
+      if (document.getElementById('viewer')) closeViewer();   // R4.15-07: the full-screen viewer closes first
+      else if (U.sel) U.sel = null;
       else if (U.sheet && U.sheet.type === 'class' && ((U.cbList && U.cbList.ask) || U.cbForget || U.codeAsk)) { if (U.cbList && U.cbList.ask) ACT.cbDelNo(); else if (U.cbForget) ACT.keyForgetNo(); else ACT.codeAskNo(); }
       else if (U.sheet) U.sheet = null;
       else if (U.scene === 'game' && U.paused && !U.modal) ACT.pause();   // QA-6: Escape closes the pause menu
@@ -3612,7 +3647,7 @@ function bind() {
       render(); return;
     }
     if (U.scene !== 'game') return;
-    if (U.sel) U.sel = null; else if (U.sheet) U.sheet = null; else if (!U.paused && !U.modal) ACT.pause();
+    if (document.getElementById('viewer')) closeViewer(); else if (U.sel) U.sel = null; else if (U.sheet) U.sheet = null; else if (!U.paused && !U.modal) ACT.pause();
     try { history.pushState({ cb: 1 }, ''); } catch (e) { /* history blocked */ }
     render();
   });

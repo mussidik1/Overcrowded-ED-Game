@@ -40,3 +40,17 @@ Six reviewers on `git diff 1ae8ab0..79b6da4` (v0.36.0), Nov 30, 2026. A second a
   ECGs small, caption contrast, ECG terms missing from Words).
 - Tooling: R2.15-01 WebKit job hides failures; R2.15-02 ui_test random seed (and map3d_test's 3D room tap flaked once on main).
 - All Lows and Nitpicks in the six reports.
+
+## Mediums: fixed in v0.37.0
+
+R6.15-02 (pericarditis J-point elevation, PR depression, Spodick ratio; the test measures against TP), R6.15-03 (no nitroglycerin in a
+suspected right-ventricle infarct; V4R), R6.15-04 (aspirin fills the slot, echo required, colchicine dose), R5.15-02 complaint pool,
+R5.15-04 (inferior as common as anterior, the mimic about 1 in 5 alerts, walk-ins), R5.15-05 (the attending's Rush earns half), R5.15-06
+(legal events scaled past 30 patients), R5.15-07 (unsigned ECG costs more), R1.15-01 (overnight ECGs signed by the night doctor),
+R1.15-02 and R1.15-04 (v0.36.1), R1.15-03 (Repeat ECG on Arrival repeats), R1.15-05 (rules19 plays real shifts and arrivals),
+R3.15-02 (no signing after scoring or departure), R3.15-03 / R1.15-10 (a v1 rank copy for rollbacks), R4.15-05 to R4.15-11, R2.15-01
+(WebKit failures surface as run warnings; Tab checks skipped in WebKit), R2.15-02 (ui_test seeded), R2.15-03 (release records).
+Also found and fixed: a walk-in lateral STEMI had no door-to-balloon goal.
+
+Still open: R4.15-02 ("Which one?" on centre taps; the owner's call), the WebKit menu width (395 px on a 390 px phone), R2.15-04
+(process: the phone check before main), and the Lows and Nitpicks.

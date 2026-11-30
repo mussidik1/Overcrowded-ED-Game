@@ -115,7 +115,7 @@ jobs:
       - run: python -m playwright install webkit
       - name: Run the UI tests in WebKit
         id: ui
-        continue-on-error: true   # report only until map3d_test passes in WebKit (an ambulance-reversing check fails there)
+        continue-on-error: true   # report only: Safari-only failures are listed as warnings on the run (below) and in webkit.txt; Tab-order checks are skipped in WebKit (_browser.TAB_OK)
         env:
           BROWSER: webkit
         run: |
@@ -157,6 +157,7 @@ jobs:
           echo "" >> results.txt
           if [ $fail = 0 ]; then echo "ALL PASS" >> results.txt; else echo "SOME FAILED" >> results.txt; fi
           cat results.txt
+          grep -h "CHECK FAILED\|^FAIL " results.txt | head -20 | sed 's/^/::warning title=WebKit::/' || true   # R2.15-01: failures show on the run, not only in webkit.txt
           exit $fail
       - name: Keep the results file for the next job
         if: always()

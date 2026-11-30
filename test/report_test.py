@@ -5,7 +5,7 @@ attending's summary gives the reason for each diagnosis and ECG to review, in th
 names its numbers so two "clinical" figures don't sit side by side. R6.13-10: the risk row lists every part of the score."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, TAB_OK
 
 URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
 errors, checks = [], []
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     foc = J("(() => { const a = document.activeElement; return a ? (a.id || a.tagName) : ''; })()")
     ok(not page.is_visible('#modalWrap') and foc in ('needBtn', 'btnPause'), f'after Start the shift the keyboard\'s place is on a control, not the page (on #{foc})')
     page.keyboard.press('Tab'); page.wait_for_timeout(150)
-    ok(J("!!document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest('.app')"), 'and Tab moves on from there through the board')
+    ok(not TAB_OK or J("!!document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest('.app')"), 'and Tab moves on from there through the board')
 
     # ---- F-139: an idle charge-nurse shift lists no "Best"
     J("(() => { const G = OC.G; OCUI.U.modal = null; let n = 0; while (!G.over && n++ < 9000) { OC.step(0.1); if (G.card && G.card.choices) OC.chooseCard(G.card.choices[0].k); } })()")

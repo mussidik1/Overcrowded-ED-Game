@@ -441,6 +441,7 @@ const hrOver = (p, n) => { const v = p.id && G ? vRaw(p, G.t).v : null; return !
 const lowFlow = p => !!p.crash || sbpUnder(p, 120) || hrOver(p, 110) || (p.age || 0) > 70;   // R6.3-13: the COMMIT shock-risk factors   // signs of shock or heart failure: no beta-blocker (COMMIT; ACC/AHA)
 for (const k of ['cpmod', 'nstemi', 'stemi', 'stemiinf', 'stemilat']) addContraIf(k, { ntg: p => sbpUnder(p, 90), morph: p => sbpUnder(p, 90), fent: p => sbpUnder(p, 90), hydro: p => sbpUnder(p, 90), metop: lowFlow });
 addContraIf('cwp', { ntg: p => sbpUnder(p, 90) });
+addContraIf('stemiinf', { ntg: () => true });   // R6.15-03: a slow heart, clear lungs and full neck veins: suspect the right ventricle; no nitrates at any pressure
 addContraIf('afib', { dilt: p => !!p.crash, metop: p => !!p.crash });   // audit R6-06: no negative inotropes once the pressure has fallen
 addContraIf('cwp', { ibu: p => !tropBack(p), ketor: p => !tropBack(p) });
 // When a listed contraindication doesn't apply (an unstable PE), the treatment is the right call, not an extra.
@@ -490,6 +491,7 @@ const CONTRA_WHY = {
 };
 for (const k of ['strokew', 'lvo']) CONTRA_WHY[k] = CONTRA_WHY.stroke;
 for (const k of ['nstemi', 'stemi', 'stemiinf', 'stemilat']) CONTRA_WHY[k] = CONTRA_WHY.cpmod;
+CONTRA_WHY.stemiinf = Object.assign({}, CONTRA_WHY.cpmod, { ntg: 'a slow heart, clear lungs and full neck veins point to the right ventricle: nitroglycerin can crash the pressure whatever it reads now. Get right-sided leads (V4R) first' });
 function contraWhy(p, k) {
   if (STROKE_CASES.includes(p.ck) && k === 'tnk' && p.anticoag) return `they took ${p.anticoag}, an anticoagulant (a blood thinner), this morning, so a clot buster could make them bleed`;   // R6-02
   if (STROKE_CASES.includes(p.ck) && k === 'tnk' && p.lkwT == null) return 'nobody knows when they were last known well, so the 4.5-hour window can\'t be confirmed';   // R1.3-04
@@ -548,6 +550,7 @@ const LIT_STEPS = [
 ];
 function litAdd(n, why, p) {
   if (G.pre || G.mode !== 'md' || G.train || !n || (G.over && G.fail)) return;   // a fired attending gets no reason added after the firing (R6.9-02)
+  if (n > 0) { let list = 0; for (const id in G.pts) if (G.pts[id].mine) list++; n *= 30 / Math.max(30, list); }   // R5.15-06: a mistake weighs its share of the list: past 30 patients each one counts a little less, so the level doesn't decide the grade
   G.lit = Math.max(0, Math.min(100, (G.lit || 0) + n));
   if (G.lit > (G.litPeak || 0)) G.litPeak = G.lit;   // v0.36 (R5.13-08): the grade reads the shift's peak, so an early mistake doesn't fade by 19:00
   if (n > 0) (G.stats.litLog = G.stats.litLog || []).push({ t: G.t, n, why: (p ? p.name + ': ' : '') + why, who: p ? p.name : null });
@@ -1008,6 +1011,8 @@ function seedBoarders(n) {
 function startShift() {
   const L = LEVELS[G.level];
   G.pre = false; G.t = Math.max(G.t, 0); G.lastMin = Math.floor(G.t);
+  if (ecgOn()) for (const id of G.order) { const p = G.pts[id], w = p.work && p.work.ecg;   // R1.15-01: an ECG done overnight was read by the night doctor; it shows signed, and isn't scored
+    if (p.loc !== 'gone' && w && w.st === 'done' && p.find.ecg && !(p.ecgs || []).length) { const t = Math.min(0, w.tDone != null ? w.tDone : 0); p.ecgs = [{ src: 'ed', read: p.find.ecg, hr: Math.round(vRaw(p, t).v.hr), t, pick: ecgStemi(p) ? 'stemi' : 'no', tSign: t, done: true, night: true }]; } }
   G.stats = freshStats(); G.care = 0; G.ledger = {}; G.log = []; G.warn = {}; G.sc = freshSc();
   for (const s of G.staff) { s.lastBreak = 0; s.done = 0; }
   G.box.nextC = G.t + randi(8, 16);
@@ -1211,12 +1216,15 @@ function vitalsOf(p, when) {
   return Object.assign(v, { taken: true, ems: ems && p.loc !== 'room' && p.tri !== 'done', signs: showSigns, flags, trend, s, o2: R.o2, red: Object.values(flags).some(Boolean), text });
 }
 
+// R5.15-02: the STEMI shapes and their mimic share one pool of complaints, so the words at the door don't name the case (Orientation keeps its own)
+const CP_CC = ['Chest pain', 'Chest pressure', 'Chest pain and sweating', 'Chest pain since this morning', 'Chest pressure and nausea', 'Crushing chest pain', 'Sharp chest pain'];
+const CP_POOL = new Set(['stemi', 'stemiinf', 'stemilat', 'pericard']);
 function makePatient(c, src) {
   const sex = c.sex || (chance(0.5) ? 'F' : 'M');
   const age = randi(c.age[0], c.age[1]);
   const p = {
     id: 'p' + (G.nid++), hk: SUBKEY != null ? 'k' + SUBKEY + '.' + (SUBN++) : null, ck: c.k, name: genName(sex, age), age, sex, src,
-    cc: c.cc, dx: c.dx, esi: c.esi, alert: c.alert || null, alertOn: false, anyRoom: !!c.anyRoom,   // anyRoom: an ESI 1 who needs one drug now, not a resus bay (an overdose)
+    cc: CP_POOL.has(c.k) && !G.train ? CP_CC[(G.nid * 3 + c.k.length) % CP_CC.length] : c.cc, dx: c.dx, esi: c.esi, alert: c.alert || null, alertOn: false, anyRoom: !!c.anyRoom,   // anyRoom: an ESI 1 who needs one drug now, not a resus bay (an overdose)
     wk: c.wk.slice(), tr: c.tr.slice(), con: c.con || null, pre: (c.pre || []).slice(), need: c.need ? c.need.slice() : null,
     dispo: c.dispo, find: Object.assign({}, c.find || {}), iso: c.iso || null, sitter: !!c.sitter, txTo: c.txTo || null,
     arrest: !!c.arrest, ecg10: !!c.ecg10, vit: c.vit || null, bleed: c.bleed || null, amaMul: c.ama || 1, tag: c.tag || null,
@@ -1231,6 +1239,7 @@ function makePatient(c, src) {
   };
   if (p.alert) for (const g of ALERTS[p.alert].goals) if (!(c.noGoal || []).includes(g)) p.goals[g] = null;
   if (p.ecg10 && !('ecg10' in p.goals)) p.goals.ecg10 = null;
+  if (STEMI_CASES.has(c.k) && !('d2b90' in p.goals)) p.goals.d2b90 = null;   // round 15: a STEMI that walks in is on the door-to-balloon clock too
   p.rehab = !G.train && c.dispo === 'home' && age >= 70 && vhash(pkey(p) + 'rehab') < 0.45;
   if (c.con2 && !G.train && vhash(pkey(p) + 'con2') < 0.6) p.con2 = c.con2;   // v0.27: about one consulted patient in five needs a second service   // v0.25: safe to leave the ED, not safe to go home alone
   if (p.alert === 'stroke') strokeSetup(p);
@@ -1329,7 +1338,7 @@ function unitName() { return (chance(0.85) ? 'Medic ' : 'Ambulance ') + randi(2,
 function onArrive(p) {
   if (!G.pre) { G.stats.arrived++; if (p.lang) G.stats.lep++; hooks.arrive(p); }
   if (p.ecg10 && !p.work.ecg) p.work.ecg = { st: 'todo', tOrd: G.t };
-  if (p.ecgRepeat) { delete p.ecgRepeat; p.ecgRepeatDue = G.t + 8; }   // v0.34: Repeat ECG on Arrival
+  if (p.ecgRepeat) { delete p.ecgRepeat; if (!(p.work.ecg && p.work.ecg.st !== 'done')) p.ecgRepeatDue = G.t + 8; }   // v0.34: Repeat ECG on Arrival (an ECG already due at the door is the repeat)
   p.patience = p.esi >= 5 ? randi(80, 150) : p.esi === 4 ? randi(110, 190) : p.esi === 3 ? randi(150, 250) : 1e9;
 }
 function arrivals() { arrivals0(); }
@@ -3697,13 +3706,13 @@ function ecgQueue(p, src) {
   if (src === 'ems') note(`${p.unit || 'The ambulance'} sent a 12-lead ECG ahead for ${label(p)}. It needs your signature.`);
 }
 function cathDown(p) { p.consult = { st: 'none', spec: null, due: 0 }; if (!ecgStemi(p)) delete p.goals.d2b90; }   // R6.15-01: the team stands down; a mimic's door-to-balloon clock goes with it
-const ecgPending = p => (p && p.ecgs || []).find(e => !e.pick) || null;
+const ecgPending = p => (p && p.loc !== 'gone' && p.ecgs || []).find(e => !e.pick && !e.done) || null;   // R3.15-02: nothing to sign once it has been scored or the patient has left
 function ecgSign(pid, pick) {
   const p = pt(pid), e = ecgPending(p);
   if (!e) return { ok: false, why: 'No ECG waiting for a signature' };
   if (!ECG_PICK[pick] || (pick === 'repeat' && (e.src !== 'ems' || p.loc === 'room'))) return { ok: false, why: 'Pick STEMI or No STEMI' };
   e.pick = pick; e.tSign = G.t; const S = G.stats.md; S.ecgSigned = (S.ecgSigned || 0) + 1;
-  if (pick === 'repeat' && !p.wk.includes('ecg')) { if (p.loc === 'enroute') p.ecgRepeat = true; else p.ecgRepeatDue = G.t + 8; }
+  if (pick === 'repeat' && !(p.work.ecg && p.work.ecg.st !== 'done')) { if (p.loc === 'enroute') p.ecgRepeat = true; else p.ecgRepeatDue = G.t + 8; }   // R1.15-03: Repeat always gets its own ED ECG, unless one is already on the way
   if (pick === 'stemi') {
     if (!ecgStemi(p)) e.cathOff = G.t + 20; else if (p.con === 'cards' && p.consult.st === 'none') autoConsult(p);   // a walk-in STEMI: your read activates the team
     note(outActive('cath') ? `Cath lab is down: ${label(p)} needs a transfer for the cath lab.` : `Cath lab activated for ${label(p)}.`);
@@ -3716,7 +3725,7 @@ function ecgScore(p, e, end) {
   if (e.done) return; e.done = true;
   if (end && !e.pick && G.t - e.t < 10) return;   // done in the last ten minutes: a sign-out, not a miss
   const S = G.stats.md, must = ecgStemi(p);
-  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -4, 'ecg', p); if (must) { S.ecgStemiUnsigned = (S.ecgStemiUnsigned || 0) + 1; litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src, hr: e.hr || null }); return; }
+  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -6, 'ecg', p);   /* R5.15-07: unsigned costs three times a late read */ if (must) { S.ecgStemiUnsigned = (S.ecgStemiUnsigned || 0) + 1; litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src, hr: e.hr || null }); return; }
   const right = must ? e.pick === 'stemi' : e.pick !== 'stemi';
   if (right) { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (e.tSign - e.t > 10) care(-2, 'ecg', p); return; }
   (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: e.pick, src: e.src, hr: e.hr || null });
@@ -4653,7 +4662,7 @@ function ecgSpec(read, hr) {
   if (/ST elevation V1–V4/.test(m)) { s.ST = { a: 0.3, d: ecgN([0.05, -0.35, 0.94]) }; s.T.a = 0.42; s.T.d = ecgN([0.25, 0.1, 0.96]); s.known = true; }
   if (/ST elevation II, III, aVF/.test(m)) { s.ST = { a: 0.26, d: ecgN([-0.25, 0.95, -0.3]) }; s.T.a = 0.42; s.T.d = ecgN([0.1, 0.95, 0]); s.known = true; }   // inferior: reciprocal ST depression in aVL and I
   if (/ST elevation I, aVL, V5–V6/.test(m)) { s.ST = { a: 0.24, d: ecgN([0.92, -0.38, -0.05]) }; s.T.a = 0.4; s.T.d = ecgN([0.92, -0.25, 0.1]); s.known = true; }   // lateral: reciprocal depression in III and aVF
-  if (/Diffuse ST elevation with PR depression/.test(m)) { s.ST = { a: 0.13, d: ecgN([0.45, 0.82, 0.3]) }; s.PR = 0.07; s.known = true; }   // pericarditis: concave elevation nearly everywhere, PR down, aVR the opposite
+  if (/Diffuse ST elevation with PR depression/.test(m)) { s.ST = { a: 0.24, d: ecgN([0.45, 0.82, 0.3]) }; s.PR = 0.1; s.known = true; }   // pericarditis: concave elevation nearly everywhere, PR down, aVR the opposite
   // R6.14-04: what the reading says, and no more: lateral depression, deepest in V5 and V6, little in V3, none in II, aVR under half a millimetre
   if (/ST depression V4–V6/.test(m)) { s.ST = { a: 0.04, d: ecgN([-0.96, 0.28, 0]), pre: { V1: -0.035, V2: -0.03, V3: -0.03, V4: -0.105, V5: -0.13, V6: -0.12 } }; s.T.a = 0.15; s.known = true; }
   if (/Nonspecific ST changes/.test(m)) { s.ST = { a: 0.05, d: ecgN([-0.8, -0.4, -0.2]) }; s.T.a = 0.1; s.known = true; }
@@ -5215,24 +5224,24 @@ RXOK.dka = Object.assign({}, RXOK.dka, { insulin: ['insdrip'] });
     pearl: 'Back pain with **fever** and a risk (IV drugs, diabetes, a recent procedure): MRI the spine.', pitfall: 'Weakness comes late. A high **ESR/CRP** with back pain should push you to the MRI before it does.' },
   // v0.35 (the owner, Nov 30, 2026): STEMI is read from the tracing, not the label. More shapes, a STEMI that walks in, and an EMS
   // "STEMI alert" that isn't one (field activations that turn out not to be a STEMI run roughly 15 to 35%).
-  { k: 'stemiinf', sys: 'cardio', cc: 'Chest pressure and nausea', dx: 'Inferior STEMI', esi: 1, src: 'a', alert: 'stemi', ecg10: true, age: [45, 85], wt: 2.5, wk: ['ecg', 'lab'], tr: ['meds'], con: 'cards', pre: ['ecg'], dispo: 'cath', vit: 'HR 58, BP 112/70, sweating',
+  { k: 'stemiinf', sys: 'cardio', cc: 'Chest pressure and nausea', dx: 'Inferior STEMI', esi: 1, src: 'b', alert: 'stemi', ecg10: true, age: [45, 85], wt: 7.5, /* R5.15-04: as common as anterior; some walk in and triage calls the alert */ wk: ['ecg', 'lab'], tr: ['meds'], con: 'cards', pre: ['ecg'], dispo: 'cath', vit: 'HR 58, BP 112/70, sweating',
     need: { n: ['trop'], ok: ['cbc', 'bmp', 'coag', 'ts'] }, res: { trop: 'Pending (don’t wait for it)' },
     find: { ecg: 'ST elevation II, III, aVF', lab: 'Troponin pending' }, plain: { 'ST elevation II, III, aVF': 'the bottom wall of the heart is starved of blood' },
-    vc: { hr: 58, sbp: 112, dbp: 70, rr: 20, spo2: 95 }, exam: 'Gray and sweating, nauseated. Lungs clear. Neck veins a little full.', why: 'The ECG is the diagnosis: ST elevation in II, III and aVF, with ST depression in aVL. Aspirin and heparin, and the cath lab. Before nitroglycerin, check the pressure: an inferior STEMI can take the right side of the heart with it, and nitro can drop the pressure.',
-    req: { meds: [['asa'], ['heparin', 'enox']] }, also: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ondan'], rxn: 'aspirin and heparin', contra: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], ddx: ['Pericarditis', 'Aortic dissection', 'Pulmonary embolism'], must: true, dxp: 'A heart attack in the bottom wall of the heart: a blocked artery', lname: 'Inferior STEMI',
-    pearl: 'ST elevation in **II, III and aVF**, the leads that look at the bottom of the heart, with **ST depression in aVL** opposite: an inferior STEMI.', pitfall: 'A low pressure with clear lungs can mean the **right ventricle** is involved: **no nitroglycerin**, give fluids.' },
+    vc: { hr: 58, sbp: 112, dbp: 70, rr: 20, spo2: 95 }, exam: 'Gray and sweating, nauseated. Lungs clear. Neck veins a little full.', why: 'The ECG is the diagnosis: ST elevation in II, III and aVF, with ST depression in aVL. Aspirin and heparin, and the cath lab. A slow heart, clear lungs and full neck veins mean the right ventricle may be in it too: get right-sided leads (V4R), and no nitroglycerin, whatever the pressure reads.',
+    req: { meds: [['asa'], ['heparin', 'enox']] }, also: ['morph', 'fent', 'hydro', 'metop', 'ondan'], rxn: 'aspirin and heparin', contra: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], ddx: ['Pericarditis', 'Aortic dissection', 'Pulmonary embolism'], must: true, dxp: 'A heart attack in the bottom wall of the heart: a blocked artery', lname: 'Inferior STEMI',
+    pearl: 'ST elevation in **II, III and aVF**, the leads that look at the bottom of the heart, with **ST depression in aVL** opposite: an inferior STEMI.', pitfall: 'A slow heart, clear lungs and **full neck veins** mean the **right ventricle** may be involved: get **right-sided leads (V4R)**, **no nitroglycerin** at any pressure, and give fluids if the pressure falls.' },
   { k: 'stemilat', sys: 'cardio', cc: 'Chest pain since this morning', dx: 'Lateral STEMI', esi: 2, src: 'w', ecg10: true, age: [40, 80], wt: 1.5, wk: ['ecg', 'lab'], tr: ['meds'], con: 'cards', pre: ['ecg'], dispo: 'cath', vit: 'sweating',
     need: { n: ['trop'], ok: ['cbc', 'bmp', 'coag', 'ts'] }, res: { trop: 'Pending (don’t wait for it)' },
     find: { ecg: 'ST elevation I, aVL, V5–V6', lab: 'Troponin pending' }, plain: { 'ST elevation I, aVL, V5–V6': 'the side wall of the heart is starved of blood' },
     vc: { hr: 92, sbp: 146, dbp: 88, rr: 18 }, exam: 'Pale, uneasy, rubbing the chest. Lungs clear.', why: 'The triage ECG is the diagnosis: ST elevation in I, aVL, V5 and V6, with ST depression in III and aVF. No ambulance called it in: your signature activates the cath lab. Aspirin and heparin.',
     req: { meds: [['asa'], ['heparin', 'enox']] }, also: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ondan'], rxn: 'aspirin and heparin', contra: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], ddx: ['NSTEMI', 'Pericarditis', 'Aortic dissection'], must: true, dxp: 'A heart attack in the side wall of the heart: a blocked artery', lname: 'Lateral STEMI',
     pearl: 'A STEMI can **walk in**. The triage ECG within **10 minutes** of the door is how it’s caught.', pitfall: 'ST elevation in **I and aVL** is easy to miss next to big chest leads. Look for the **mirror** in III and aVF.' },
-  { k: 'pericard', sys: 'cardio', cc: 'Sharp chest pain, worse lying down', dx: 'Acute pericarditis', esi: 1, src: 'a', alert: 'stemi', age: [18, 50], wt: 1.5, wk: ['ecg', 'lab'], tr: ['meds'], dispo: 'home', vit: 'Temp 100.2',
-    need: { n: ['trop', 'cbc'], ok: ['bmp', 'crp', 'cxr', 'echo'] }, res: { trop: 'Troponin normal', cbc: 'WBC 11.6, Hgb 14.1, platelets 290' },
+  { k: 'pericard', sys: 'cardio', cc: 'Sharp chest pain, worse lying down', dx: 'Acute pericarditis', esi: 1, src: 'b', alert: 'stemi', age: [18, 50], wt: 4.5, wk: ['ecg', 'lab'], tr: ['meds'], dispo: 'home', vit: 'Temp 100.2',
+    need: { n: ['trop', 'cbc', 'echo'], ok: ['bmp', 'crp', 'cxr'] }, res: { trop: 'Troponin normal', cbc: 'WBC 11.6, Hgb 14.1, platelets 290', echo: 'No fluid around the heart; the heart squeezes normally' },
     find: { ecg: 'Diffuse ST elevation with PR depression', lab: 'Troponin normal' }, plain: { 'Diffuse ST elevation with PR depression': 'the whole lining of the heart is irritated, not one blocked artery', 'Troponin normal': 'no sign of heart muscle damage' },
     vc: { hr: 104, sbp: 128, dbp: 78, temp: 100.2, rr: 18 }, exam: 'Sharp pain, better leaning forward. A scratchy rub at the left side of the breastbone. Had a cold last week.', why: 'ST elevation in nearly every lead, PR depression, no mirror image except aVR, and a rub: pericarditis, not a STEMI. Stand the cath lab down. An anti-inflammatory and colchicine; home if the troponin is normal and there is no fluid around the heart.',
-    req: { meds: [['ibu', 'ketor'], ['colch']] }, also: ['apap', 'ondan', 'asa'], rxn: 'an anti-inflammatory and colchicine', contra: ['heparin', 'enox'], ddx: ['Anterior STEMI', 'Pulmonary embolism', 'Aortic dissection'], must: false, dxp: 'Inflammation of the sac around the heart', lname: 'Pericarditis',
-    pearl: 'A STEMI alert that isn’t one: ST elevation **everywhere**, PR depression, no mirror image, pain **better leaning forward**.', pitfall: '**No blood thinner**: it can bleed into the sac around the heart. Check for fluid on a bedside ultrasound.' },
+    req: { meds: [['ibu', 'ketor', 'asa'], ['colch']] }, also: ['apap', 'ondan'], rxn: 'an anti-inflammatory (ibuprofen or high-dose aspirin) and colchicine', contra: ['heparin', 'enox'], ddx: ['Anterior STEMI', 'Pulmonary embolism', 'Aortic dissection'], must: false, dxp: 'Inflammation of the sac around the heart', lname: 'Pericarditis',
+    pearl: 'A STEMI alert that isn’t one: ST elevation **everywhere**, PR depression, no mirror image, pain **better leaning forward**. Treat with ibuprofen or high-dose aspirin plus **colchicine** (0.5 mg twice a day, once a day under 70 kg, for 3 months).', pitfall: '**No blood thinner**: it can bleed into the sac around the heart. Get an **echo** (heart ultrasound) for fluid before sending them home.' },
 ].forEach(addCase);
 
 /* v0.29.1: every case, old or new, is checked once at load. Data that points at something missing (a drug, a test, a specialist)
