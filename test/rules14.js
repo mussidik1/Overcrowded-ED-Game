@@ -89,10 +89,11 @@ for (let i = 0; i < 90; i++) {
   const p = OC.pt(OC.trainPatient(['pnalow', 'cwp', 'cpmod', 'tia'][i % 4], 'room', { room: roomFree() })), g = p.gray; if (!g) continue; n16++;
   const total = g.parts.reduce((a, x) => a + (+((/\((\d+)\)$/.exec(x) || [])[1]) || 0), 0);
   if (total !== g.score) sums = false;
-  const agePart = g.parts.find(x => /^age/.test(x));
-  if (g.tool === 'CURB-65' && !!agePart !== (p.age >= 65)) ages = false;
-  if (g.tool === 'ABCD2 score' && !!agePart !== (p.age >= 60)) ages = false;
-  if (g.tool === 'HEART score' && (p.age >= 45) !== !!agePart) ages = false;
+  const ageLine = g.parts.find(x => /^age/.test(x)), agePart = !!ageLine && +(/\((\d+)\)$/.exec(ageLine) || [0, 0])[1] > 0;   // v0.36: zero-point parts are listed too
+  if (!ageLine) ages = false;
+  if (g.tool === 'CURB-65' && agePart !== (p.age >= 65)) ages = false;
+  if (g.tool === 'ABCD2 score' && agePart !== (p.age >= 60)) ages = false;
+  if (g.tool === 'HEART score' && (p.age >= 45) !== agePart) ages = false;
 }
 assert(n16 > 40 && sums, `every risk score is the sum of the parts listed on the card (${n16} patients)`);
 assert(ages, "every risk score's age part matches the patient's age");

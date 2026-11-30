@@ -5,12 +5,18 @@
    and do what the list board's tiles and chips do. People walk between spots. */
 const MW = 1400, MH = 712;
 const LOD_NEAR = 0.62;   // screen pixels per floor unit; below this, icons instead of words
+/* v0.36 (R4.13-07): no label on the floor renders under 12 px. FS12 is how many floor units 12 screen pixels take at the present zoom
+   (camApply keeps it; 0 until the floor has been measured). fz(n) is a font size of n floor units, or FS12 if that is larger; BIG says
+   labels are being held up at 12 px, so a tile drops what no longer fits (a pod's room range, a hallway bed's name tag) and a chip,
+   badge or name tag grows with its words. Zoomed in far enough, every label is its drawn size again. */
+let FS12 = 0;
+const fz = n => Math.max(n, FS12), r1 = v => Math.round(v * 10) / 10;
 const RM = {};
 {
   const put = (id, x, y, w, h) => { RM[id] = { x, y, w, h }; };
   ['R1', 'R2', 'R3', 'R4'].forEach((id, i) => put(id, 256 + (i % 2) * 114, 44 + (i >> 1) * 142, 108, 136));
-  // rooms 96 x 94 with 8 between them; 17 between pods, so four rooms read as one group
-  const pod = (ids, x0, y0) => ids.forEach((id, i) => put(id, x0 + (i % 2) * 104, y0 + (i >> 1) * 102, 96, 94));
+  // rooms 100 x 99 with 4 and 3 between them (v0.36: 44 px each way on a sideways phone, with a pixel to spare when the top strip is two lines; they were 96 x 94); 13 between pods, so four rooms still read as one group
+  const pod = (ids, x0, y0) => ids.forEach((id, i) => put(id, x0 - 2 + (i % 2) * 104, y0 - 2.5 + (i >> 1) * 102, 100, 99));   // grown about the same middles, so the 3D floor's rooms and the people in them stay where they were
   pod(['1', '2', '3', '4'], 490, 44); pod(['5', '6', '7', '8'], 707, 44); pod(['9', '10', '11', '12'], 924, 44);
   pod(['13', '14', '15', '16'], 490, 446); pod(['17', '18', '19', '20'], 707, 446); pod(['FT1', 'FT2', 'FT3', 'FT4'], 924, 446);
   [['H1', 490], ['H2', 594], ['H3', 924], ['H4', 1028]].forEach(([id, x]) => put(id, x, 250, 96, 46));
@@ -28,7 +34,9 @@ const WORDS_SHORT = [[/^Needs a provider( \(recheck\))?.*/, 'Needs provider'], [
 // Where people stand when they aren't with a patient: two lanes down the hallway, clear of signs and room numbers.
 const POD_SPOT = { a: [512, 322], b: [650, 322], c: [940, 322], hall: [1032, 322], d: [512, 376], e: [650, 376], ft: [940, 376], hold: [1032, 376], rp: [1180, 470], resus: [286, 366] };
 const POD_PER = { a: 3, d: 3, b: 2, e: 2, c: 2, ft: 2, hall: 1, hold: 1, rp: 4, resus: 3 };
-const ROLE_HOME = { evs: [1190, 566], rt: [404, 366], rph: [924, 682], tp: [1054, 682] };
+const ROLE_HOME = { evs: [1190, 548], rt: [404, 366], rph: [948, 684], tp: [1010, 684] };   // v0.36: on the flat floor transport stands clear of the zoom buttons, the pharmacist clear of the RX sign, EVS clear of both
+const ROLE_HOME_3D = { evs: [1190, 566], rt: [404, 366], rph: [924, 682], tp: [1054, 682] };   // the 3D floor keeps the spots its rooms were built around
+const roleHome = k => (on3dNow() ? ROLE_HOME_3D : ROLE_HOME)[k];
 const TECH_SPOTS = [[1071, 322], [1120, 322], [1071, 376], [1120, 376]];
 const PROV_SEATS = [[752, 334], [796, 334], [840, 334], [884, 334], [752, 372], [796, 372], [840, 372], [884, 372]];
 const TRI_BAYS = [[340, 436, 468], [436, 436, 468]];   // triage booth: [x, nurse y, patient y]
@@ -87,14 +95,15 @@ const toneOf = c => (/n-code/.test(c) ? 'code' : /n-bad/.test(c) ? 'bad' : /n-ac
 
 /* People are chips. Staff: a pill in the role's colour with its letters (MD, RN, T). The player's own chip has a gold edge and a star. */
 function chipSVG(o) {
-  const t = o.label || '', w = t.length > 2 ? 42 : t.length === 2 ? 35 : 27, h = 24;
+  const t = o.label || '', f0 = t.length > 2 ? 13 : t.length === 2 ? 16 : 17.5, f = fz(f0), k = f / f0;
+  const w = r1(Math.max(t.length > 2 ? 42 : t.length === 2 ? 35 : 27, f * (t.length > 2 ? 2.5 : t.length === 2 ? 1.85 : 1.15))), h = r1(Math.max(24, f * 1.2));
   let s = '<g class="fg">';
   if (o.ring) s += `<rect x="${-w / 2 - 6}" y="${-h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="${h / 2 + 6}" fill="rgba(242,194,48,.4)" stroke="#F2C230" stroke-width="3"/>`;
   s += `<rect x="${-w / 2 + 1.5}" y="${-h / 2 + 3}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(0,0,0,.25)"/>`;
   s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${o.body || '#444'}" stroke="${o.me ? '#F2C230' : '#FFFFFF'}" stroke-width="${o.me ? 3.4 : 2.4}"/>`;
-  s += `<text y="${t.length > 2 ? 4.8 : 5.8}" text-anchor="middle" font-size="${t.length > 2 ? 13 : t.length === 2 ? 16 : 17.5}" font-weight="700" fill="#FFFFFF">${esc(t)}</text>`;
-  if (o.me) s += '<path d="M0 -27 l2.4 4.9 5.4.7 -4 3.8 1 5.4 -4.8 -2.5 -4.8 2.5 1 -5.4 -4 -3.8 5.4 -.7z" fill="#F2C230" stroke="#8A6400" stroke-width=".9"/>';
-  if (o.tag) s += `<g class="nearonly" transform="translate(0 21)"><rect x="-${o.tag.length * 2.6 + 3.5}" y="-6" width="${o.tag.length * 5.2 + 7}" height="11.5" rx="5.7" fill="${o.tagFg || '#1B2230'}"/><text x="0" y="3" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">${esc(o.tag)}</text></g>`;
+  s += `<text y="${r1((t.length > 2 ? 4.8 : 5.8) * k)}" text-anchor="middle" font-size="${f}" font-weight="700" fill="#FFFFFF">${esc(t)}</text>`;
+  if (o.me) s += `<path transform="translate(0 ${r1(12 - h / 2)})" d="M0 -27 l2.4 4.9 5.4.7 -4 3.8 1 5.4 -4.8 -2.5 -4.8 2.5 1 -5.4 -4 -3.8 5.4 -.7z" fill="#F2C230" stroke="#8A6400" stroke-width=".9"/>`;
+  if (o.tag) { const tf = fz(8.6), tk = tf / 8.6; s += `<g class="nearonly" transform="translate(0 ${r1(h / 2 + 3 + 6 * tk)})"><rect x="-${r1(o.tag.length * 2.6 * tk + 3.5)}" y="${r1(-6 * tk)}" width="${r1(o.tag.length * 5.2 * tk + 7)}" height="${r1(11.5 * tk)}" rx="${r1(5.7 * tk)}" fill="${o.tagFg || '#1B2230'}"/><text x="0" y="${r1(3 * tk)}" text-anchor="middle" font-size="${tf}" font-weight="700" fill="#FFFFFF">${esc(o.tag)}</text></g>`; }
   return s + '</g>';
 }
 /* The same chips as small pictures for the map key. */
@@ -104,7 +113,8 @@ const ptChipInline = (e) => `<svg class="lgc" viewBox="-25 -16 50 34" aria-hidde
 function ptChipSVG(p, ring) {
   if (p.arrest) return `<circle r="18.5" fill="rgba(179,38,30,.35)" stroke="#B3261E" stroke-width="3"/><circle r="12.5" fill="#B3261E" stroke="#FFFFFF" stroke-width="2.4"/><g color="#FFFFFF" transform="scale(.85)">${ICO.code}</g>`;   // R5.2-03: no pulse, out of a room: impossible to miss
   const tri = p.tri === 'done' || !!p.room, e = !tri ? 0 : p._key != null ? p._key : E.vEsi(p);
-  return `${ring ? '<circle r="18.5" fill="rgba(242,194,48,.4)" stroke="#F2C230" stroke-width="3"/>' : ''}<circle cx="1.5" cy="2.8" r="12.5" fill="rgba(0,0,0,.24)"/><circle r="12.5" fill="${tri ? `var(--e${e})` : '#77818F'}" stroke="#FFFFFF" stroke-width="2.4"/><text y="5.7" text-anchor="middle" font-size="16.5" font-weight="700" fill="${e === 3 ? '#3A2F00' : '#FFFFFF'}">${tri ? e : '?'}</text>`;
+  const f = fz(16.5), R = r1(Math.max(12.5, f * 0.6));
+  return `${ring ? `<circle r="${R + 6}" fill="rgba(242,194,48,.4)" stroke="#F2C230" stroke-width="3"/>` : ''}<circle cx="1.5" cy="2.8" r="${R}" fill="rgba(0,0,0,.24)"/><circle r="${R}" fill="${tri ? `var(--e${e})` : '#77818F'}" stroke="#FFFFFF" stroke-width="2.4"/><text y="${r1(f * 0.345)}" text-anchor="middle" font-size="${f}" font-weight="700" fill="${e === 3 ? '#3A2F00' : '#FFFFFF'}">${tri ? e : '?'}</text>`;
 }
 /* An ambulance crew member: a dark chip with the yellow stripe of a turnout coat. */
 function crewSVG(ring, body) {
@@ -179,15 +189,15 @@ function ambSVG(o) {
   s += '<rect x="14.5" y="-10" width="7" height="20" rx="1.5" fill="#C8243A"/><rect x="8" y="-3.5" width="20" height="7" rx="1.5" fill="#C8243A"/>';
   s += `<g class="lb${o.hot ? ' hot' : ''}"><rect class="lbr" x="-26" y="-18" width="6.5" height="15" rx="2.5" fill="#C8243A"/><rect class="lbb" x="-26" y="3" width="6.5" height="15" rx="2.5" fill="#2B62C9"/></g>`;
   if (o.open) s += '<path d="M48 -20 l13 -7 M48 20 l13 7" stroke="#8C96A3" stroke-width="3.5" stroke-linecap="round"/>';
-  if (o.code && !o.pill) s += `<text class="nearonly" x="-5" y="4" text-anchor="middle" font-size="10" font-weight="700" fill="#2B3240">${esc(o.code)}</text>`;
-  if (o.pill) s += `<rect x="-17" y="-11.5" width="58" height="23" rx="11.5" fill="${o.pillBad ? '#C8243A' : 'rgba(27,34,48,.88)'}" stroke="#fff" stroke-width="1.2"/><text x="12" y="6" text-anchor="middle" font-size="16.5" font-weight="700" fill="#fff">${esc(o.pill)}</text>`;
+  if (o.code && !o.pill) s += `<text class="nearonly" x="-5" y="${r1(fz(10) * 0.4)}" text-anchor="middle" font-size="${fz(10)}" font-weight="700" fill="#2B3240">${esc(o.code)}</text>`;
+  if (o.pill) { const f = fz(16.5), pw = r1(Math.max(58, String(o.pill).length * f * 0.62 + 14)), ph = r1(Math.max(23, f * 1.2)); s += `<rect x="${r1(12 - pw / 2)}" y="${r1(-ph / 2)}" width="${pw}" height="${ph}" rx="${r1(ph / 2)}" fill="${o.pillBad ? '#C8243A' : 'rgba(27,34,48,.88)'}" stroke="#fff" stroke-width="1.2"/><text x="12" y="${r1(f * 0.36)}" text-anchor="middle" font-size="${f}" font-weight="700" fill="#fff">${esc(o.pill)}</text>`; }
   return s + '</g>';
 }
 
 /* The building itself: outside, floors, walls, desks, furniture, signs. Drawn once. */
 function mapStatic() {
   const R = (x, y, w, h, f, a) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${a ? ' ' + a : ''}/>`;
-  const L = (x, y, t, fs, a) => `<text x="${x}" y="${y}" font-size="${fs || 14}" font-weight="700" fill="#4F5A6B" letter-spacing="1"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`;
+  const L = (x, y, t, fs, a) => `<text x="${x}" y="${y}" font-size="${fz(fs || 14)}" font-weight="700" fill="#4F5A6B" letter-spacing="${fz(fs || 14) > (fs || 14) ? 0 : 1}"${a ? ` text-anchor="${a}"` : ''}>${t}</text>`;
   const tree = (x, y, r) => `<ellipse cx="${x + 5}" cy="${y + 7}" rx="${r}" ry="${r * 0.9}" fill="rgba(0,0,0,.14)"/><circle cx="${x}" cy="${y}" r="${r}" fill="#6F9A5B"/><circle cx="${x - r * 0.28}" cy="${y - r * 0.3}" r="${r * 0.52}" fill="#8AB673"/>`;
   const plant = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#B5835A"/><circle cx="${x}" cy="${y}" r="7.2" fill="#5E9A55"/><circle cx="${x - 2.5}" cy="${y - 2.5}" r="3.2" fill="#86BD77"/>`;
   const seat = (x, y) => `<rect x="${x - 11}" y="${y - 10}" width="22" height="21" rx="5" fill="#9AA6B4"/><rect x="${x - 11}" y="${y - 10}" width="22" height="6" rx="3" fill="#7F8C9B"/>`;
@@ -224,20 +234,20 @@ function mapStatic() {
   for (const [x0, y0, hh] of [[490, 2, 240], [707, 2, 240], [924, 2, 240], [490, 406, 242], [707, 406, 242], [924, 406, 242]]) s += `<rect x="${x0 - 5}" y="${y0}" width="210" height="${hh}" rx="13" fill="#E6E0D2" stroke="#B5AD9B" stroke-width="2"/>`;
   s += '<rect x="251" y="2" width="232" height="328" rx="13" fill="#D9E1EE" stroke="#A9B4C6" stroke-width="2"/>';
   // the wall: six stretcher spots. Its label, the waiting room's, and the door's carry a count.
-  s += '<text id="mWallL" x="181" y="27" font-size="20" font-weight="700" fill="#4F5A6B" letter-spacing="1" text-anchor="middle">THE WALL</text>';
+  s += '<text id="mWallL" x="181" y="' + (FS12 > 20 ? 30 : 27) + '" font-size="' + fz(20) + '" font-weight="700" fill="#4F5A6B" letter-spacing="' + (FS12 > 20 ? 0 : 1) + '" text-anchor="middle">THE WALL</text>';
   for (let i = 0; i < 6; i++) s += `<rect x="150" y="${WALL_Y(i) - 16}" width="94" height="32" rx="6" fill="none" stroke="#8A94A3" stroke-width="2" stroke-dasharray="5 5"/>`;
   s += `<g id="mWall" data-act="cluster" data-arg="wall" role="button" aria-label="The wall: ambulance crews waiting to hand over"><rect x="114" y="8" width="134" height="${WALL_Y(5) + 26 - 8}" fill="transparent"/></g>`;   // zoomed out, the stretchers are too small to pick: one tap opens the list
   // resus alcove: crash cart, supply cart
   s += '<rect x="262" y="384" width="26" height="16" rx="3" fill="#C8243A"/><rect x="262" y="389" width="26" height="3" fill="#F3D5D9"/><rect x="294" y="386" width="22" height="14" rx="3" fill="#AEB7C2"/>';
   // check-in desk, the line at the door, the front door
   s += '<rect x="122" y="374" width="120" height="20" rx="5" fill="#B98D5E"/><rect x="122" y="374" width="120" height="5" rx="2.5" fill="#D3AE82"/><rect x="142" y="380" width="16" height="10" rx="2" fill="#2F3A4A"/><rect x="196" y="380" width="16" height="10" rx="2" fill="#2F3A4A"/>';
-  s += '<g id="mDoor" data-act="cluster" data-arg="door" role="button" aria-label="The line at the door"><rect x="116" y="398" width="132" height="232" fill="transparent"/><path d="M130 664 H162 V434" fill="none" stroke="#C9B48F" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/><text id="mDoorL" x="172" y="624" font-size="16" font-weight="700" fill="#4F5A6B" letter-spacing="1">DOOR</text></g>';
+  s += '<g id="mDoor" data-act="cluster" data-arg="door" role="button" aria-label="The line at the door"><rect x="116" y="398" width="132" height="232" fill="transparent"/><path d="M130 664 H162 V434" fill="none" stroke="#C9B48F" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/><text id="mDoorL" x="' + (FS12 > 16 ? 166 : 172) + '" y="' + (FS12 > 16 ? 632 : 624) + '" font-size="' + fz(16) + '" font-weight="700" fill="#4F5A6B" letter-spacing="' + (FS12 > 16 ? 0 : 1) + '">DOOR</text></g>';
   s += R(115, 634, 26, 58, '#8C5A4A', 'rx="3"') + plant(232, 694) + '<rect x="156" y="688" width="46" height="19" rx="3" fill="#33507A"/><rect x="160" y="691" width="26" height="13" rx="2" fill="#9FC3EA"/>';
   // triage booth: two bays behind a curtain
   s += '<g data-act="zone" data-arg="triage" role="button" aria-label="Triage"><rect x="258" y="410" width="220" height="78" rx="7" fill="#F8F4EA" stroke="#C9BFA8" stroke-width="2"/><path d="M388 414 V484" stroke="#9CCFC8" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>';
   s += '<rect x="266" y="418" width="36" height="14" rx="3" fill="#C9A77C"/><rect x="270" y="421" width="12" height="8" rx="1.5" fill="#2F3A4A"/><rect x="396" y="418" width="14" height="14" rx="3" fill="#C9A77C"/>' + L(262, 482, 'TRIAGE', 15) + '</g>';
   // waiting room
-  s += `<g id="mWait" data-act="cluster" data-arg="wait" role="button" aria-label="Waiting room"><rect x="254" y="494" width="226" height="216" fill="transparent"/><text id="mWaitL" x="262" y="510" font-size="16" font-weight="700" fill="#4F5A6B" letter-spacing="1">WAITING</text>`;
+  s += `<g id="mWait" data-act="cluster" data-arg="wait" role="button" aria-label="Waiting room"><rect x="254" y="494" width="226" height="216" fill="transparent"/><text id="mWaitL" x="262" y="${FS12 > 16 ? 511 : 510}" font-size="${fz(16)}" font-weight="700" fill="#4F5A6B" letter-spacing="${FS12 > 16 ? 0 : 1}">WAITING</text>`;
   for (const [x, y] of WAIT_SEATS) s += seat(x, y);
   s += '<rect x="474.5" y="566" width="5" height="60" rx="2" fill="#1E2633"/><path class="tvglow" d="M474 566 l-14 -6 v72 l14 -6z" fill="rgba(143,208,240,.3)"/></g>';
   // nurses' station: a desk around the provider seats, with the Box on it
@@ -249,7 +259,7 @@ function mapStatic() {
   s += '<rect x="500" y="660" width="58" height="46" rx="12" fill="#FFFFFF" stroke="#A9B2BE" stroke-width="2.5"/><circle cx="529" cy="683" r="14" fill="#DDE4EE" stroke="#A9B2BE" stroke-width="2.5"/><rect x="556" y="675" width="40" height="16" rx="5" fill="#C9D2DE" stroke="#A9B2BE" stroke-width="1.5"/>' + L(604, 690, 'CT', 19);
   s += '<rect x="652" y="664" width="44" height="40" rx="5" fill="#FFFFFF" stroke="#A9B2BE" stroke-width="2.5"/><rect x="662" y="672" width="24" height="24" rx="3" fill="#2F3A4A" opacity=".75"/>' + L(704, 690, 'XR', 19);
   s += '<rect x="752" y="658" width="76" height="20" rx="4" fill="#C9D2DE"/>' + ['#C8243A', '#8A6FB0', '#3B8E6E', '#E0A21A', '#3B74C4'].map((c, i) => `<rect x="${758 + i * 9}" y="661" width="5" height="13" rx="2.5" fill="${c}"/>`).join('') + '<rect x="806" y="660" width="18" height="15" rx="2" fill="#5E6878"/>' + L(752, 703, 'LAB', 19);
-  s += '<rect x="872" y="656" width="104" height="14" rx="3" fill="#CDB9DA"/>' + ['#F2F2F2', '#E7A2AB', '#A9D6B5', '#F1DA86', '#A9C3E8', '#F2F2F2', '#F2BE8F'].map((c, i) => `<rect x="${877 + i * 14}" y="658.5" width="10" height="9" rx="2" fill="${c}"/>`).join('') + L(984, 690, 'RX', 19);
+  s += '<rect x="872" y="656" width="104" height="14" rx="3" fill="#CDB9DA"/>' + ['#F2F2F2', '#E7A2AB', '#A9D6B5', '#F1DA86', '#A9C3E8', '#F2F2F2', '#F2BE8F'].map((c, i) => `<rect x="${877 + i * 14}" y="658.5" width="10" height="9" rx="2" fill="${c}"/>`).join('') + L(872, 703, 'RX', 19);   // under its shelf (v0.36: transport now stands where the sign was)
   for (const x of [1030, 1086]) s += `<rect x="${x}" y="654" width="48" height="56" rx="3" fill="#B7BDC6" stroke="#8E96A1" stroke-width="1.5"/><path d="M${x + 24} 654 v56" stroke="#8E96A1" stroke-width="2"/><path d="M${x + 24} 660 l5 6 h-10z" fill="#5E6878"/>`;
   // break room: counter, coffee, fridge, vending, a table, a couch, a TV
   s += '<rect x="1156" y="5" width="156" height="20" rx="4" fill="#D5DAE1" stroke="#AEB6C0" stroke-width="1"/><ellipse cx="1184" cy="15" rx="10" ry="6" fill="#B8C2CE"/><rect x="1210" y="8" width="24" height="14" rx="2" fill="#4F5966"/><rect x="1212" y="10" width="14" height="10" rx="1" fill="#9FC3EA" opacity=".6"/>';
@@ -270,7 +280,7 @@ function mapStatic() {
 function staffSpot(s, G, sl) {
   if (s.st === 'break') return sl.brk();
   if (s.st !== 'on') return null;
-  if (s.role === 'rph') return ROLE_HOME.rph;
+  if (s.role === 'rph') return roleHome('rph');
   const k = E.isProv(s) ? (s.q[0] && s.q[0].started ? s.q[0] : null) : s.task;
   const p = k && k.pid ? E.pt(k.pid) : null;
   if (p) {
@@ -280,7 +290,7 @@ function staffSpot(s, G, sl) {
     if (at && !(s.role === 'reg' && p.loc === 'triage')) { const n = sl.cnt(p.id); return [at[0] + (n ? (n % 2 ? 34 : -34) : 0), at[1], 'with']; }
   }
   if (s.role === 'evs' && s.task && s.task.room && RM[s.task.room]) { const r = RM[s.task.room]; return [r.x + r.w / 2 + 32, r.y + r.h / 2 + 10, 'room']; }
-  if (s.role === 'tp') return sl.near(ROLE_HOME.tp, 56, 2);
+  if (s.role === 'tp') return sl.near(roleHome('tp'), 56, 2);
   if (s.role === 'uc') return [918, 352];   // v0.25: the unit secretary works from the end of the nurses' station
   if (s.role === 'rn') {
     if (s.zones.includes('triage')) { const b = sl.freeBay(); return b != null ? [TRI_BAYS[b][0], TRI_BAYS[b][1]] : sl.near([388, 452], 30, 3); }
@@ -291,8 +301,8 @@ function staffSpot(s, G, sl) {
   if (E.isProv(s)) { const i = sl.prov++; const seat = PROV_SEATS[i % PROV_SEATS.length]; return [seat[0] + Math.floor(i / PROV_SEATS.length) * 14, seat[1], 'seat']; }
   if (s.role === 'reg') return [150 + 54 * Math.max(0, sl.regs.indexOf(s.id)), 356];
   if (s.role === 'pct') { const t = TECH_SPOTS[sl.tech++ % TECH_SPOTS.length]; return [t[0], t[1]]; }
-  if (s.role === 'rt') return sl.near(ROLE_HOME.rt, 52, 2);
-  if (s.role === 'evs') return sl.near(ROLE_HOME.evs, 50, 3);
+  if (s.role === 'rt') return sl.near(roleHome('rt'), 52, 2);
+  if (s.role === 'evs') return sl.near(roleHome('evs'), 50, 3);
   return sl.near([1190, 610], 46, 4);
 }
 
@@ -390,7 +400,11 @@ function camApply(el) {
   const svg = el.querySelector('svg.floor'); if (!svg || !isFinite(CAM.x + CAM.y + CAM.w + CAM.h)) return;
   svg.setAttribute('viewBox', `${CAM.x.toFixed(1)} ${CAM.y.toFixed(1)} ${CAM.w.toFixed(1)} ${CAM.h.toFixed(1)}`);
   const r = el.getBoundingClientRect();
-  if (r.width) { CAM.far = r.width / CAM.w < LOD_NEAR; svg.classList.toggle('far', CAM.far); }
+  if (r.width) {
+    CAM.far = r.width / CAM.w < LOD_NEAR; svg.classList.toggle('far', CAM.far);
+    const f = Math.min(40, Math.ceil(12 * CAM.w / r.width * 2) / 2);   // in half units, so a small pan or pinch doesn't redraw every label
+    if (f !== FS12) { FS12 = f; hitCache = null; }
+  }
 }
 function camReset(el) {
   const r = el.getBoundingClientRect();
@@ -435,16 +449,56 @@ function camBind(el) {
     end(e);
     if (!tap || e.button > 0) return;
     U.mapTap = { t: performance.now() + 600, x: e.clientX, y: e.clientY, x0: me.x0, y0: me.y0 };   // the browser's own click for this tap is dropped
-    const hit = document.elementsFromPoint(me.x0, me.y0).find(n => el.contains(n) && n.closest('[data-act]'));
-    let tgt = hit ? hit.closest('[data-act]') : null;
-    if (tgt && CAM.far && tgt.dataset.clu) tgt = document.getElementById(tgt.dataset.clu) || tgt;   // zoomed out, people at the door and in the waiting room are too small to pick: open the list
-    mapAct(tgt, me.x0, me.y0);
+    const L = hitAt(me.x0, me.y0, e.pointerType === 'mouse');   // v0.36: what a fingertip reaches (a mouse is exact)
+    mapAct(L[0] || null, me.x0, me.y0, L.length > 1 ? L : null);
   });
   el.addEventListener('pointercancel', end);
   window.addEventListener('pointerup', e => { if (pts.has(e.pointerId) && !el.contains(e.target)) end(e); });   // lifted somewhere off the floor
   window.addEventListener('pointercancel', e => { if (pts.has(e.pointerId) && !el.contains(e.target)) end(e); });
   window.addEventListener('blur', () => { pts.clear(); st = null; });
   el.addEventListener('wheel', e => { e.preventDefault(); CAM.auto = false; zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
+}
+/* v0.36 (F-137): what a tap on the flat floor plan reaches. A target that is under 44 px on screen (a hallway bed, a chair, a pod
+   the Box, someone standing at the station) also answers taps in the 44 px box around its middle, so a fingertip finds it. A
+   tap that one target answers acts on it. Where several answer, the floor asks which one: a list of full-size rows, nearest first
+   (as the door, the wall and the waiting room already open a list when zoomed out). Zoomed in far enough that nothing is small, every
+   tap is direct. A mouse is exact: it acts on what is under it. Returns the targets, nearest first. */
+const TAP_MIN = 44, TAP_BOX = 46;   // the box is drawn a pixel wider each side, so a part-pixel at the floor's edge never leaves a target short
+let hitCache = null;
+function floorTargets(el) {
+  const now = performance.now();
+  if (hitCache && hitCache.el === el && now - hitCache.t < 60) return hitCache.L;
+  const L = [], M = el.getBoundingClientRect();
+  for (const n of el.querySelectorAll('svg.floor [data-act]')) {
+    if (n.style.pointerEvents === 'none' || (CAM.far && n.dataset.clu)) continue;   // at a bedside, or part of a crowd that opens its own list
+    const r = n.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    // the 44 px box around a small target, slid back inside the floor where the floor's edge cuts it (a pod sign under the top strip)
+    const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, h = TAP_BOX / 2;
+    let l = Math.min(r.left, cx - h), rt = Math.max(r.right, cx + h), t = Math.min(r.top, cy - h), b = Math.max(r.bottom, cy + h);
+    if (l < M.left) { rt += M.left - l; l = M.left; } if (rt > M.right) { l -= rt - M.right; rt = M.right; }
+    if (t < M.top) { b += M.top - t; t = M.top; } if (b > M.bottom) { t -= b - M.bottom; b = M.bottom; }
+    // A pod sign keeps its own shape: it is as wide as its pod and as tall as the strip above the rooms allows, and a 44 px box around
+    // it would take the top half of the rooms under it. (Its nurses are also reached from Team, and from the list board's pod rows.)
+    L.push({ n, small: !n.classList.contains('msign') && (r.width < TAP_MIN - 0.5 || r.height < TAP_MIN - 0.5), r, l, rt, t, b, cx, cy });
+  }
+  hitCache = { el, t: now, L };
+  return L;
+}
+function hitAt(x, y, exact) {
+  const el = document.getElementById('map'); if (!el) return [];
+  let direct = null;
+  for (const h of document.elementsFromPoint(x, y)) { if (!el.contains(h)) continue; const t = h.closest('[data-act]'); if (t && el.contains(t)) { direct = t; break; } }
+  if (direct && CAM.far && direct.dataset.clu) direct = document.getElementById(direct.dataset.clu) || direct;   // zoomed out, people at the door and in the waiting room are too small to pick: open the list
+  if (exact || el.classList.contains('three') || (direct && !direct.closest('svg.floor'))) return direct ? [direct] : [];
+  // every small target whose box holds the point, and every target whose own shape does (a room under the edge of a pod sign)
+  const T = floorTargets(el), out = T.filter(t => (t.small ? x >= t.l && x <= t.rt && y >= t.t && y <= t.b : x >= t.r.left && x <= t.r.right && y >= t.r.top && y <= t.r.bottom) && !(t.n !== direct && t.n.contains(direct)));
+  if (direct && !out.some(t => t.n === direct)) { const d = T.find(t => t.n === direct); out.push(d || { n: direct, r: direct.getBoundingClientRect(), cx: x, cy: y }); }
+  if (out.length < 2) return out.map(t => t.n);
+  const far = t => Math.hypot(Math.max(t.r.left - x, 0, x - t.r.right), Math.max(t.r.top - y, 0, y - t.r.bottom));
+  out.sort((a, b) => far(a) - far(b) || Math.hypot(a.cx - x, a.cy - y) - Math.hypot(b.cx - x, b.cy - y));
+  // in Orientation, what the preceptor has lit comes first and alone (the nearest, if two are lit): the lesson never stops to ask
+  const lit = out.find(t => t.n.classList.contains('coach-spot') || !!t.n.closest('.coach-spot'));
+  return lit ? [lit.n] : out.map(t => t.n);
 }
 /* v0.26: pan to the helipad to watch the helicopter. */
 function watchPad() {
@@ -577,6 +631,7 @@ function mapRender(G) {
     if (CAM.auto || Math.abs(rr.width - CAM.rw) > 200 || Math.abs(rr.height - CAM.rh) > 200) camReset(el);
     else { CAM.w = rr.width * k; camClamp(el); CAM.x = cx - CAM.w / 2; CAM.y = cy - CAM.h / 2; camClamp(el); camApply(el); CAM.rw = rr.width; CAM.rh = rr.height; }
   }
+  { const st = document.getElementById('mStatic'); if (st && st._fs !== FS12) { st._fs = FS12; st.innerHTML = mapStatic(); } }   // v0.36: the fixed labels (THE WALL, TRIAGE, CT) keep to 12 px as the zoom changes
   const sel = U.sel, selP = sel && sel.pid ? E.pt(sel.pid) : null, selS = sel && sel.type === 'prov' ? E.staff(sel.sid) : null;
   const act = E.active(), md = MD();
   const setA = (n, k, v) => { const c = n._a || (n._a = {}); if (c[k] !== v) { n.setAttribute(k, v); c[k] = v; } };
@@ -612,8 +667,8 @@ function mapRender(G) {
     if (SN) SN.signs.push({ z, x, y, w, over, full: !!full, text: `${ZSHORTN[z]}${ZRANGE[z] ? ' ' + ZRANGE[z] : ''} · ${lt}` });
     signs += `<g class="msign${over ? ' over' : ''}" id="mzh-${z}" data-act="zone" data-arg="${z}" transform="translate(${x} ${y})" role="button" aria-label="${esc(zn)}: ${ns.length ? esc(ns.map(s => s.short).join(' and ')) + `, load ${fl(load)} of ${cap}` : 'no nurse'}"><rect x="-3" y="${y > 400 ? -26 : -8}" width="${w + 6}" height="${y < 100 ? 58 : y > 400 ? 64 : 46}" fill="transparent"/>`
       + `<rect width="${w}" height="30" rx="15" fill="${over ? '#C8243A' : closed && !ns.length ? '#E6E8EB' : '#FFFFFF'}" stroke="${over ? '#C8243A' : full ? '#B76E00' : '#8E97A4'}" stroke-width="${full ? 2.4 : 1.6}"/>`
-      + `<g class="faronly"><text x="12" y="22" font-size="20" font-weight="700" fill="${fg}">${ZSHORTN[z]}${ZRANGE[z] ? `<tspan dx="7" font-size="17" fill="${over ? '#FFE3E6' : '#3D4757'}">${ZRANGE[z]}</tspan>` : ''}</text>${ns.slice(0, 3).map((s, i) => `<circle cx="${w - 88 - i * 15}" cy="15" r="6" fill="${over ? '#FFFFFF' : ROLEC.rn}"/>`).join('')}<text x="${w - 12}" y="21.5" text-anchor="end" font-size="18" font-weight="700" fill="${fg}">${lt}</text></g>`
-      + `<text class="nearonly" x="12" y="20" font-size="14" font-weight="700" fill="${fg}">${esc(zn)} · ${ns.length ? esc(ns.map(s => s.short).join(' + ')) + ' ' : ''}${lt}</text></g>`;
+      + `<g class="faronly"><text x="12" y="${FS12 > 20 ? 24 : 22}" font-size="${fz(20)}" font-weight="700" fill="${fg}">${ZSHORTN[z]}${ZRANGE[z] && FS12 <= 17 ? `<tspan dx="7" font-size="17" fill="${over ? '#FFE3E6' : '#3D4757'}">${ZRANGE[z]}</tspan>` : ''}</text>${ns.slice(0, FS12 > 18 ? 2 : 3).map((s, i) => `<circle cx="${w - (FS12 > 18 ? 12 + lt.length * FS12 * 0.52 + 12 : 88) - i * 15}" cy="15" r="6" fill="${over ? '#FFFFFF' : ROLEC.rn}"/>`).join('')}<text x="${w - 12}" y="${FS12 > 18 ? 24 : 21.5}" text-anchor="end" font-size="${fz(18)}" font-weight="700" fill="${fg}">${lt}</text></g>`
+      + `<text class="nearonly" x="12" y="${FS12 > 14 ? 22 : 20}" font-size="${fz(14)}" font-weight="700" fill="${fg}">${FS12 > 14 ? esc(ZSHORTN[z]) : esc(zn)} · ${ns.length ? esc(ns.map(s => s.short).join(' + ')) + ' ' : ''}${lt}</text></g>`;
   }
   setH(document.getElementById('mSigns'), signs);
 
@@ -645,11 +700,12 @@ function mapRender(G) {
     const vt = p ? E.vitalsOf(p) : null;
     if (p && p.arrest) g += `<g class="beacon" transform="translate(${w - 13} ${h - 13})"><circle r="8" fill="#C8243A" stroke="#fff" stroke-width="1.2"/><path class="bspin" d="M0 0 L8 -3.4 A8.7 8.7 0 0 1 8 3.4Z" fill="#FFE3E6"/></g>`;
     // the info band: number, what it needs, ESI
-    const small = kind === 'hall' || kind === 'chair', idf = small ? 19 : String(r.id).length > 2 ? 17 : 22;   // hallway beds and chairs read as large as they can in a short tile
+    const small = kind === 'hall' || kind === 'chair', idf = fz(small ? 19 : String(r.id).length > 2 ? 17 : 22);   // hallway beds and chairs read as large as they can in a short tile
+    const BIGF = FS12 > 17 && CAM.far, BIGN = FS12 > 13;   // v0.36: labels held at 12 px: zoomed out (the tile is rearranged), or zoomed in on a small screen (the words keep one line)
     const rlab = kind === 'chair' ? 'Ch' + String(r.id).slice(1) : r.id;   // chairs are Ch1 to Ch6 on the map, so they are not read as Pod C
-    g += `<text x="6" y="${small ? 20 : String(r.id).length > 2 ? 21 : 23}" font-size="${idf}" font-weight="700" fill="${solid ? '#FFFFFF' : cat === 'empty' ? '#8A94A3' : '#1B2230'}">${esc(rlab)}</text>`;
-    if (esi) g += small ? `<circle cx="${w - 12}" cy="12" r="10" fill="var(--e${esi})" stroke="#FFFFFF" stroke-width="1.8"/><text x="${w - 12}" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="${esi === 3 ? '#3A2F00' : '#fff'}">${esi}</text>`
-      : `<circle cx="${w - 16}" cy="17" r="13" fill="var(--e${esi})" stroke="#FFFFFF" stroke-width="2.2"/><text x="${w - 16}" y="23" text-anchor="middle" font-size="17" font-weight="700" fill="${esi === 3 ? '#3A2F00' : '#fff'}">${esi}</text>`;
+    g += `<text x="6" y="${r1(small ? (idf > 19 ? h / 2 + idf * 0.34 : 20) : idf > 22 ? idf * 0.92 : String(r.id).length > 2 ? 21 : 23)}" font-size="${idf}" font-weight="700" fill="${solid ? '#FFFFFF' : cat === 'empty' ? '#8A94A3' : '#1B2230'}">${esc(rlab)}</text>`;
+    const ef = fz(small ? 14 : 17), er = r1(Math.max(small ? 10 : 13, ef * 0.56)), ex = small ? (ef > 14 ? w - er - 3 : w - 12) : (ef > 17 ? w - er - 3 : w - 16), ey = small ? (ef > 14 ? h / 2 : 12) : (ef > 17 ? er + 3 : 17);
+    if (esi) g += `<circle cx="${ex}" cy="${ey}" r="${er}" fill="var(--e${esi})" stroke="#FFFFFF" stroke-width="${small ? 1.8 : 2.2}"/><text x="${ex}" y="${r1(ey + ef * 0.35)}" text-anchor="middle" font-size="${ef}" font-weight="700" fill="${esi === 3 ? '#3A2F00' : '#fff'}">${esi}</text>`;
     if (vt && vt.taken && !vt.arrest && vt.trend === 'worse' && vt.s >= 1.15) g += `<path d="M-6.5 -4 H6.5 L0 6.5Z" transform="translate(${small ? w - 27 : w - 33} ${small ? 23 : 31})" fill="#C8243A" stroke="#fff" stroke-width="1.4"/>`;   // vitals heading the wrong way
     let ico = null, tone = '';
     if (p) { ico = ns.i || 'wait'; tone = toneOf(ns.c); }
@@ -658,14 +714,15 @@ function mapRender(G) {
     else if (r.st === 'cleaning') { ico = 'sparkle'; tone = 'clean'; }
     if (solid) tone = `inv t-${cat}${/\bfl\b/.test(tone) ? ' fl' : ''}`;   // on a solid tile the icon is white with the tile's colour inside
     const tall = h > 120;   // zoomed out, one big icon in the middle of the tile; zoomed in, a small one on the top row, over the name and the words
-    if (ico) g += small ? icoSVG(ico, w - 13, h - 14, 11.5, tone) : `<g class="faronly">${icoSVG(ico, cx, tall ? h / 2 - 4 : 48, tall ? 24 : 19, tone)}</g><g class="nearonly">${icoSVG(ico, cx + 2, 18, 16, tone)}</g>`;
+    // (held at 12 px, a short tile reads number, icon, ESI in one row; a room's icon moves up a little to clear the taller name tag)
+    if (ico) g += small ? (BIGF ? (esi ? icoSVG(ico, r1((6 + String(rlab).length * idf * 0.6 + w - 2 * er - 5) / 2), h / 2, 10, tone) : icoSVG(ico, w - 17, h / 2, 12, tone)) : icoSVG(ico, w - 13, h - 14, 11.5, tone)) : `<g class="faronly">${icoSVG(ico, cx, tall ? h / 2 - 4 : BIGF ? 46 : 48, tall ? 24 : BIGF ? 16.5 : 19, tone)}</g><g class="nearonly">${icoSVG(ico, cx + 2, 18, 16, tone)}</g>`;
     // zoomed in: the words. A room wraps them onto two lines before it cuts them off; a hallway bed or a chair has one line and says it shorter.
     const tcol = ns ? (/n-bad|n-code/.test(ns.c) ? '#C8243A' : /n-act/.test(ns.c) ? '#1E5BC6' : /n-go/.test(ns.c) ? '#1F8048' : /n-warn/.test(ns.c) ? '#96590A' : '#5E6878') : r.st === 'dirty' ? '#8C6239' : r.closed ? '#7A8493' : '#1F8048';
-    const flw = ns && /\bfl\b/.test(ns.c), fs = small ? 11.5 : 13, maxc = Math.floor((w - (small ? 30 : 8)) / (fs * 0.5));
+    const flw = ns && /\bfl\b/.test(ns.c), fs = fz(small ? 11.5 : 13), maxc = Math.floor((w - (small ? 30 : 8)) / (fs * 0.5));
     const tsp = x => x.replace(/<span /g, '<tspan ').replace(/<\/span>/g, '</tspan>'), len = x => x.replace(/<span[^>]*><\/span>/g, '0:00').replace(/<[^>]+>/g, '').length;
     let lines = [words];
     if (len(words) > maxc) {
-      if (small) { let sh = plain; for (const [a, b] of WORDS_SHORT) sh = sh.replace(a, b); lines = [sh.length > maxc ? sh.slice(0, maxc - 1) + '…' : sh]; }
+      if (small || BIGN) { let sh = plain; for (const [a, b] of WORDS_SHORT) sh = sh.replace(a, b); lines = [sh.length > maxc ? sh.slice(0, maxc - 1) + '…' : sh]; }
       else {
         const mc2 = Math.floor((w - 8) / 5.5), cuts = [];
         for (let i = 0, d = 0; i < words.length; i++) { const ch = words[i]; if (ch === '<') d++; else if (ch === '>') d--; else if (ch === ' ' && !d) cuts.push(i); }
@@ -675,14 +732,16 @@ function mapRender(G) {
         lines = best ? [best.a, len(best.b) > mc2 ? best.b.replace(/<[^>]+>/g, '').slice(0, mc2 - 1) + '…' : best.b] : [plain.slice(0, maxc - 1) + '…'];
       }
     }
-    const two = lines.length > 1, lh = 12.5, wy = h - 21 - (two ? lh : 0), wfs = two ? 11 : fs, wx = small ? (w - 26) / 2 : cx;
-    g += `<g class="nearonly"><rect x="2" y="${wy}" width="${w - (small ? 28 : 4)}" height="${19 + (two ? lh : 0)}" rx="5" fill="${solid ? '#FFFFFF' : flw ? tcol : 'rgba(255,255,255,.92)'}"/>${lines.map((ln, i) => `<text x="${wx}" y="${h - 7 - (two && !i ? lh : 0)}" text-anchor="middle" font-size="${wfs}" font-weight="700" fill="${solid ? TL[0] : flw ? '#FFFFFF' : tcol}">${tsp(ln)}</text>`).join('')}</g>`;
+    const two = lines.length > 1, lh = 12.5, wh = r1(Math.max(19, fs + 6)), wy = h - 2 - wh - (two ? lh : 0), wfs = two ? 11 : fs, wx = small ? (w - 26) / 2 : cx;
+    g += `<g class="nearonly"><rect x="2" y="${wy}" width="${w - (small ? 28 : 4)}" height="${wh + (two ? lh : 0)}" rx="5" fill="${solid ? '#FFFFFF' : flw ? tcol : 'rgba(255,255,255,.92)'}"/>${lines.map((ln, i) => `<text x="${wx}" y="${r1(h - 2 - wh / 2 + wfs * 0.34 - (two && !i ? lh : 0))}" text-anchor="middle" font-size="${wfs}" font-weight="700" fill="${solid ? TL[0] : flw ? '#FFFFFF' : tcol}">${tsp(ln)}</text>`).join('')}</g>`;
     // the patient's name, highlighted, so a message that names someone can be matched to a room. A bus-crash patient's tag colour rides on it.
     if (p) {
       const nfill = crit ? '#C8243A' : '#1B2230', tc = p.tag ? TAGC[p.tag] : null;
-      const tagN = (x, y, tw, th, fs, cls) => { const mc = Math.max(3, Math.floor((tw - 6 - (tc ? 9 : 0)) / (fs * 0.54))), nm = p.name.length > mc ? p.name.slice(0, mc - 1) + '…' : p.name; return `<g class="mname ${cls}"><rect x="${R.x + x}" y="${R.y + y}" width="${tw}" height="${th}" rx="${Math.min(6, th / 2)}" fill="${nfill}"/>${tc ? `<rect x="${R.x + x + 2.5}" y="${R.y + y + 2.5}" width="8" height="${th - 5}" rx="2.5" fill="${tc}" stroke="#fff" stroke-width="1.1"/>` : ''}<text x="${R.x + x + tw / 2 + (tc ? 4.5 : 0)}" y="${R.y + y + th / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF">${esc(nm)}</text></g>`; };
-      if (small) names += tagN(3, h - 19, w - 30, 17, 13, 'faronly') + tagN(26, 2, w - 52, 14, 11, 'nearonly');
-      else names += tagN(3, h - 25, w - 6, 22, 16.5, 'faronly') + tagN(5, h - 41 - (two ? lh : 0), w - 10, 17, 13, 'nearonly');
+      // held at 12 px a tag has room for about six letters: the first name, which is what a message calls them
+      const tagN = (x, y, tw, th, fs0, cls) => { const fs = fz(fs0), big = fs > fs0, mc = Math.max(3, Math.floor((tw - 6 - (tc ? 9 : 0)) / (fs * (big ? 0.5 : 0.54)))), full = big ? p.name.split(' ')[0] : p.name, nm = full.length > mc ? full.slice(0, mc - 1) + '…' : full; return `<g class="mname ${cls}"><rect x="${R.x + x}" y="${R.y + y}" width="${tw}" height="${th}" rx="${Math.min(6, th / 2)}" fill="${nfill}"/>${tc ? `<rect x="${R.x + x + 2.5}" y="${R.y + y + 2.5}" width="8" height="${th - 5}" rx="2.5" fill="${tc}" stroke="#fff" stroke-width="1.1"/>` : ''}<text x="${R.x + x + tw / 2 + (tc ? 4.5 : 0)}" y="${R.y + y + th / 2 + fs * 0.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#FFFFFF">${esc(nm)}</text></g>`; };
+      const nf = fz(13), nth = r1(Math.max(17, nf + 4));
+      if (small) names += (BIGF ? '' : tagN(3, h - 19, w - 30, 17, 13, 'faronly')) + (FS12 > 11 ? '' : tagN(26, 2, w - 52, 14, 11, 'nearonly'));   // a short tile has no room for a 12 px name beside its number, icon and ESI: the card has it
+      else names += tagN(3, BIGF ? h - 3 - (FS12 + 5) : h - 25, w - 6, BIGF ? FS12 + 5 : 22, 16.5, 'faronly') + tagN(5, wy - 2 - nth, w - 10, nth, 13, 'nearonly');
     }
     if (SN) SN.rooms.push({ id: r.id, cat, ico, fl: /\bfl\b/.test(tone), pid: r.pid || null, name: p ? p.name : '', esi, crit: !!crit, arrest: !!(p && p.arrest), selc: selc.trim(), mine: !!(md && p && mine(p)), lab: rlab });
     setA(n, 'class', `mroom${selc}${crit ? ' crit' : ''}`);
@@ -725,7 +784,7 @@ function mapRender(G) {
     walkers.push({ p, x, y, extra: ', waiting room', clu: 'mWait', dot: p.tri === 'done' });
     posNow.set(p.id, { x, y, kind: 'seat' });
   }
-  if (standing) pts += `<text x="470" y="511" text-anchor="end" font-size="14" font-weight="700" fill="#C8243A">+${standing} standing</text>`;
+  if (standing) pts += `<text x="470" y="${FS12 > 14 ? 540 : 511}" text-anchor="end" font-size="${fz(14)}" font-weight="700" fill="#C8243A">+${standing}${FS12 > 14 ? '' : ' standing'}</text>`;
 
   // the door: in a triage bay, at the check-in desk, or in line
   const triaging = new Set(G.staff.filter(s => s.task && s.task.kind === 'triage').map(s => s.task.pid));
@@ -753,13 +812,14 @@ function mapRender(G) {
     by.set(p.id, [196, y + 4]);
     posNow.set(p.id, { x: 195, y, kind: 'wall' });
     if (SN) SN.pts.push({ id: p.id, kind: 'wall', x: 195, y, esi, name: p.name, sel: !!(sel && sel.pid === p.id), code: !!p.arrest });
-    const badge = p.arrest ? `<g transform="translate(236 ${y + 9})"><rect x="-17" y="-9.5" width="34" height="19" rx="9.5" fill="#B3261E" stroke="#fff" stroke-width="1.6"/><text y="4.6" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">CPR</text></g>`   // R5.3-06
+    const badge = p.arrest ? `<g transform="translate(${FS12 > 11.5 ? 226 : 236} ${y + 9})"><rect x="${r1(-Math.max(17, fz(11.5) * 1.15))}" y="${r1(-Math.max(9.5, fz(11.5) * 0.6))}" width="${r1(2 * Math.max(17, fz(11.5) * 1.15))}" height="${r1(2 * Math.max(9.5, fz(11.5) * 0.6))}" rx="${r1(Math.max(9.5, fz(11.5) * 0.6))}" fill="#B3261E" stroke="#fff" stroke-width="1.6"/><text y="${r1(fz(11.5) * 0.36)}" text-anchor="middle" font-size="${fz(11.5)}" font-weight="700" fill="#fff">CPR</text></g>`   // R5.3-06
       : intakeDone(p) ? `<g transform="translate(240 ${y + 9})"><circle r="9" fill="#1F8048" stroke="#fff" stroke-width="1.5"/><g transform="scale(.82)" style="color:#fff">${ICO.check}</g></g>`
       : E.emergent(p) ? icoSVG('alert', 240, y + 9, 9, 'bad fl') : '';
     pts += ptG(p, 0, 0, `<rect x="116" y="${y - 23}" width="132" height="46" fill="transparent"/><g transform="translate(134 ${y})">${crewSVG(!!(sel && sel.pid === p.id))}</g>`
       + stretcherSVG(152, y - 13, 86, 26, p, esi) + (p.tag ? `<rect x="148" y="${y - 12}" width="9" height="24" rx="3" fill="${TAGC[p.tag]}" stroke="#fff" stroke-width="1.3"/>` : '')
-      + `<g class="nearonly"><rect x="174" y="${y - 7}" width="62" height="14" rx="5" fill="#1B2230"/><text x="205" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${esc(p.name.length > 11 ? p.name.slice(0, 10) + '…' : p.name)}</text><text x="170" y="${y - 15.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2B3240">${esc(p.unit || '')}</text></g>`
-      + `<g transform="translate(226 ${y - 15})"><rect x="-20" y="-9.5" width="40" height="19" rx="9.5" fill="${mins > 30 ? '#C8243A' : mins > 15 ? '#B76E00' : '#5E6878'}" stroke="#fff" stroke-width="1"/><text y="5.2" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">${mins}m</text></g>${badge}`,
+      + (FS12 > 10 ? (() => { const nf = fz(10), fn = p.name.split(' ')[0], mc = Math.max(3, Math.floor(58 / (nf * 0.5))); return `<g class="nearonly"><rect x="172" y="${r1(y - (nf + 4) / 2)}" width="66" height="${nf + 4}" rx="5" fill="#1B2230"/><text x="205" y="${r1(y + nf * 0.34)}" text-anchor="middle" font-size="${nf}" font-weight="700" fill="#FFFFFF">${esc(fn.length > mc ? fn.slice(0, mc - 1) + '…' : fn)}</text></g>`; })()   // held at 12 px: the first name; the unit is on the card
+        : `<g class="nearonly"><rect x="174" y="${y - 7}" width="62" height="14" rx="5" fill="#1B2230"/><text x="205" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">${esc(p.name.length > 11 ? p.name.slice(0, 10) + '…' : p.name)}</text><text x="170" y="${y - 15.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2B3240">${esc(p.unit || '')}</text></g>`)
+      + (() => { const mf = fz(14.5), mw = r1(Math.max(40, (String(mins).length + 1) * mf * 0.62 + 10)), mh = r1(Math.max(19, mf * 1.15)); return `<g transform="translate(${r1(246 - mw / 2)} ${r1(y - 23 + mh / 2 - (mf > 14.5 ? 0 : 1.5))})"><rect x="${r1(-mw / 2)}" y="${r1(-mh / 2)}" width="${mw}" height="${mh}" rx="${r1(mh / 2)}" fill="${mins > 30 ? '#C8243A' : mins > 15 ? '#B76E00' : '#5E6878'}" stroke="#fff" stroke-width="1"/><text y="${r1(mf * 0.36)}" text-anchor="middle" font-size="${mf}" font-weight="700" fill="#fff">${mins}m</text></g>`; })() + badge,
       `, ${esc(p.unit || 'EMS')} on the wall for ${mins} minutes${intakeDone(p) ? ', ready for a bed' : E.emergent(p) ? ', needs a room now' : ''}`, 'mWall');
   });
   setH(document.getElementById('mPtsWall'), pts);
@@ -786,9 +846,10 @@ function mapRender(G) {
 
   // outside: the bay, the driveway, who's inbound
   let amb = '';
-  if (outside.length) amb += `<rect x="8" y="250" width="96" height="26" rx="13" fill="#C8243A" stroke="#fff" stroke-width="1.2"/><text x="56" y="268.5" text-anchor="middle" font-size="16" font-weight="700" fill="#FFFFFF">${outside.length} outside</text>`;
-  if (outside.length > 4) amb += `<text x="56" y="524" text-anchor="middle" font-size="15" font-weight="700" fill="#FFE08A">+${outside.length - 4} more</text>`;
-  if (G.enroute.length > 2) amb += `<text x="100" y="64" text-anchor="end" font-size="13" font-weight="700" fill="#FFD0D5">+${G.enroute.length - 2} inbound</text>`;
+  const of = fz(16), ob = of > 16;   // held at 12 px: shorter words on the road
+  if (outside.length) amb += `<rect x="${ob ? 4 : 8}" y="${r1(263 - Math.max(13, of * 0.62))}" width="${ob ? 104 : 96}" height="${r1(2 * Math.max(13, of * 0.62))}" rx="13" fill="#C8243A" stroke="#fff" stroke-width="1.2"/><text x="56" y="${r1(263 + of * 0.35)}" text-anchor="middle" font-size="${of}" font-weight="700" fill="#FFFFFF"${ob ? ' textLength="94" lengthAdjust="spacingAndGlyphs"' : ''}>${outside.length} outside</text>`;   // (held at 12 px the words are set a little narrower, to stay on the road)
+  if (outside.length > 4) amb += `<text x="56" y="524" text-anchor="middle" font-size="${fz(15)}" font-weight="700" fill="#FFE08A"${ob ? ' textLength="94" lengthAdjust="spacingAndGlyphs"' : ''}>+${outside.length - 4} more</text>`;
+  if (G.enroute.length > 2) amb += `<text x="${ob ? 104 : 100}" y="64" text-anchor="end" font-size="${fz(13)}" font-weight="700" fill="#FFD0D5"${ob ? ' textLength="100" lengthAdjust="spacingAndGlyphs"' : ''}>+${G.enroute.length - 2} inbound</text>`;
   setH(document.getElementById('mAmb'), amb);
   const ambAt = new Map();
   const lingNow = performance.now();

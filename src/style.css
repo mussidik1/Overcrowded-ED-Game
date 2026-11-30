@@ -1165,6 +1165,9 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .lit-row .warn b { color: #9A5B00; }
 .lit-row .bad b { color: #B3261E; }
 .dxmiss { margin: 4px 0; padding-left: 18px; }
+.dxmiss li { margin: 6px 0; } .dxmiss .ol-w { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; }   /* v0.36: why, under each diagnosis to review */
+.ecg-rev { margin-top: 6px; max-width: 520px; border: 1px solid #e3b3b3; border-radius: 6px; overflow: hidden; }   /* v0.36: the tracing beside an ECG to review */
+.ecg-std { font-weight: 500; }
 .lsn-sys { margin-top: 10px; }
 
 /* v0.28.1: the evidence beside the diagnosis question; Sign stays in reach */
@@ -1187,6 +1190,7 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 @media (orientation: landscape) and (max-height: 500px) {
   body.ingame:not(.mapmode) .top { position: static; }
   body.ingame:not(.mapmode) #btnPause { position: fixed; z-index: 31; top: calc(4px + env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+  body.ingame:not(.mapmode) .hud-btns { padding-right: 50px; }   /* v0.36: the pinned Menu button no longer sits on the speed button */
   body.ingame:not(.mapmode) .toasts { top: calc(6px + env(safe-area-inset-top)); right: 60px; }
   body.ingame:not(.mapmode) .dock { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
 }
@@ -1208,3 +1212,54 @@ svg.ecg { display: block; width: 100%; height: auto; }
 /* v0.35: the ECG lesson's practice answers */
 .coach-c .ecg-thumb { margin: 6px 0; cursor: default; }
 .coach-c .q-ok { color: var(--good, #1d7a3a); } .coach-c .q-no { color: var(--bad, #A51D2F); }
+
+/* ---------- v0.36 (F-137, F-141, R4.13-06): every control takes a 44 px fingertip ----------
+   Where a control can simply be taller, it is. Where its look must stay small (a link in a sentence, a button in the 44 px top strip
+   or in the one-line bar over the floor), .hit44-style ::after boxes carry the tap out to 44 px without changing the drawing; each
+   is used only where the space it grows into holds no other control (test/tap_test.py sweeps every screen for overlaps). */
+.seg, .segs.s5 .seg { min-height: 44px; }
+.scn-sel, .wx-sel { height: 44px; }
+.zc { min-width: 44px; height: 44px; }
+.lane-h { min-height: 44px; align-items: center; }
+.zh { min-height: 44px; align-items: center; }
+.sh-acts button, .dv button, .team-acts button, .wlink button { min-height: 44px; }
+.wlink button { padding: 0 12px; }
+button.mg { width: 44px; height: 44px; }
+.sb { min-width: 44px; height: 44px; }
+.bx-btn { height: 44px; }
+.selbar button { height: 44px; }
+.mag-card { height: 44px; }
+.ogrid.o3 .och, .om-sub .om-h { min-height: 44px; }
+.qrow { min-height: 44px; justify-content: center; }
+.t-about .ab-cred summary { min-height: 44px; padding: 12px 0; box-sizing: border-box; }
+.rep-more > summary { min-height: 44px; box-sizing: border-box; }
+.coach .skip, .coach .go { min-width: 44px; min-height: 44px; }
+.mc-ch button { min-height: 44px; }
+#title .t-set { min-height: 44px; }
+.lnk, body.mapmode .selbar button { position: relative; }
+.lnk::after { content: ''; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+body.mapmode .boxbar .bx-btn { height: 44px; }   /* the Box's button fills the 44 px top strip, like the buttons beside it */
+.t-back { position: relative; z-index: 1; }   /* the heading under it no longer takes the last 2 px of the tap */
+/* The one-line bar over the floor (someone is picked: tap where they go) is 32 px tall so it stays off the bottom row of rooms. Its two
+   buttons sit at its left end, under the door and the waiting room, where a 44 px tap box reaches up over no room. */
+body.mapmode .selbar button { order: -1; }
+body.mapmode .selbar button::after { content: ''; position: absolute; right: 0; bottom: -2px; left: 0; height: 44px; }
+@media (max-height: 520px) {
+  .mc-ch button { min-height: 44px; }
+  #title .t-set { min-height: 44px; }
+  body.mapmode .boxbar { padding-top: 2px; padding-bottom: 2px; }
+  body.mapmode .boxbar .bx-btn { height: 44px; }
+}
+/* R4.13-07: nothing on the play surfaces under 12 px */
+.pn, .mag .m-txt b.pn, .room .who b.pn { font-size: max(12px, .9em); }
+.t-warn { font-size: max(12px, 1em); }
+/* R4.13-08: on the list board the meter and Next share one row above the dock, and the board keeps clear of it */
+body.ingame:not(.mapmode) .app { padding-bottom: calc(var(--dockH, 84px) + 64px + env(safe-area-inset-bottom)); }
+body.ingame:not(.mapmode) .wmeter { box-shadow: 0 4px 12px rgba(0, 0, 0, .28); }
+.wmeter.inrail { position: static; flex: none; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; width: 100%; min-height: 44px; margin-top: auto; padding: 4px 5px; border-radius: 10px; font: 600 12px/1.1 var(--ui); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); }
+.wmeter.inrail b { font-size: 19px; line-height: 1; text-align: left; }
+.wmeter.inrail:not([hidden]) + .needbtn.inrail { margin-top: 0; }
+/* the one-line bar over the floor stops short of the zoom buttons (three of 44 px, their gaps and their tap margins) */
+body.mapmode .selbar { right: calc(var(--railR, 0px) + 158px); }
+/* the scores in the floor plan's top strip stay 44 px wide while a message is up (sideways only: upright, the floor asks for the phone to be turned, and four fixed widths would push the strip off the screen) */
+@media (orientation: landscape) { body.mapmode.msgon:not(.msgover) .pill { min-width: 44px; } }
