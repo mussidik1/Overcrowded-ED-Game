@@ -491,7 +491,9 @@ function hitAt(x, y, exact) {
   if (direct && CAM.far && direct.dataset.clu) direct = document.getElementById(direct.dataset.clu) || direct;   // zoomed out, people at the door and in the waiting room are too small to pick: open the list
   if (exact || el.classList.contains('three') || (direct && !direct.closest('svg.floor'))) return direct ? [direct] : [];
   // every small target whose box holds the point, and every target whose own shape does (a room under the edge of a pod sign)
-  const T = floorTargets(el), out = T.filter(t => (t.small ? x >= t.l && x <= t.rt && y >= t.t && y <= t.b : x >= t.r.left && x <= t.r.right && y >= t.r.top && y <= t.r.bottom) && !(t.n !== direct && t.n.contains(direct)));
+  const T = floorTargets(el);
+  if (direct && (T.find(t => t.n === direct) || {}).small) return [direct];   // the owner (Nov 30, 2026): a finger on a small target picks it; the 44 px box and Which one? only help a near miss
+  const out = T.filter(t => (t.small ? x >= t.l && x <= t.rt && y >= t.t && y <= t.b : x >= t.r.left && x <= t.r.right && y >= t.r.top && y <= t.r.bottom) && !(t.n !== direct && t.n.contains(direct)));
   if (direct && !out.some(t => t.n === direct)) { const d = T.find(t => t.n === direct); out.push(d || { n: direct, r: direct.getBoundingClientRect(), cx: x, cy: y }); }
   if (out.length < 2) return out.map(t => t.n);
   const far = t => Math.hypot(Math.max(t.r.left - x, 0, x - t.r.right), Math.max(t.r.top - y, 0, y - t.r.bottom));

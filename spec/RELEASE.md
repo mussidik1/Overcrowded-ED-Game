@@ -1,3 +1,13 @@
+# Release v0.39.0: the owner's clinical calls
+
+- **Version:** 0.39.0 (class codes from v0.38.0 read as stale). **Replaces:** v0.38.0 (`c9ad1fb`). **Database:** no change.
+- **Release notes:** the v0.39.0 paragraph in `README.md`. Tests: `test/rules20.js`; rules4/6/9, imaging_test and tap_test updated.
+- **Decisions (the owner, Nov 30, 2026):** no atropine in CHB; COPD drowsy on BiPAP to the ICU; fingerstick required (overdose, stroke);
+  CT angiogram required for an EMS stroke alert; appendicitis antibiotics with gut-bacteria cover; oseltamivir at 65 or older; the MIEMSS
+  pack is correct as written; direct taps on the flat floor no longer ask "Which one?".
+
+---
+
 # Release v0.38.0: the clinical pre-review
 
 - **Version:** 0.38.0 (class codes from v0.37.0 read as stale). **Replaces:** v0.37.0 (`7a0ab42`). **Database:** no change.

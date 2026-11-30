@@ -202,13 +202,13 @@
   - ua: No blood, no infection
   - hcg: Not done: male patient
   - udip: Trace white cells
-- **Treatments the key requires:** meds
+- **Treatments the key requires:** meds, abx
+  - abx: Piperacillin-tazobactam (piptazo) or Ceftriaxone (ctx) **and** Piperacillin-tazobactam (piptazo) or Metronidazole (metro)
 - **Right drugs for meds (any fills the slot):** Morphine (morph), Fentanyl (fent), Hydromorphone (hydro), Acetaminophen (apap), Ketorolac (ketor), Ondansetron (ondan)
-- **Right drugs for abx (any fills the slot):** Piperacillin-tazobactam (piptazo), Ceftriaxone (ctx), Metronidazole (metro)
 - **Disposition:** the OR. **Consult:** General Surgery
 - **Diagnosis choices shown:** Appendicitis (right) · Ovarian torsion · Kidney stone · Gastroenteritis
 - **Must not miss:** yes
-- **Why (shown after the call):** Labs and a CT find the appendix. Pain control, then General Surgery. Antibiotics are reasonable.
+- **Why (shown after the call):** Labs and a CT find the appendix. Pain control and antibiotics that cover gut bacteria (piperacillin-tazobactam, or ceftriaxone plus metronidazole), then General Surgery.
 
 | Review | |
 |---|---|
@@ -287,7 +287,8 @@
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - lab: Flu A positive
 - **Treatments the key requires:** meds
-- **Right drugs for meds (any fills the slot):** Oseltamivir (osel), Acetaminophen (apap), Ibuprofen (ibu)
+  - meds: Oseltamivir (osel) or Acetaminophen (apap) or Ibuprofen (ibu)
+- **Required by age:** for meds, over 64, also Oseltamivir (osel)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Influenza (right) · COVID-19 · Pneumonia · Strep throat
 - **Must not miss:** no
@@ -374,10 +375,10 @@
 - **Right drugs for abx (any fills the slot):** Azithromycin (azith), Doxycycline (doxy), Amoxicillin-clavulanate (amoxclav), Ceftriaxone (ctx)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Metoprolol (metop): beta-blockers tighten the airways
-- **Disposition:** admission. **Consult:** Hospitalist
+- **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** COPD flare (right) · Pneumonia · Pneumothorax · Heart failure flare
 - **Must not miss:** no
-- **Why (shown after the call):** X-ray rules out pneumonia. A blood gas shows CO2 building up. Breathing treatments, a steroid, an antibiotic for a flare, and BiPAP.
+- **Why (shown after the call):** X-ray rules out pneumonia. A blood gas shows CO2 building up. Breathing treatments, a steroid, an antibiotic for a flare, and BiPAP. Drowsy on BiPAP: the ICU.
 
 | Review | |
 |---|---|
@@ -545,7 +546,7 @@
   - tox: Ethanol 280, drug screen negative
   - bmp: Glucose 74, Na 140, K 3.9
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
-  - gluc: Glucose 72
+  - gluc: Glucose 74
   - lab: Ethanol 280, glucose normal
 - **Treatments the key requires:** none
 - **Fine add-ons:** Thiamine (thiamine), Normal saline bolus (ns), Lactated Ringer’s bolus (lr)
@@ -565,22 +566,22 @@
 - **Presents as:** Found unresponsive, pinpoint pupils. Age 18 to 55. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 60, BP 102/57, RR 9, SpO2 90%, drowsy after naloxone in the field
 - **Exam:** Slow, shallow breathing. Pinpoint pupils. Wakes to a firm rub, then drifts off.
-- **Workup the key requires:** tox, hcg. **Allowed, not required:** bmp, cbc, vbg, ck, gluc
+- **Workup the key requires:** gluc, hcg. **Allowed, not required:** tox, bmp, cbc, vbg, ck
 - **Results:**
-  - tox: Fentanyl positive
+  - gluc: Glucose 96
   - hcg: Not pregnant
+  - tox: Fentanyl positive
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - vbg: pH 7.39, pCO2 42
   - ck: CK 140 (normal)
-  - gluc: Glucose 96
 - **Treatments the key requires:** nalox
 - **Harm (scored as a harm, with the reason the player sees):**
   - Lorazepam (loraz): a sedative can stop the breathing of a patient who is already this drowsy
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Opioid overdose (right) · Hypoglycemia · Stroke · Alcohol intoxication
 - **Must not miss:** yes
-- **Why (shown after the call):** Naloxone first. Labs after. Then watch: naloxone wears off before the opioid does.
+- **Why (shown after the call):** Naloxone first, and a fingerstick glucose: a low sugar looks like this too. Then watch: naloxone wears off before the opioid does. Home with a naloxone kit.
 
 | Review | |
 |---|---|
@@ -869,10 +870,10 @@
   - ECG (written reading; the attending sees only the tracing): P waves march through, unrelated to the QRS; rate 38
   - lab: Potassium 4.4, troponin negative
 - **Treatments the key requires:** pace
-- **Right drugs for pace (any fills the slot):** Atropine (atropine)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Metoprolol (metop): it slows a heart that is already too slow
   - Diltiazem (dilt): it slows a heart that is already too slow
+  - Atropine (atropine): a wide, slow escape beat means the block is below the AV node: atropine won’t speed it and only delays pacing
 - **Disposition:** the ICU. **Consult:** Cardiology
 - **Diagnosis choices shown:** Complete heart block (right) · Sinus bradycardia · Hyperkalemia · Beta blocker overdose
 - **Must not miss:** yes
@@ -1028,15 +1029,16 @@
 - **Presents as:** Face droop, slurred speech. Age 55 to 88. ESI 2. Arrives walking in (stroke alert).
 - **Vitals at the door:** HR 86, BP 163/92, RR 17, SpO2 98%
 - **Exam:** One side of the face droops. Slurred speech. One arm drifts down.
-- **Workup the key requires:** bmp, cthead. **Allowed, not required:** cbc, coag, trop, cta, gluc
+- **Workup the key requires:** gluc, cthead. **Allowed, not required:** bmp, cbc, coag, trop, cta
 - **Results:**
-  - bmp: Glucose 118
+  - gluc: Glucose 141
   - cthead: No bleed, no acute findings
+  - bmp: Glucose 141
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - coag: INR 1.0
   - trop: Troponin below the cutoff
   - cta: Arteries open
-  - gluc: Glucose 141
+  - lab: Glucose 118
 - **Treatments the key requires:** tnk
 - **Harm (scored as a harm, with the reason the player sees):**
   - Heparin (heparin): no blood thinner drip in the first days after sudden weakness or speech trouble: it can bleed into the brain
@@ -1046,7 +1048,7 @@
 - **Disposition:** the ICU. **Consult:** Neurology
 - **Diagnosis choices shown:** Acute ischemic stroke (right) · Hypoglycemia · Bell’s palsy · Todd’s paralysis after a seizure
 - **Must not miss:** yes
-- **Why (shown after the call):** CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.
+- **Why (shown after the call):** CT rules out a bleed. A fingerstick glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.
 
 | Review | |
 |---|---|
@@ -1095,15 +1097,16 @@
 - **Presents as:** Can't move right side. Age 55 to 90. ESI 2. Arrives by EMS alert (stroke alert).
 - **Vitals at the door:** HR 88, BP 170/91, RR 19, SpO2 97%
 - **Exam:** Right arm and leg don’t move. Right face droops. Speech is hard to follow.
-- **Workup the key requires:** bmp, cthead. **Allowed, not required:** cbc, coag, trop, cta, gluc
+- **Workup the key requires:** gluc, cthead, cta. **Allowed, not required:** bmp, cbc, coag, trop
 - **Results:**
-  - bmp: Glucose 132
+  - gluc: Glucose 148
   - cthead: No bleed, no acute findings
+  - cta: Arteries open
+  - bmp: Glucose 148
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - coag: INR 1.0
   - trop: Troponin below the cutoff
-  - cta: Arteries open
-  - gluc: Glucose 148
+  - lab: Glucose 132
 - **Treatments the key requires:** tnk
 - **Harm (scored as a harm, with the reason the player sees):**
   - Heparin (heparin): no blood thinner drip in the first days after sudden weakness or speech trouble: it can bleed into the brain
@@ -1113,7 +1116,7 @@
 - **Disposition:** the ICU. **Consult:** Neurology
 - **Diagnosis choices shown:** Acute ischemic stroke (right) · Hypoglycemia · Complicated migraine · Intracerebral hemorrhage
 - **Must not miss:** yes
-- **Why (shown after the call):** CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.
+- **Why (shown after the call):** CT rules out a bleed; a CT angiogram looks for a blocked large artery that can be pulled out. A fingerstick glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.
 
 | Review | |
 |---|---|
@@ -1126,14 +1129,14 @@
 - **Presents as:** Can't speak, eyes deviated. Age 55 to 90. ESI 1. Arrives by EMS alert (stroke alert).
 - **Vitals at the door:** HR 93, BP 163/92, RR 18, SpO2 95%
 - **Exam:** Eyes pulled to one side. No speech. One side doesn’t move.
-- **Workup the key requires:** bmp, cthead, cta. **Allowed, not required:** cbc, coag, gluc
+- **Workup the key requires:** gluc, cthead, cta. **Allowed, not required:** bmp, cbc, coag
 - **Results:**
-  - bmp: Glucose 141
+  - gluc: Glucose 141
   - cthead: No bleed, no acute findings
   - cta: Left M1 occlusion
+  - bmp: Glucose 141
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - coag: INR 1.0
-  - gluc: Glucose 141
   - ct: No bleed; CTA shows M1 occlusion
 - **Treatments the key requires:** tnk
 - **Harm (scored as a harm, with the reason the player sees):**
@@ -1144,7 +1147,7 @@
 - **Disposition:** a transfer. **Consult:** Neurology
 - **Diagnosis choices shown:** Large vessel occlusion stroke (right) · Intracerebral hemorrhage · Todd’s paralysis after a seizure · Hypoglycemia
 - **Must not miss:** yes
-- **Why (shown after the call):** CT rules out a bleed. A CT angiogram finds the blocked artery. Glucose rules out a mimic. Clot drug, then transfer to a center that pulls clots.
+- **Why (shown after the call):** CT rules out a bleed. A CT angiogram finds the blocked artery. A fingerstick glucose rules out a mimic. Clot drug, then transfer to a center that pulls clots.
 
 | Review | |
 |---|---|

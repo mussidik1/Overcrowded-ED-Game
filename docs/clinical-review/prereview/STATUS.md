@@ -53,3 +53,9 @@ ischemia antibiotics, hyperkalemia dialysis wording, radio nitro wording).
 
 Fixed: A-23, A-32, A-37, A-39, B-26 (wording), B-27, B-29, B-31, B-33, B-37, B-41, C-11 to C-14, C-16, C-17, C-20 to C-22, C-24 to C-27.
 The rest are in the three reports (part A, B and C hand-backs, Nov 30, 2026) and wait for the owner's review.
+
+## The owner's decisions (Nov 30, 2026): done in v0.39.0
+
+CR-A-06 (no atropine in CHB; pacing), CR-A-11 (COPD on BiPAP, drowsy: ICU), CR-B-09 and CR-B-16 (fingerstick required in overdose and
+stroke, lessons rewritten), CR-B-17 (CT angiogram for an EMS stroke alert), CR-B-19 (appendicitis antibiotics with gut-bacteria cover),
+CR-B-20 (oseltamivir at 65 or older), CR-C-23 (the MIEMSS pack is correct as written). No Medium is left open.
