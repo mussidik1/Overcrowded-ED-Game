@@ -18,6 +18,7 @@ with sync_playwright() as pw:
     b = launch(pw)
     ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.add_init_script("try { localStorage.setItem('oc-seen-first', '1'); localStorage.setItem('oc-3d', '0'); } catch (e) {}")
+    ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run: a random one sometimes filled the bay before Ed's ambulance
     page = ctx.new_page(); J = page.evaluate
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.goto(URL); page.wait_for_timeout(700)
