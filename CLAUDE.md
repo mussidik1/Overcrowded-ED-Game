@@ -35,7 +35,7 @@ The owner is a paramedic and EMS educator. He reads replies on the phone app.
 
 ## Design rules (his, from feedback)
 
-- Every font is **Cardo**.
+- Fonts: **Cardo** for titles and lesson text, plus one clean, bold game font for numbers, timers and buttons (the owner, Nov 30, 2026; before that, Cardo everywhere).
 - **Not Maryland-centric.** The General radio pack is the default; the MIEMSS pack is opt-in. Capacity alerts have neutral names ("ED Full", "No Monitored Beds").
 - **The player directs the work.** Nothing that should be a player decision happens on its own: EVS, provider assignment, registration, triage, transport, IFT, diversion, gray-zone dispositions.
 - Two roles. EMS medical direction belongs to the attending only. For the charge nurse, an EMS call is a notification or gets routed to a physician.
@@ -43,6 +43,7 @@ The owner is a paramedic and EMS educator. He reads replies on the phone app.
 - A lay person must be able to learn from the tutorial: explain every term and acronym without cutting the complexity. Prompts use few words with key words in bold.
 - It must stay fun and credible for working charge nurses and attendings.
 - The board is a sideways floor plan, 3D by default; the list board stays as an option. 3D defaults to battery-saver detail at pixel ratio 2 (ratio 1 was blurry on a 3x iPhone).
+- **The UI pass (the owner, Nov 30, 2026: Path A):** one game view, the 3D floor seen from straight above with no perspective (an orthographic top-down camera) for a clean Door Kickers-like look, built on a **stylized remake** of the 3D models (Blender). The flat SVG floor plan goes once the top-down 3D view replaces it; the list board stays as the accessibility and low-power fallback. Phone first, with mouse, keyboard and wide-screen layouts added in the same pass. Pixel art stays rejected. Step 1 (v0.40): `OC3D.camera('top' | 'angled')` in src3d/map3d.js; top is an `OrthographicCamera` straight down (north up), sized so `view.dist` shows the same floor height as the angled view (`pxPerM`); the setting is `oc-cam3d`.
 
 ## Decisions worth knowing
 
@@ -171,7 +172,7 @@ npm run db:test   # the Supabase migrations and their rules on a throwaway local
 npm run db:live   # the live project's rules, from outside (not from a Claude cloud container: supabase.co is blocked)
 ```
 
-The UI tests are Python Playwright scripts against the **built** `index.html`, so build first. In this cloud container Chromium is preinstalled; use `python3 -m pip install playwright` if the module is missing, and don't run `playwright install`. Common ones: `test/crash_test.py` (the crash guard and broken saves), `map3d_life_test.py` (the 3D loop and a lost WebGL context, served), `test/ui_test.py`, `md_ui_test.py`, `map_test.py`, `train_test.py` (env `MODE=md`, `LESSON=stroke`, `CHAPTER=2`, `VIEW=list`), `finger_test.py`, `class_test.py`, `offline_test.py`, `map3d_test.py`, `imaging_test.py`, `gate_test.py`, `events_test.py`, `about_test.py`, `tap_test.py` (every control takes a 44 px fingertip at 844x390 and 390x844; floor-plan labels 12 px or more), `report_test.py` (the summary's reasons). `BROWSER=webkit|firefox` switches engines and `CHROME_PATH` points at a local Chrome (see `test/_browser.py`). Screenshots go to `test/shots/` (gitignored).
+The UI tests are Python Playwright scripts against the **built** `index.html`, so build first. In this cloud container Chromium is preinstalled; use `python3 -m pip install playwright` if the module is missing, and don't run `playwright install`. Common ones: `test/crash_test.py` (the crash guard and broken saves), `map3d_life_test.py` (the 3D loop and a lost WebGL context, served), `test/ui_test.py`, `md_ui_test.py`, `map_test.py`, `train_test.py` (env `MODE=md`, `LESSON=stroke`, `CHAPTER=2`, `VIEW=list`), `finger_test.py`, `class_test.py`, `offline_test.py`, `map3d_test.py`, `imaging_test.py`, `gate_test.py`, `events_test.py`, `about_test.py`, `cam3d_test.py` (the top-down 3D camera, the angled setting, taps in both; it serves the folder itself), `tap_test.py` (every control takes a 44 px fingertip at 844x390 and 390x844; floor-plan labels 12 px or more), `report_test.py` (the summary's reasons). `BROWSER=webkit|firefox` switches engines and `CHROME_PATH` points at a local Chrome (see `test/_browser.py`). Screenshots go to `test/shots/` (gitignored).
 
 Practical notes:
 - **`test/golden.js` is a change detector, not a correctness check.** It records what the game does today: a change that moves a shift's outcomes, a class code's layout, a save round trip, an answer key (drug keys, radio calls, the pregnancy-test list), any code card's text, answers or reasons, the drug-scoring rule lists, or the outcome of 80 scripted codes fails it, with a readable diff for the content. If the change is intended, run `npm run golden:update` and say in the commit which golden lines moved and why. Whether the content is *right* is checked by the rule tests (`rules10.js` plays every case, `rules11.js` and `rules12.js` check the clinical rules and code cards). `docs/SMOKE.md` is the by-hand phone checklist before a merge into `main`.
