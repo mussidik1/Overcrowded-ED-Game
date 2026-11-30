@@ -204,10 +204,13 @@ def run():
 
         # ---------- provider in triage ----------
         sid = J("() => { const s = OC.G.staff.find(s => s.role === 'app' && s.st === 'on'); return s ? s.id : null; }")
-        tap('#dockTeam')
-        page.screenshot(path=f'{OUT}/06_team.png')
-        tap(f'#sheet [data-act="staffOpen"][data-arg="{sid}"]')
-        tap(f'#sheet [data-act="pit"][data-arg="{sid}|1"]')
+        for _ in range(3):   # a card that pops up between the taps can take one of them: try the three taps again
+            clear_modal(); J("OCUI.U.sheet = null; OCUI.render()"); page.wait_for_timeout(150)
+            tap('#dockTeam')
+            page.screenshot(path=f'{OUT}/06_team.png')
+            tap(f'#sheet [data-act="staffOpen"][data-arg="{sid}"]')
+            tap(f'#sheet [data-act="pit"][data-arg="{sid}|1"]')
+            if J(f"OC.staff('{sid}').pit") is True: break
         ok(J(f"OC.staff('{sid}').pit") is True, 'APP stationed in triage from their card')
         tap('.sheet-x')
         J("""() => { const tri = OC.G.staff.find(s => s.role === 'rn' && s.st === 'on' && s.zones.includes('triage')) || OC.G.staff.find(s => s.role === 'rn' && s.st === 'on' && !s.zones.length);
