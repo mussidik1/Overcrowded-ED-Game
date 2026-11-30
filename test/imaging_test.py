@@ -31,8 +31,14 @@ with sync_playwright() as pw:
         sel = f'#sheet [data-act="ordT"][data-arg="{pid}|{kind}|{k}"]'
         for m in J(f"OCUI.omOf('{k}')"):
             h = page.locator(f'#sheet [data-act="ordMenu"][data-arg="{m}"]')
-            if not page.locator(sel).is_visible() and h.get_attribute('aria-expanded') != 'true': h.tap(); page.wait_for_timeout(150)
-        page.locator(sel).tap(); page.wait_for_timeout(150)
+            for _ in range(3):   # a re-render can land between taps: open it until it says it is open
+                if page.locator(sel).is_visible() or h.get_attribute('aria-expanded') == 'true': break
+                h.scroll_into_view_if_needed(); h.tap(); page.wait_for_timeout(250)
+        try: page.locator(sel).tap(timeout=5000)
+        except Exception:
+            info = J(f"""(() => {{ const m = OCUI.omOf('{k}'); return {{ menus: m.map(x => {{ const e = document.querySelector('#sheet [data-act="ordMenu"][data-arg="' + x + '"]'); return [x, e && e.getAttribute('aria-expanded')]; }}), modal: !!(document.querySelector('#modalWrap') && !document.querySelector('#modalWrap').hidden), crash: !!document.getElementById('crash'), sheet: (document.querySelector('#sheet') || {{}}).innerText ? document.querySelector('#sheet').innerText.slice(0, 300) : '' }}; }})()""")
+            errors.append(f'could not tap the {k} order: {info}'); raise
+        page.wait_for_timeout(150)
     for k in ['cbc', 'bmp', 'ctap']: otap('t', k)
     otap('r', 'morph')
     page.locator(f'#sheet [data-act="sign"]').tap(); page.wait_for_timeout(400)

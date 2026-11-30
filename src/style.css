@@ -1202,6 +1202,9 @@ svg.ecg { display: block; width: 100%; height: auto; }
 .ecg-cal { fill: none; stroke: #141414; stroke-width: .32; } .ecg-sep { stroke: #141414; stroke-width: .3; }
 .ecg-t { font: 700 3.6px var(--ui); fill: #141414; }
 .ecg-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 6px; } .ecg-btns .big { flex: 1 1 140px; min-height: 44px; }
-#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { overflow: auto; place-items: start center; }
+#viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { display: block; overflow: auto; }   /* R5.14-05: starts at lead I and scrolls; never centred past the left edge */
 #viewer.vw-ecg svg.ecg.big { width: max(100%, 1100px); max-width: none; }
 #viewer.vw-ecg .vw-cap .big { margin-top: 8px; min-height: 44px; }
+/* v0.35: the ECG lesson's practice answers */
+.coach-c .ecg-thumb { margin: 6px 0; cursor: default; }
+.coach-c .q-ok { color: var(--good, #1d7a3a); } .coach-c .q-no { color: var(--bad, #A51D2F); }

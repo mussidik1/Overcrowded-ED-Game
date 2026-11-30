@@ -209,7 +209,7 @@ assert(rp.px < px0, 'an hour without an update starts to cost you');
 
 // 13. Pile patients on one provider and they start missing things
 let missed = 0, piled = 0;
-for (const sd of [701, 702, 703, 704]) {
+for (const sd of [701, 702, 703, 704, 705, 706, 707, 708]) {   // eight piles: since v0.35 the mix is milder, so a miss needs more tries
   G = fresh(sd);
   run(300, () => OC.inRooms().filter(p => p.ev === 'none' && !p.prov && !p.arrest && OC.vEsi(p) >= 3).length >= 10, NOPROV);
   const pile = OC.inRooms().filter(p => p.ev === 'none' && !p.prov && !p.arrest && OC.vEsi(p) >= 3);
@@ -217,7 +217,7 @@ for (const sd of [701, 702, 703, 704]) {
   run(150, () => pile.every(p => p.ev === 'done' || p.loc === 'gone'));
   missed += G.stats.missedDx;
 }
-assert(missed > 0, `one PA with a line of ${Math.round(piled / 4)} misses things (${missed} missed diagnoses in 4 tries)`);
+assert(missed > 0, `one PA with a line of ${Math.round(piled / 8)} misses things (${missed} missed diagnoses in 8 tries)`);
 
 // 14. A whole hard shift: door to balloon, M&M, ED metrics, staffing hours
 let cath = 0, d2b = 0, R = null, cathMsg = 0, cathOk = 0, arrivals = 0, closePairs = 0;

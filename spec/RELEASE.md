@@ -1,3 +1,12 @@
+# Release v0.35.0: read the tracing, not the label
+
+- **Version:** 0.35.0 (class codes from v0.34.0 read as stale). **Replaces:** v0.34.0 (`2b4a2fc`). **Database:** no change.
+- **Release notes:** the v0.35.0 paragraph in `README.md`.
+- **Review:** round 14 (R5, R6) on v0.34.0 with a second-agent check (`docs/audit/round14/`); its Critical and Highs are fixed here.
+  The owner (Nov 30, 2026): no more review rounds until the game is built; a review with real people comes at the end.
+
+---
+
 # Release v0.34.0: the 12-lead ECG, drawn and signed
 
 - **Version:** 0.34.0 (class codes from v0.33.0 read as stale; save format unchanged).
