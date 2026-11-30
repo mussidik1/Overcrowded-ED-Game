@@ -964,7 +964,7 @@ function mapRender(G) {
   // the owner (Nov 30, 2026): playing the charge nurse, you are on the floor too: at the west end of the nurses' station, outlined in
   // gold like the attending, walking for a moment to a room you bed a patient in. Only the picture moves: nothing in the game waits on it.
   if (G.mode !== 'md') {
-    const go = U.cnGo && performance.now() < U.cnGo.until && RM[U.cnGo.room], at = go ? [RM[U.cnGo.room].x + RM[U.cnGo.room].w / 2, RM[U.cnGo.room].y + RM[U.cnGo.room].h - 12] : [721, 398];   // just below the Box, at the west end of the station
+    const go = U.cnGo && performance.now() < U.cnGo.until && RM[U.cnGo.room], at = go ? [RM[U.cnGo.room].x + RM[U.cnGo.room].w / 2, RM[U.cnGo.room].y + RM[U.cnGo.room].h - 12] : [716, 352];
     if (!go) U.cnGo = null;
     const id = 's-cn', svg = '<circle r="22" fill="transparent"/><g class="wk">' + chipSVG({ label: 'CN', body: ROLEC.rn, tag: 'Charge', tagFg: ROLEC.rn, me: true }) + '</g>';
     if (SN) SN.staff.push({ id: 'cn', role: 'rn', title: 'Charge nurse', label: 'CN', at: [at[0], at[1], go ? 'walk' : ''], inRoom: false, me: true, sel: false, seat: null, brk: null });
