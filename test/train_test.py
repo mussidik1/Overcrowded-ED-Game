@@ -75,6 +75,7 @@ with sync_playwright() as pw:
             if card and ('**' in card['t'] or '[[' in card['t'] or ']]' in card['t']): errors.append(f"step {c['id']}: a formatting mark is showing: {card['t'][:80]}")
             if card and not card['b'] and len(card['t'].split()) > 12: errors.append(f"step {c['id']}: nothing is bold in a {len(card['t'].split())}-word card")
             if card: words.append(len(card['t'].split()))
+            if card and os.environ.get('TRACE'): print('   ', len(card['t'].split()), 'words', flush=True)
             if c['id'] in ('m1', 'w6', 't2', 'g6', 'h1', 'r2', 'd1', 'j3', 'a3', 'b5', 'r1', 's4', 'end') and c['id'] not in shots:
                 shots.add(c['id']); page.wait_for_timeout(5600 if THREE else 250); page.screenshot(path=f"{OUT}/train_{MODE}_{VIEW}_{c['id']}.png")
         else: same += 1

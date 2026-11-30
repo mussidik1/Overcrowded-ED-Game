@@ -2044,7 +2044,7 @@ const LESSONS = {
     { id: 'k7', wait: true, title: 'Two clocks', text: `**Door to CT: 25 minutes.**\n**Door to needle: 60 minutes.**\nThe drug goes in once CT shows no bleed, neurology agrees, and BP is under 185/110.`,
       done: () => { const p = LP(); return !!(p.treat.tnk && p.treat.tnk.st === 'done') || p.loc === 'gone'; } },
     { id: 'k8', wait: true, title: 'After the drug', text: `Neurology admits her to the **ICU** to watch for bleeding.`, done: lLeft },
-    { id: 'k8b', next: true, title: 'Not every stroke gets it', text: `**No clot drug** if:\n• it would go in **over 4½ hours** after last known well,\n• they **woke up** with it: onset unknown counts as too late (an MRI can sometimes decide; not in this game),\n• they took an **anticoagulant** (a blood thinner like apixaban or rivaroxaban) in the **last two days** (check **Home meds**). Aspirin doesn't count.\nThen there is no door-to-needle clock. **Let the pressure run** up to **220/120**, unless a large-vessel stroke goes for **clot removal**.` },
+    { id: 'k8b', next: true, title: 'Not every stroke gets it', text: `**No clot drug** if:\n• it would go in **over 4½ hours** after last known well,\n• they **woke up** with it: unknown onset counts as too late,\n• they took an **anticoagulant** (a blood thinner such as apixaban) in the **last two days** (check **Home meds**). Aspirin doesn't count.\nNo door-to-needle clock then. **Let the pressure run** up to **220/120**, unless a large-vessel stroke goes for **clot removal**.` },
     { id: 'k9', final: true, title: 'Stroke: the short version', text: `**Looks like**: sudden face droop, weak arm or leg, slurred speech.\n**Order**: CT, labs, thrombolytic. BP control if over 185/110.\n**No drug** if late, woke up with it, or on an anticoagulant taken in the last two days: pressure up to 220/120 is fine.\n**Clock**: CT in 25, drug in 60.\n**Charge nurse**: room her now, keep CT free.` },
   ] },
   arrest: { name: 'Cardiac arrest', sys: 'cardio', blurb: 'Shockable or not. Epinephrine, amiodarone, the H’s and T’s. Children and injuries.', steps: [
@@ -2069,7 +2069,7 @@ const LESSONS = {
     { id: 'ta0', next: true, title: 'A fast heart', text: `**A-fib** (atrial fibrillation) is a fast, irregular rhythm. Most patients are **stable**: the pressure holds.\nStable: **slow the rate** with **diltiazem** or **metoprolol**, and think about a **blood thinner**.` },
     { id: 'ta1', next: true, title: 'Unstable', text: `**Unstable** means the rhythm is hurting them: **low pressure**, **chest pain**, **confusion**, **short of breath**.\nNow the drugs that slow the heart can drop the pressure further: **don’t give them**.` },
     { id: 'ta2', next: true, title: 'Shock it', text: `Unstable: **synchronized cardioversion**, a shock **timed to the heartbeat**, with sedation if there’s time.\nIt’s on the order sheet, under **Procedures**.` },
-    { id: 'ta3', final: true, title: 'A fast heart: the short version', text: `Stable A-fib that started **under 48 hours** ago can be shocked back too.\nLonger, or **not sure** when it started? A clot may be waiting in the heart: **three weeks of a blood thinner**, or a **TEE** (an ultrasound through the esophagus) to rule out a clot, before a shock.` },
+    { id: 'ta3', final: true, title: 'A fast heart: the short version', text: `Stable A-fib under **12 hours** old, with a low stroke risk, can be shocked back too.\nLonger, a higher stroke risk, or **not sure** when it started? A clot may be waiting in the heart: **three weeks of a blood thinner**, or a **TEE** (an ultrasound through the esophagus) to rule out a clot, before a shock.` },
   ] },
   heart: { name: 'Heart attack', sys: 'cardio', blurb: 'The ECG. A STEMI alert. Door to balloon.', steps: [
     { id: 'h0', next: true, title: 'Heart attack', text: `A **heart attack** is a blocked heart artery. The muscle behind it starts to die.\nIt feels like **chest pressure**, often with sweating or arm or jaw pain.\nFirst test: an **ECG**, a quick heart tracing.`},
@@ -2077,7 +2077,7 @@ const LESSONS = {
       setup: () => ({ pt: E.trainPatient('stemi', 'alert', { name: 'Frank D.', age: 58, sex: 'M', unit: 'Medic 9', eta: 4 }) }), done: lRoomed },
     { id: 'h2', title: 'See him now', text: () => `He’s **ESI 1**, the sickest.\nTap **${lRoom()}**, then **See this patient**.`, ...seeStep('pt') },
     { id: 'h3', wait: true, title: 'In the room', text: `He’s gray and sweating. The pressure runs down his left arm.\nGoal: **ECG within 10 minutes** of arrival. Done.`, done: lExamined },
-    { id: 'h4', title: 'Heart attack orders', text: `The ECG already made the call.\n**Troponin** (heart damage) gets ordered, but don’t wait on it.\nHe needs **aspirin** now.\nTap **his room**, **Troponin**, then **Aspirin** (Medications, Heart and blood pressure), and **Sign**.`, ...ordStep('pt', [['t', 'lab'], ['r', 'meds']]) },
+    { id: 'h4', title: 'Heart attack orders', text: `The ECG already made the call.\n**Troponin** (heart damage) gets ordered, but don’t wait on it.\nHe needs **aspirin** and **heparin** (a blood thinner) now.\nTap **his room**, **Troponin**, then **Aspirin** and **Heparin** (Medications, Heart and blood pressure), and **Sign**.`, ...ordStep('pt', [['t', 'lab'], ['r', 'meds']]) },
     { id: 'h5', wait: true, title: 'Door to balloon', text: `Cardiology takes him to the cath lab.\nGoal: **door to balloon in 90 minutes**, arrival to artery open.`, done: lLeft },
     { id: 'h6', next: true, title: 'Most chest pain isn’t this', text: `Most chest pain is **not** a STEMI. It still gets an ECG, labs, a **chest X-ray**, and medicine.\nThen the **HEART score** (0–10):\n**0–3**: home. **4–6**: **observation**. **7+**: admit.`},
     { id: 'h7', final: true, title: 'Heart attack: the short version', text: `**Looks like**: chest pressure, sweating, arm or jaw pain.\n**Order**: ECG, labs, **aspirin**. Not a STEMI: add a **chest X-ray**.\n**Clock**: ECG in 10, artery open in 90.\n**Charge nurse**: ECG at the door, room now.` },
@@ -2103,7 +2103,7 @@ const LESSONS = {
     { id: 't3', wait: true, title: 'Inbound', text: `The **blood bank** is packing it. A tech will run it over.`, done: lRoomed },
     { id: 't4', title: 'See him now', text: () => `He’s in **${lRoom()}**.\nTap **his room**, then **See this patient**.`, ...seeStep('pt') },
     { id: 't5', wait: true, title: 'In the room', text: `Belly **hard and tender**, heart racing, **pale and cold**. The surgeon is here.`, done: lExamined },
-    { id: 't6', title: 'Trauma orders', text: `A **chest X-ray** and **FAST** (bedside ultrasound) look for blood. **Type and screen** matches his blood. **CBC** counts it.\n**No CT**: he’s too unstable to leave.\nTap **his room**, **Chest X-ray**, **FAST exam**, **CBC**, **Type and screen**, **Sign**.`, ...ordStep('pt', [['t', 'xr'], ['t', 'us'], ['t', 'lab']]) },
+    { id: 't6', title: 'Trauma orders', text: `A **chest X-ray**, a **pelvis X-ray** and **FAST** (bedside ultrasound) look for blood. **Type and screen** matches his blood. **CBC** counts it.\n**No CT**: he’s too unstable to leave.\nTap **his room**, **Chest X-ray**, **Pelvis X-ray**, **FAST exam**, **CBC**, **Type and screen**, **Sign**.`, ...ordStep('pt', [['t', 'xr'], ['t', 'us'], ['t', 'lab']]) },
     { id: 't7', wait: true, title: 'To the OR', text: `The blood goes in and his pressure comes up.\nUltrasound shows **blood in his belly**. Straight to the **OR**.`, done: lLeft },
     { id: 't8', final: true, title: 'Bleeding trauma: the short version', text: `**Looks like**: injury plus fast heart, falling pressure, pale skin.\n**Order**: MTP first. Then X-ray and labs. **No CT** while pressure is low.\n**Clock**: surgeon at bedside in 15.\n**Charge nurse**: Resus room, second nurse.` },
   ] },
@@ -2127,7 +2127,7 @@ const LESSONS = {
     { id: 'o3', title: 'Overdose orders', text: `More **naloxone**, and a **tox screen** for other drugs.\nTap **his room**, **Tox screen**, **Naloxone** (Medications, Antidotes), **Sign**.`, ...ordStep('pt', [['t', 'lab'], ['r', 'nalox']]) },
     { id: 'o4', wait: true, title: 'Watch him', text: `His breathing picks up. Now we **watch** him until he stays awake on his own.`, done: lResulted },
     { id: 'o5', title: 'Your call', text: `He’s awake, walking, breathing fine.\nTap **his room**, then **Discharge home**.`, ...callStep('pt', 'home') },
-    { id: 'o6', final: true, title: 'Overdose: the short version', text: `**Looks like**: hard to wake, slow breathing, pinpoint pupils.\n**Order**: naloxone, labs. Oxygen if low.\n**Watch**: naloxone wears off first.\n**Charge nurse**: ESI 2, a room his nurse can see.` },
+    { id: 'o6', final: true, title: 'Overdose: the short version', text: `**Looks like**: hard to wake, slow breathing, pinpoint pupils.\n**Order**: naloxone, labs. Oxygen if low.\n**Watch**: naloxone wears off first.\n**Charge nurse**: ESI 1 (breathing too slow), a room his nurse can see. Home with a **naloxone kit**.` },
   ] },
   belly: { name: 'Belly pain', sys: 'gi', blurb: 'Where it hurts picks the test: ultrasound, CT, or neither.', steps: [
     { id: 'y0', next: true, title: 'Belly pain', text: `Where it hurts points to the organ. The organ picks the test.\n**Upper right, after meals**: **gallbladder**. **Ultrasound**.\n**Lower right**: **appendix**. **CT**.\n**Flank, can’t sit still**: **kidney stone**. **CT**.\n**Soft belly, vomiting**: stomach bug. **Labs**, no scan.` },
@@ -2190,7 +2190,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.36.1'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.37.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
