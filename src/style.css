@@ -13,7 +13,7 @@
   --e1: #C8243A; --e2: #E9761A; --e3: #E3BA12; --e4: #2F9C55; --e5: #2B6FCB;
   --md: #1A2B8F; --app: #007A70; --rn: #7A2BC4; --pct: #C24400; --evs: #37474F; --rt: #0E7490; --rph: #7A1F3D; --reg: #B5126F; --tp: #6B4423;
   --display: "Cardo", Georgia, "Times New Roman", serif;
-  --ui: "Cardo", Georgia, "Times New Roman", serif;
+  --ui: "Rubik", "Segoe UI", system-ui, sans-serif;   /* v0.41: the game font for numbers, timers and buttons (the owner, Nov 30, 2026) */
   --body: "Cardo", Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
@@ -25,13 +25,13 @@ body {
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 28px 28px;
   color: var(--ink);
-  font: 500 15px/1.25 var(--ui);
+  font: 500 15px/1.25 var(--body);   /* reading text stays Cardo; controls, numbers and timers use --ui */
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   overflow-x: clip;
 }
-button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; -webkit-user-select: none; user-select: none; }
+button { font: inherit; font-family: var(--ui); color: inherit; touch-action: manipulation; cursor: pointer; -webkit-user-select: none; user-select: none; }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button:disabled { cursor: not-allowed; opacity: .45; }
 [hidden] { display: none !important; }
@@ -1217,7 +1217,7 @@ svg.ecg { display: block; width: 100%; height: auto; }
    Where a control can simply be taller, it is. Where its look must stay small (a link in a sentence, a button in the 44 px top strip
    or in the one-line bar over the floor), .hit44-style ::after boxes carry the tap out to 44 px without changing the drawing; each
    is used only where the space it grows into holds no other control (test/tap_test.py sweeps every screen for overlaps). */
-.seg, .segs.s5 .seg { min-height: 44px; }
+.seg, .segs.s5 .seg { min-height: 44px; min-width: 44px; }
 .scn-sel, .wx-sel { height: 44px; }
 .zc { min-width: 44px; height: 44px; }
 .lane-h { min-height: 44px; align-items: center; }
@@ -1273,3 +1273,12 @@ body.mapmode #coach .coach-c { max-height: calc(100dvh - var(--dockH, 70px) - va
 body.mapmode .objs, body.mapmode .objs .ob { pointer-events: none; }
 body.mapmode .objs button.ob { pointer-events: auto; }
 body.norot .rotate { display: none !important; }   /* R4.15-05 */
+
+/* v0.41: UI pass step 2. Numbers, timers and controls in the game font; cards and sheets slide in with a little spring. */
+input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob { font-family: var(--ui); }
+[data-cd], .clock, .pill b { font-variant-numeric: tabular-nums; }
+.sheet { animation: sheetIn .26s cubic-bezier(.2, .9, .3, 1.15) both; }
+.modal { animation: cardIn .24s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes sheetIn { from { opacity: .6; transform: translateY(70px); } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .sheet, .modal { animation: none; } }
