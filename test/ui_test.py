@@ -1,6 +1,5 @@
 """Drive the built page in headless Chrome at phone size (v0.2). Every new system gets at least one real tap."""
 import sys, json, os
-import os
 from playwright.sync_api import sync_playwright
 from _browser import launch
 
