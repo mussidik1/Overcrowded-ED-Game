@@ -399,10 +399,6 @@ function apply(sn) {
     const key = 's' + s.id, model = (MODEL[s.role] || (() => 'rn1'))(s), want = staffWant(s); seen.add(key);
     const e = entity(key, model);
     e.meta = { kind: 'staff', id: s.id, tap: !s.inRoom, label: s.label, me: s.me, sel: s.sel, role: s.role, visitor: !!s.visitor, from: s.from || 'lift', pid: s.pid };
-    if (!!s.me !== !!e.meRing) {   // the owner (Nov 30, 2026): the player's own character is outlined in gold, no tag
-      if (s.me) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.86, 40), new THREE.MeshBasicMaterial({ color: '#F2C230', transparent: true, opacity: 0.95, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.renderOrder = 5; e.root.add(ring); e.meRing = ring; }
-      else { e.root.remove(e.meRing); e.meRing.geometry.dispose(); e.meRing.material.dispose(); e.meRing = null; }
-    }
     if (!e.placed && s.visitor) { const st = g2b(...api.entry(s.from)); e.root.position.copy(B2T(st[0], st[1])); e.root.visible = true; e.placed = true; e.at2 = s.at; moveTo(e, want, 'via', api.routeIn(s.at, s.from)); continue; }   // v0.25: a consultant steps out of the elevator; v0.26: a crew comes in from the bay or the helipad
     if (!e.placed) { e.root.position.copy(B2T(want.x, want.y)); setPose(e, want); e.placed = true; e.root.visible = true; e.at2 = s.at; e.want = want; continue; }
     if (e.at2[0] !== s.at[0] || e.at2[1] !== s.at[1]) { moveTo(e, want, e.at2, s.at); e.at2 = s.at; }
@@ -509,7 +505,7 @@ function labels() {
     const m = e.meta, l = sprite('e' + e.key);
     if (m.kind === 'staff') {
       const t = m.label, w = 22 + t.length * 17;
-      setSprite(l, t + m.me + m.sel, w * 2, 84, near ? 24 : 14, g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 10, '#101215', m.sel ? '#F2C230' : m.me ? '#F2C230' : '#FFFFFF', m.sel ? 5 : m.me ? 6 : 2.5); g.fillStyle = '#fff'; g.font = FONT(25); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, w / 2, 22); });
+      setSprite(l, t + m.me + m.sel, w * 2, 84, near ? 24 : 14, g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 10, '#101215', m.sel ? '#F2C230' : m.me ? '#F2C230' : '#FFFFFF', m.sel || m.me ? 5 : 2.5); g.fillStyle = '#fff'; g.font = FONT(25); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, w / 2, 22); });
     } else {
       if (m.kindAt === 'room') { l.s.visible = false; continue; }
       if (m.code) {   // R4.3-02: a patient in arrest outside a room: a big red CPR badge, impossible to miss

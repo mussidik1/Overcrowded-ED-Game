@@ -100,9 +100,9 @@ function chipSVG(o) {
   let s = '<g class="fg">';
   if (o.ring) s += `<rect x="${-w / 2 - 6}" y="${-h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="${h / 2 + 6}" fill="rgba(242,194,48,.4)" stroke="#F2C230" stroke-width="3"/>`;
   s += `<rect x="${-w / 2 + 1.5}" y="${-h / 2 + 3}" width="${w}" height="${h}" rx="${h / 2}" fill="rgba(0,0,0,.25)"/>`;
-  if (o.me) s += `<rect x="${-w / 2 - 4}" y="${-h / 2 - 4}" width="${w + 8}" height="${h + 8}" rx="${h / 2 + 4}" fill="none" stroke="#F2C230" stroke-width="3.6"/>`;   // the owner (Nov 30, 2026): the player is outlined in gold, no tag
-  s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${o.body || '#444'}" stroke="${o.me ? '#F2C230' : '#FFFFFF'}" stroke-width="${o.me ? 3 : 2.4}"/>`;
+  s += `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${o.body || '#444'}" stroke="${o.me ? '#F2C230' : '#FFFFFF'}" stroke-width="${o.me ? 3.4 : 2.4}"/>`;
   s += `<text y="${r1((t.length > 2 ? 4.8 : 5.8) * k)}" text-anchor="middle" font-size="${f}" font-weight="700" fill="#FFFFFF">${esc(t)}</text>`;
+  if (o.me) s += `<path transform="translate(0 ${r1(12 - h / 2)})" d="M0 -27 l2.4 4.9 5.4.7 -4 3.8 1 5.4 -4.8 -2.5 -4.8 2.5 1 -5.4 -4 -3.8 5.4 -.7z" fill="#F2C230" stroke="#8A6400" stroke-width=".9"/>`;
   if (o.tag) { const tf = fz(8.6), tk = tf / 8.6; s += `<g class="nearonly" transform="translate(0 ${r1(h / 2 + 3 + 6 * tk)})"><rect x="-${r1(o.tag.length * 2.6 * tk + 3.5)}" y="${r1(-6 * tk)}" width="${r1(o.tag.length * 5.2 * tk + 7)}" height="${r1(11.5 * tk)}" rx="${r1(5.7 * tk)}" fill="${o.tagFg || '#1B2230'}"/><text x="0" y="${r1(3 * tk)}" text-anchor="middle" font-size="${tf}" font-weight="700" fill="#FFFFFF">${esc(o.tag)}</text></g>`; }
   return s + '</g>';
 }
@@ -948,7 +948,7 @@ function mapRender(G) {
   for (const s of G.staff) {
     const at = staffSpot(s, G, sl); if (!at) continue;
     const id = 's-' + s.id, inRoom = at[2] === 'room' || at[2] === 'with', me = isMe(s);
-    const svg = (inRoom ? '' : '<circle r="22" fill="transparent"/>') + '<g class="wk">' + chipSVG({ label: roleLab(s), body: ROLEC[s.role], tag: at[2] === 'seat' ? '' : s.short, tagFg: ROLEC[s.role], ring: !!(sel && sel.sid === s.id), me }) + '</g>';
+    const svg = (inRoom ? '' : '<circle r="22" fill="transparent"/>') + '<g class="wk">' + chipSVG({ label: roleLab(s), body: ROLEC[s.role], tag: at[2] === 'seat' ? '' : me ? 'You' : s.short, tagFg: ROLEC[s.role], ring: !!(sel && sel.sid === s.id), me }) + '</g>';
     const actn = E.isProv(s) ? 'prov' : s.role === 'reg' ? 'regSel' : s.role === 'uc' ? 'ucOpen' : s.role === 'rn' && s.zones.includes('triage') ? 'triSel' : 'staffOpen';
     if (SN) SN.staff.push({ id: s.id, role: s.role, title: s.title, label: roleLab(s), at: [at[0], at[1], at[2] || ''], inRoom, me, sel: !!(sel && sel.sid === s.id), seat: at[2] === 'seat' ? Math.max(0, PROV_SEATS.findIndex(q => q[1] === at[1] && Math.abs(q[0] - at[0]) % 14 === 0 && at[0] >= q[0])) : null, brk: s.st === 'break' ? Math.max(0, BREAK_SEATS.findIndex(q => q[0] === at[0] && q[1] === at[1])) : null });
     seen.add(id);
@@ -958,21 +958,6 @@ function mapRender(G) {
     setA(n, 'data-act', actn);
     const pe = inRoom ? 'none' : ''; if (n.style.pointerEvents !== pe) n.style.pointerEvents = pe;
     if (n.getAttribute('data-arg') !== s.id) { n.setAttribute('data-arg', s.id); n.setAttribute('role', 'button'); n.setAttribute('aria-label', `${s.name}, ${s.title}`); }
-    const tr = `translate(${at[0]}px, ${at[1]}px)`;
-    if (n.style.transform !== tr) { n.style.transform = tr; n.classList.add('walk'); clearTimeout(n._wt); n._wt = setTimeout(() => n.classList.remove('walk'), 950); }
-  }
-  // the owner (Nov 30, 2026): playing the charge nurse, you are on the floor too: at the west end of the nurses' station, outlined in
-  // gold like the attending, walking for a moment to a room you bed a patient in. Only the picture moves: nothing in the game waits on it.
-  if (G.mode !== 'md') {
-    const go = U.cnGo && performance.now() < U.cnGo.until && RM[U.cnGo.room], at = go ? [RM[U.cnGo.room].x + RM[U.cnGo.room].w / 2, RM[U.cnGo.room].y + RM[U.cnGo.room].h - 12] : [716, 352];
-    if (!go) U.cnGo = null;
-    const id = 's-cn', svg = '<circle r="22" fill="transparent"/><g class="wk">' + chipSVG({ label: 'CN', body: ROLEC.rn, tag: 'Charge', tagFg: ROLEC.rn, me: true }) + '</g>';
-    if (SN) SN.staff.push({ id: 'cn', role: 'rn', title: 'Charge nurse', label: 'CN', at: [at[0], at[1], go ? 'walk' : ''], inRoom: false, me: true, sel: false, seat: null, brk: null });
-    seen.add(id);
-    let n = layer.querySelector(`[data-id="${id}"]`);
-    if (!n) { n = document.createElementNS('http://www.w3.org/2000/svg', 'g'); n.setAttribute('data-id', id); n.setAttribute('class', 'mp'); n.style.transform = `translate(${at[0]}px, ${at[1]}px)`; layer.appendChild(n); n.setAttribute('role', 'button'); n.setAttribute('aria-label', 'You, the charge nurse: your team'); }
-    if (n._svg !== svg) { n.innerHTML = svg; n._svg = svg; }
-    setA(n, 'data-act', 'team');
     const tr = `translate(${at[0]}px, ${at[1]}px)`;
     if (n.style.transform !== tr) { n.style.transform = tr; n.classList.add('walk'); clearTimeout(n._wt); n._wt = setTimeout(() => n.classList.remove('walk'), 950); }
   }
