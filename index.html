@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-g2hOoaFF+5ElHR+R0Z+qQSInmIE05q27Q0vkmwyRJr4=' 'sha256-Blnmpm7BntnpEBTh61qIKIfLfauKwK6Mejl7h4TKO48=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-d323WOmy8tjxiEDG/wP95KMcvlUlc/tEEExbL6Ieabs=' 'sha256-hR/rm3luqi/UFL9O3RZQ5ZnFa1q47u+fCEeorHQMDtw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -435,10 +435,6 @@ ol.first li::marker { font-weight: 700; color: var(--accent); }
 .rep h2 { margin: 0; font: 700 28px/1.1 var(--display); }
 .rep .stars { margin: 6px 0 2px; color: #E3A512; font-size: 34px; letter-spacing: 4px; }
 .rep .verdict { margin: 0 0 12px; color: var(--ink-2); font: 500 15px/1.4 var(--body); }
-.rep-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-.rep-big div { padding: 9px 10px; border-radius: 10px; background: #F4F6F8; }
-.rep-big b { display: block; font: 700 25px/1 var(--ui); font-variant-numeric: tabular-nums; }
-.rep-big span { color: var(--ink-2); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
 .rep table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .rep td { padding: 5px 2px; border-bottom: 1px solid #EEF0F3; }
 .rep td:last-child { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
@@ -874,7 +870,7 @@ body.mapmode:not(.rails) .map { margin-right: env(safe-area-inset-right); margin
   .rep-meta { display: block; margin: 4px 0 10px; color: #333; font-size: 12pt; }
   .rep-name { display: inline-block; min-width: 180px; border-bottom: 1px solid #333; }
   #report h4 { break-after: avoid; page-break-after: avoid; }
-  #report tr, #report .mm li, #report .rep-big, #report table { break-inside: avoid; page-break-inside: avoid; }
+  #report tr, #report .mm li, #report table { break-inside: avoid; page-break-inside: avoid; }
   #report table { break-before: avoid; page-break-before: avoid; }
   #report .card > *:first-child { margin-top: 0; }
   @page { margin: 14mm 14mm 16mm; }
@@ -951,8 +947,6 @@ body.mapmode.ingame .needbtn.inrail .nb-n b { display: block; font-size: 19px; l
 .scen-c { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
 .wsearch { position: sticky; top: 0; z-index: 1; padding: 4px 58px 8px 0; background: var(--paper); }   /* stops short of the close button, which stays on top */
 .wsearch input { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid rgba(27, 34, 48, .45); border-radius: 10px; background: #fff; color: var(--ink); font: 500 16px/1 var(--body); }
-.star-key { margin: 0 0 6px; color: var(--ink-2); font-size: 13.5px; text-align: center; }
-.star-key b { color: var(--ink); }
 .rep-more { margin: 12px 0 0; }
 .rep-more > summary { padding: 11px 12px; border: 1.5px solid rgba(27, 34, 48, .3); border-radius: 10px; font-weight: 700; cursor: pointer; }
 .rep-more[open] > summary { margin-bottom: 4px; }
@@ -1165,7 +1159,6 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .map .mheli .rotor { animation: oc-rot .22s linear infinite; transform-box: fill-box; transform-origin: center; }
 .map .mheli.idle .rotor { animation-duration: .9s; }
 @keyframes oc-rot { to { transform: rotate(360deg); } }
-.map #mBeds { cursor: pointer; }
 .map .wxr { animation: oc-rain .5s linear infinite; }
 .map .wxs { animation: oc-snow 6s linear infinite; }
 .map .wxf { animation: oc-flash 9s steps(1) infinite; }
@@ -5045,7 +5038,7 @@ function weight(p) {
   if (p.esi === 2) return (p.dsp === 'ready' || p.dsp === 'watch' || p.dsp === 'dc' || p.dsp === 'dcing' || (boarding && p.dispo !== 'icu')) ? 1 : 2;
   return 1;
 }
-function holdNurses() { return G.staff.filter(s => s.role === 'rn' && s.st === 'on' && s.zones.includes('hold')); }
+function holdNurses() { return zoneNurses('hold'); }
 function holds() { return inRooms().filter(isBoarder); }
 function zoneLoad(z, skipHolds) { let L = 0; for (const r of G.rooms) if (r.z === z && r.pid) { const p = G.pts[r.pid]; if (skipHolds && isBoarder(p)) continue; L += weight(p); } return L; }
 function holdLoad() { let L = 0; for (const p of holds()) L += weight(p); return L; }
@@ -5535,7 +5528,6 @@ function setDivert(kind, on) {
   if (!D.capacity) creditDivert(kind);
   return { ok: true, msg: `${D.name}: ${D.what}` };
 }
-function setYellow(on) { return setDivert('yellow', on); }
 
 /* ---------- the Box ---------- */
 function nextScen() {
@@ -6730,7 +6722,7 @@ const OC = {
   zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
-  boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setYellow, setDivert, starsFor,
+  boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
   setPit, activateMTP, releaseONeg, requestInterp, overrideRx,
   register, triage, toWaiting, sendUp, bookIFT, IFT, IFT_LV, HOSPS, CAP_NAME, UNITS, WX, HELP, con2Open, con2Wait, POC_RES, setDispo, awaitOrders, callHosp, giveReport, txInstead, helpCall, helpHere, txNeedOf, iftNeed, txFast, wxGrounded, wxOf, bedWait, emergent, DIVERTS, OUTAGES, outActive, justified,
   startOutage, sickEnough, looksSick, classCode, readCode, setCodeVersion, grayDispo, fullCapacity, updatePt, updateWaiting, recheck, vEsi, regQuick, isBoarder, holds, holdNurses, ratioCap, activeResus,
@@ -6747,7 +6739,7 @@ const RADIO_BTN = {
   miemss: { 7: ['She may refuse', 'No: transport'], 8: ['He may refuse', 'No: transport'], 10: ['Cath lab hospital', 'Closest hospital'], 14: ['Closest ED', 'Cath lab hospital'] },
 };
 for (const k of Object.keys(RADIO_PLAIN)) (SCEN[k] || []).forEach((s, i) => { const x = RADIO_PLAIN[k][i]; if (x) { s.plain = x[0]; s.pwhy = x[1]; } const b = (RADIO_BTN[k] || {})[i]; if (b) s.btn = b; });
-Object.assign(OC, { mustCap, overallStars, dxWhy, ecgWhy, ECG_WHY, litPeak, WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, detResult, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
+Object.assign(OC, { mustCap, dxWhy, ecgWhy, ECG_WHY, litPeak, WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
 if (typeof module !== 'undefined' && module.exports) module.exports = OC;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -9407,11 +9399,8 @@ function renderModal(G) {
     const r = U.modal.r;
     h = `<div class="mc-res ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Correct' : 'Incorrect'}</div><h3>${r.sc.opts ? `You ordered: ${esc(r.sc.opts[r.approve])}` : r.sc.btn ? `You said: ${esc(r.sc.btn[r.approve ? 0 : 1])}` : `You ${r.approve ? 'approved' : 'denied'} it`}</h3>${r.sc.opts && !r.ok ? `<p><b>The order:</b> ${esc(r.sc.opts[r.sc.r])}</p>` : ''}${PLAIN() && r.sc.pwhy ? `<p><b>${esc(r.sc.pwhy)}</b></p><p class="scen-c">${esc(r.sc.why)}</p>` : `<p>${esc(r.sc.why)}</p>`}<div class="mc-ch"><button type="button" data-act="modalOk"><b>Back to the shift</b></button></div>`;
   } else if (U.modal && U.modal.type === 'first') {
-    const md = MD(), lines = md
-      ? [U.view === 'map' && floor3d() ? 'A **stethoscope** means waiting for a doctor. Tap the room, then **See this patient**.' : U.view === 'map' ? 'A **blue room** is waiting for a doctor. Tap it, then **See this patient**.' : '**Needs a provider** means waiting for a doctor. Tap it, then **See this patient**.', '**Write orders**, then **make the call** when results are back.', 'Lost? Tap **Next**.']
-      : SOLO() ? ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls yourself. Anyone you don’t direct, their provider runs.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`]
-      : [U.view === 'map' && floor3d() ? 'A **shaking icon** is waiting on you. A **flashing red ring** is a patient crashing.' : U.view === 'map' ? 'A **solid-coloured room** is waiting on you.' : '**Blue** words are waiting on you.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`, 'A **card that stops the clock** needs a decision. Every choice costs something.'];
-    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift${SOLO() ? '' : ` as ${md ? 'the attending' : 'charge nurse'}`}</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey(md ? 'md' : 'rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
+    const lines = ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls yourself. Anyone you don’t direct, their provider runs.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`];   // v0.42: it opens only on a one-mode shift
+    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey('rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
   } else if (U.scene === 'game' && U.paused && !U.sheet) {
     h = `<div class="mc-who">${lessonKey() ? 'Lesson: ' + esc(LESSONS[lessonKey()].name) : esc(E.LEVELS[G.level].name)}${G.scen && G.scen !== 'none' && E.SCENS[G.scen] ? ' · ' + esc(E.SCENS[G.scen].name) + ' scenario' : ''} · ${E.clock()}</div><h3>Menu</h3><p>The shift is paused and saved on this device.</p><div class="mc-ch"><button type="button" data-act="resume"><b>Resume</b></button><button type="button" data-act="restart"><b>${U.armR && performance.now() - U.armR < 3000 ? 'Tap again to restart' : 'Restart this shift'}</b></button><button type="button" data-act="menu"><b>Main menu</b></button><button type="button" data-act="help"><b>How to play</b></button><button type="button" data-act="words"><b>What the words mean</b></button><button type="button" data-act="sound"><b>Sound: ${U.sound ? 'on' : 'off'}</b></button><button type="button" data-act="plain"><b>Plain words: ${PLAIN() ? 'on' : 'off'}</b></button><button type="button" data-act="view"><b>${U.view === 'map' ? 'Switch to the list board' : 'Switch to the floor plan'}</b></button>${U.view === 'map' ? `<button type="button" data-act="three"><b>${U.three ? '3D floor: on' : '3D floor: off'}</b></button>` : ''}${U.view === 'map' && U.three ? `<button type="button" data-act="q3d"><b>3D detail: ${Q3D_NAME[U.q3d]}</b></button>` : ''}${document.fullscreenEnabled ? `<button type="button" data-act="fullscreen"><b>${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</b></button>` : ''}</div>`;
   }
@@ -9887,7 +9876,6 @@ const ACT = {
   dcRehab: pid => res(E.dischargeRehab(pid), true),
   ucDo: a => { const [tid, sid] = String(a).split('|'); res(E.ucDo(tid, sid), true); },
   ucOpen: sid => { U.sel = null; U.sheet = { type: 'uc', sid }; },
-  tx: pid => res(E.requestTransfer(pid), true),
   esc: pid => res(E.escalate(pid)),
   stat: pid => res(E.toggleStat(pid)),
   mtp: pid => { const r = E.activateMTP(pid); toast(r.ok ? r.msg : r.why, r.ok ? 'good' : 'bad'); if (r.ok) sfx('good'); },
@@ -9988,7 +9976,6 @@ function resumeSave() {
 
 /* ---------- scenes ---------- */
 const DOT = { easy: 'var(--e4)', med: 'var(--e3)', hard: 'var(--e1)', rush: '#7B4A9E' };
-const _BLURB_MD = { easy: 'Fewer patients, fewer radio calls. Learn the orders.', med: 'A normal busy day. The radio keeps ringing.', hard: 'Sicker patients, all at once. Good luck.' };
 const bestPre = m => ({ md: 'md-', ed: 'ed-' })[m] || '';   // v0.42: the one-mode game keeps its own bests ('ed')
 function bestOf(l, mode) { return +(store('oc-best4-' + bestPre(mode || 'ed') + l) || 0); }
 const bestStars = (l, mode) => { const v = store('oc-bests-' + bestPre(mode || 'ed') + l); const n = v != null ? +v : bestOf(l, mode) ? E.scoreStars(bestOf(l, mode)) : 0; return n >= 0 && n <= 3 ? n | 0 : 0; };   // R3.13-06: a bad stored value can't blank the menu   // QA6-5: the stars a shift earned (the Rush pace cap, the attending's own grade)   // v0.25: the best average of the four scores
@@ -10080,7 +10067,7 @@ function start(lvl, lesson, chapter, code) {
   $('#title').hidden = true; $('#report').hidden = true;
   U.coachKey = null;
   try { if (mapZoomed()) mapZoom(0); } catch (e) { /* the floor is not drawn yet */ }   // a new shift starts with the whole floor in view
-  const helpKey = 'oc-seen-help2' + (lesson ? '-md' : '');
+  const helpKey = 'oc-seen-help2';
   if (lvl !== 'train' && !store(helpKey)) { store(helpKey, '1'); U.modal = { type: 'first' }; }   // the full How to play is one tap away, and in the pause menu
   render();
   const sc = g().scen;

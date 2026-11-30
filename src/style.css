@@ -402,10 +402,6 @@ ol.first li::marker { font-weight: 700; color: var(--accent); }
 .rep h2 { margin: 0; font: 700 28px/1.1 var(--display); }
 .rep .stars { margin: 6px 0 2px; color: #E3A512; font-size: 34px; letter-spacing: 4px; }
 .rep .verdict { margin: 0 0 12px; color: var(--ink-2); font: 500 15px/1.4 var(--body); }
-.rep-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-.rep-big div { padding: 9px 10px; border-radius: 10px; background: #F4F6F8; }
-.rep-big b { display: block; font: 700 25px/1 var(--ui); font-variant-numeric: tabular-nums; }
-.rep-big span { color: var(--ink-2); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
 .rep table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .rep td { padding: 5px 2px; border-bottom: 1px solid #EEF0F3; }
 .rep td:last-child { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
@@ -841,7 +837,7 @@ body.mapmode:not(.rails) .map { margin-right: env(safe-area-inset-right); margin
   .rep-meta { display: block; margin: 4px 0 10px; color: #333; font-size: 12pt; }
   .rep-name { display: inline-block; min-width: 180px; border-bottom: 1px solid #333; }
   #report h4 { break-after: avoid; page-break-after: avoid; }
-  #report tr, #report .mm li, #report .rep-big, #report table { break-inside: avoid; page-break-inside: avoid; }
+  #report tr, #report .mm li, #report table { break-inside: avoid; page-break-inside: avoid; }
   #report table { break-before: avoid; page-break-before: avoid; }
   #report .card > *:first-child { margin-top: 0; }
   @page { margin: 14mm 14mm 16mm; }
@@ -918,8 +914,6 @@ body.mapmode.ingame .needbtn.inrail .nb-n b { display: block; font-size: 19px; l
 .scen-c { color: var(--ink-2); font-size: 14px; line-height: 1.35; }
 .wsearch { position: sticky; top: 0; z-index: 1; padding: 4px 58px 8px 0; background: var(--paper); }   /* stops short of the close button, which stays on top */
 .wsearch input { width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid rgba(27, 34, 48, .45); border-radius: 10px; background: #fff; color: var(--ink); font: 500 16px/1 var(--body); }
-.star-key { margin: 0 0 6px; color: var(--ink-2); font-size: 13.5px; text-align: center; }
-.star-key b { color: var(--ink); }
 .rep-more { margin: 12px 0 0; }
 .rep-more > summary { padding: 11px 12px; border: 1.5px solid rgba(27, 34, 48, .3); border-radius: 10px; font-weight: 700; cursor: pointer; }
 .rep-more[open] > summary { margin-bottom: 4px; }
@@ -1132,7 +1126,6 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .map .mheli .rotor { animation: oc-rot .22s linear infinite; transform-box: fill-box; transform-origin: center; }
 .map .mheli.idle .rotor { animation-duration: .9s; }
 @keyframes oc-rot { to { transform: rotate(360deg); } }
-.map #mBeds { cursor: pointer; }
 .map .wxr { animation: oc-rain .5s linear infinite; }
 .map .wxs { animation: oc-snow 6s linear infinite; }
 .map .wxf { animation: oc-flash 9s steps(1) infinite; }

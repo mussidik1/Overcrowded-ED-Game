@@ -2652,11 +2652,8 @@ function renderModal(G) {
     const r = U.modal.r;
     h = `<div class="mc-res ${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Correct' : 'Incorrect'}</div><h3>${r.sc.opts ? `You ordered: ${esc(r.sc.opts[r.approve])}` : r.sc.btn ? `You said: ${esc(r.sc.btn[r.approve ? 0 : 1])}` : `You ${r.approve ? 'approved' : 'denied'} it`}</h3>${r.sc.opts && !r.ok ? `<p><b>The order:</b> ${esc(r.sc.opts[r.sc.r])}</p>` : ''}${PLAIN() && r.sc.pwhy ? `<p><b>${esc(r.sc.pwhy)}</b></p><p class="scen-c">${esc(r.sc.why)}</p>` : `<p>${esc(r.sc.why)}</p>`}<div class="mc-ch"><button type="button" data-act="modalOk"><b>Back to the shift</b></button></div>`;
   } else if (U.modal && U.modal.type === 'first') {
-    const md = MD(), lines = md
-      ? [U.view === 'map' && floor3d() ? 'A **stethoscope** means waiting for a doctor. Tap the room, then **See this patient**.' : U.view === 'map' ? 'A **blue room** is waiting for a doctor. Tap it, then **See this patient**.' : '**Needs a provider** means waiting for a doctor. Tap it, then **See this patient**.', '**Write orders**, then **make the call** when results are back.', 'Lost? Tap **Next**.']
-      : SOLO() ? ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls yourself. Anyone you don’t direct, their provider runs.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`]
-      : [U.view === 'map' && floor3d() ? 'A **shaking icon** is waiting on you. A **flashing red ring** is a patient crashing.' : U.view === 'map' ? 'A **solid-coloured room** is waiting on you.' : '**Blue** words are waiting on you.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`, 'A **card that stops the clock** needs a decision. Every choice costs something.'];
-    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift${SOLO() ? '' : ` as ${md ? 'the attending' : 'charge nurse'}`}</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey(md ? 'md' : 'rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
+    const lines = ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls yourself. Anyone you don’t direct, their provider runs.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`];   // v0.42: it opens only on a one-mode shift
+    h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey('rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
   } else if (U.scene === 'game' && U.paused && !U.sheet) {
     h = `<div class="mc-who">${lessonKey() ? 'Lesson: ' + esc(LESSONS[lessonKey()].name) : esc(E.LEVELS[G.level].name)}${G.scen && G.scen !== 'none' && E.SCENS[G.scen] ? ' · ' + esc(E.SCENS[G.scen].name) + ' scenario' : ''} · ${E.clock()}</div><h3>Menu</h3><p>The shift is paused and saved on this device.</p><div class="mc-ch"><button type="button" data-act="resume"><b>Resume</b></button><button type="button" data-act="restart"><b>${U.armR && performance.now() - U.armR < 3000 ? 'Tap again to restart' : 'Restart this shift'}</b></button><button type="button" data-act="menu"><b>Main menu</b></button><button type="button" data-act="help"><b>How to play</b></button><button type="button" data-act="words"><b>What the words mean</b></button><button type="button" data-act="sound"><b>Sound: ${U.sound ? 'on' : 'off'}</b></button><button type="button" data-act="plain"><b>Plain words: ${PLAIN() ? 'on' : 'off'}</b></button><button type="button" data-act="view"><b>${U.view === 'map' ? 'Switch to the list board' : 'Switch to the floor plan'}</b></button>${U.view === 'map' ? `<button type="button" data-act="three"><b>${U.three ? '3D floor: on' : '3D floor: off'}</b></button>` : ''}${U.view === 'map' && U.three ? `<button type="button" data-act="q3d"><b>3D detail: ${Q3D_NAME[U.q3d]}</b></button>` : ''}${document.fullscreenEnabled ? `<button type="button" data-act="fullscreen"><b>${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</b></button>` : ''}</div>`;
   }
@@ -3132,7 +3129,6 @@ const ACT = {
   dcRehab: pid => res(E.dischargeRehab(pid), true),
   ucDo: a => { const [tid, sid] = String(a).split('|'); res(E.ucDo(tid, sid), true); },
   ucOpen: sid => { U.sel = null; U.sheet = { type: 'uc', sid }; },
-  tx: pid => res(E.requestTransfer(pid), true),
   esc: pid => res(E.escalate(pid)),
   stat: pid => res(E.toggleStat(pid)),
   mtp: pid => { const r = E.activateMTP(pid); toast(r.ok ? r.msg : r.why, r.ok ? 'good' : 'bad'); if (r.ok) sfx('good'); },
@@ -3233,7 +3229,6 @@ function resumeSave() {
 
 /* ---------- scenes ---------- */
 const DOT = { easy: 'var(--e4)', med: 'var(--e3)', hard: 'var(--e1)', rush: '#7B4A9E' };
-const _BLURB_MD = { easy: 'Fewer patients, fewer radio calls. Learn the orders.', med: 'A normal busy day. The radio keeps ringing.', hard: 'Sicker patients, all at once. Good luck.' };
 const bestPre = m => ({ md: 'md-', ed: 'ed-' })[m] || '';   // v0.42: the one-mode game keeps its own bests ('ed')
 function bestOf(l, mode) { return +(store('oc-best4-' + bestPre(mode || 'ed') + l) || 0); }
 const bestStars = (l, mode) => { const v = store('oc-bests-' + bestPre(mode || 'ed') + l); const n = v != null ? +v : bestOf(l, mode) ? E.scoreStars(bestOf(l, mode)) : 0; return n >= 0 && n <= 3 ? n | 0 : 0; };   // R3.13-06: a bad stored value can't blank the menu   // QA6-5: the stars a shift earned (the Rush pace cap, the attending's own grade)   // v0.25: the best average of the four scores
@@ -3325,7 +3320,7 @@ function start(lvl, lesson, chapter, code) {
   $('#title').hidden = true; $('#report').hidden = true;
   U.coachKey = null;
   try { if (mapZoomed()) mapZoom(0); } catch (e) { /* the floor is not drawn yet */ }   // a new shift starts with the whole floor in view
-  const helpKey = 'oc-seen-help2' + (lesson ? '-md' : '');
+  const helpKey = 'oc-seen-help2';
   if (lvl !== 'train' && !store(helpKey)) { store(helpKey, '1'); U.modal = { type: 'first' }; }   // the full How to play is one tap away, and in the pause menu
   render();
   const sc = g().scen;
