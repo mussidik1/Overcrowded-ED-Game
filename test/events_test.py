@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     page = ctx.new_page(); J = page.evaluate
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.goto(URL); page.wait_for_timeout(700)
-    page.locator('[data-act="mode"][data-arg="rn"]').tap(); page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.locator('button.lvl[data-arg="med"]').tap(); page.wait_for_timeout(800)
+    page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.locator('button.lvl[data-arg="med"]').tap(); page.wait_for_timeout(800)
     def clear():
         for _ in range(5):
             J("(document.querySelector('#modal [data-act=\"modalOk\"]') || document.querySelector('#modal [data-act=\"card\"]:not([disabled])') || {click(){}}).click()"); page.wait_for_timeout(250)

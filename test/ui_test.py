@@ -1,6 +1,5 @@
 """Drive the built page in headless Chrome at phone size (v0.2). Every new system gets at least one real tap."""
 import sys, json, os
-import os
 from playwright.sync_api import sync_playwright
 from _browser import launch
 
@@ -51,15 +50,13 @@ def run():
         # ---------- title ----------
         page.goto(URL, wait_until='domcontentloaded'); page.evaluate("() => localStorage.setItem('oc-view', 'list')"); page.goto(URL, wait_until='domcontentloaded')
         page.wait_for_timeout(1500)
-        ok(page.locator('[data-act="mode"]').count() == 2, 'two roles on the title')
+        ok(page.locator('#title [data-act="mode"]').count() == 0, 'one game: no role to pick on the title')
         tap('[data-act="tmenu"][data-arg="play"]')
-        ok(page.locator('[data-act="pack"]').count() == 0, 'the charge nurse has no medical-direction pack')
-        tap('.t-back'); tap('[data-act="mode"][data-arg="md"]'); tap('[data-act="tmenu"][data-arg="play"]')
-        ok(page.locator('#title .t-sub').inner_text().startswith('Attending') and page.locator('[data-act="pack"]').count() >= 2, 'Attending role shows the medical-direction calls')
+        ok(page.locator('#title .t-sub').inner_text().startswith('The whole ED') and page.locator('[data-act="pack"]').count() >= 2, 'Play a shift shows the medical-direction calls')
         tap('[data-act="pack"][data-arg="miemss"]')
-        ok('Maryland' in page.inner_text('.packs:not(.scn):not(.wxp) .seg.on'), 'MIEMSS medical-direction pack selectable for the attending')
+        ok('Maryland' in page.inner_text('.packs:not(.scn):not(.wxp) .seg.on'), 'MIEMSS medical-direction pack selectable')
         page.screenshot(path=f'{OUT}/01b_title_md.png')
-        tap('.t-back'); tap('[data-act="mode"][data-arg="rn"]')
+        tap('.t-back')
         page.screenshot(path=f'{OUT}/01_title.png')
         tap('[data-act="tmenu"][data-arg="play"]')
 
@@ -69,7 +66,7 @@ def run():
         c0 = J('OC.clock()'); page.wait_for_timeout(700)
         ok(J('OC.clock()') == c0 and page.locator('#modal [data-act="firstTrain"]').count() == 1, 'the clock waits, and Orientation is offered to someone who has not done it')
         tap('#modal [data-act="firstHelp"]')
-        ok(page.is_visible('#sheetWrap') and 'How to run the board' in page.inner_text('#sheet'), 'How to play is one tap away')
+        ok(page.is_visible('#sheetWrap') and 'How to run the ED' in page.inner_text('#sheet'), 'How to play is one tap away')
         tap('.sheet-x'); tap('#modal [data-act="resume"]')
         page.wait_for_timeout(900)
         ok(page.is_visible('#modalWrap'), 'call-out card appears at shift start')
@@ -164,16 +161,16 @@ def run():
         # ---------- the Box: medical direction goes to a doctor ----------
         J("() => { let n = 0; while (!(OC.G.box.cur && OC.G.box.cur.kind === 'consult' && !OC.G.box.cur.taken) && n++ < 8000) { if (OC.G.card) OC.botStep({budget: 0}); OC.step(0.1); } }")
         page.wait_for_timeout(300); clear_modal()
-        ok('Find a doctor' in page.inner_text('#boxbar'), 'a medical-direction call asks the charge nurse to find a doctor')
+        ok('Find a doctor' in page.inner_text('#boxbar'), 'a medical-direction call asks you to find a doctor')
         page.screenshot(path=f'{OUT}/04a_box_ringing.png')
         tap('#boxbar .bx-btn')
         ok(page.locator('#sheet [data-act="boxDoc"]').count() >= 2, 'Find a doctor lists the attendings')
         page.screenshot(path=f'{OUT}/04b_box_finddoc.png')
         tap('#sheet [data-act="boxDoc"]:not([disabled])')
-        ok(not page.is_visible('#modalWrap') and J('!!(OC.G.box.cur && OC.G.box.cur.taken)') and 'on the line' in page.inner_text('#boxbar'), 'the attending takes the call; the charge nurse makes no medical decision')
+        ok(page.is_visible('#modalWrap') and J('!!(OC.G.box.cur && OC.G.box.cur.taken)') and page.locator('#modal [data-act="scen"]').count() >= 2, 'the doctor is on the line; you give the order through them (v0.42)')
         page.screenshot(path=f'{OUT}/04c_box_doctor.png')
-        J("() => { let n = 0; while (OC.G.stats.boxC.ans < 1 && n++ < 400) { if (OC.G.card) OC.botStep({budget: 0}); OC.step(0.1); } }")   # until this call is done; another may ring right behind it
-        ok(J('OC.G.stats.boxC.ans >= 1'), 'the attending finishes the call')
+        tap('#modal [data-act="scen"]'); clear_modal()
+        ok(J('OC.G.stats.boxC.ans >= 1'), 'the call is answered')
 
         # ---------- interpreter ----------
         rid = None

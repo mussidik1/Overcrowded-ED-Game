@@ -4,10 +4,14 @@ Guidance for working in this repository: **Emergency Department: Code Black**, a
 
 ## What it is
 
-The player runs one shift (07:00 to 19:00) in a 32-bed emergency department, on a phone first. There are two roles:
+The player runs one shift (07:00 to 19:00) in a 32-bed emergency department, on a phone first. **Since v0.42 there is one mode (the owner, Nov 30, 2026): the player oversees the whole ED and is none of the staff** (`G.solo`, `G.mode === 'md'`, `G.me === 'you'`, which matches no staff member):
 
-- **Charge nurse** (`mode: 'rn'`): runs the board. Registration, triage, beds, providers, EVS, consults, diverts, getting patients upstairs or transferred.
-- **Attending** (`mode: 'md'`): sees patients, writes orders, picks the diagnosis, makes the disposition call, and answers EMS medical-direction radio calls.
+- **The board** (what the charge nurse did): registration, triage, rooming every patient, providers, nurses, EVS, consults, diverts, getting patients upstairs or transferred, the radio's alert reports. Nothing runs on its own: there is no computer charge nurse (`aiTick`, `aiCard` and the clerk tasks are off), and `runsBoard()` is true.
+- **The doctor's calls** on the patients the player chooses: **Direct their care** (`OC.direct`, sets `p.mine`) before the exam is done, or in a code. The assigned provider does the exam and the hands-on work; the player writes the orders, signs the ECGs, names the diagnosis and makes the disposition call (`mdMine(p)` is `p.mine` in one mode). Patients the player doesn't direct are run by their provider. Every ECG on a shift needs the player's signature.
+- **Medical direction:** the player puts a doctor on the line (`boxTake(docId)`), then gives the order through them (`boxDecide`); nothing answers on its own.
+- **The grade:** seven parts, `[patients, admin (shown as Flow), staff, clinical, dx, radio, legal]` (`gradeParts`), capped by directed patients (`SEEN_SOLO`: Rush 3/2/1, Quiet Tuesday 14/11/8, Manic Monday 11/8/6, Full Moon Friday 8/6/4) and `mustCap`. One career rank (`ed` in `oc-career2`, seeded from the old rn and md points); bests are `oc-best4-ed-*`.
+
+The old modes stay in the engine: Orientation still has two parts (`mode: 'rn'` the board, `mode: 'md'` the patients, picked in Learn), and Lessons run the attending-only game (`mode: 'md'` without `solo`). In ui.js, `MD()` means that attending-only game, `SOLO()` the one-mode game, `DOC()` either (the doctor's features).
 
 Menu structure: **Play a shift** (Five-Minute Rush, Quiet Tuesday, Manic Monday, Full Moon Friday, plus scenarios, weather and class codes), **Learn** (Orientation with a scripted preceptor, and short per-condition Lessons), **Settings**. It is a teaching tool for nursing and EM classes. The README has the full player-facing description.
 
@@ -38,7 +42,7 @@ The owner is a paramedic and EMS educator. He reads replies on the phone app.
 - Fonts: **Cardo** for titles and lesson text, plus one clean, bold game font for numbers, timers and buttons (the owner, Nov 30, 2026; before that, Cardo everywhere).
 - **Not Maryland-centric.** The General radio pack is the default; the MIEMSS pack is opt-in. Capacity alerts have neutral names ("ED Full", "No Monitored Beds").
 - **The player directs the work.** Nothing that should be a player decision happens on its own: EVS, provider assignment, registration, triage, transport, IFT, diversion, gray-zone dispositions.
-- Two roles. EMS medical direction belongs to the attending only. For the charge nurse, an EMS call is a notification or gets routed to a physician.
+- One mode (v0.42): the player oversees everything and directs the care of the patients they choose. EMS medical direction goes through a doctor the player puts on the line; the player gives the order. (Before v0.42: two roles, and medical direction was the attending's only.)
 - Teach in Orientation and the Lessons. Don't make the regular levels easier.
 - A lay person must be able to learn from the tutorial: explain every term and acronym without cutting the complexity. Prompts use few words with key words in bold.
 - It must stay fun and credible for working charge nurses and attendings.
@@ -85,7 +89,7 @@ src/index.template.html  page shell with /*FONTS*/ /*STYLE*/ /*ENGINE*/ /*UI*/ p
 src3d/map3d.js           3D floor (three.js). esbuild bundles it to 3d/map3d.js
 build.js                 builds index.html and sw.js. Stops if engine.js or ui.js+map.js fails to parse
 build3d.js               esbuild call for the 3D bundle
-test/rules*.js           Node rule checks against src/engine.js (npm test); rules11.js and rules12.js hold the audit's clinical fixes, rules13.js the attending's numbers sent to the instructor, rules14.js the Phase 3 clinical content (v0.32), rules15.js the v0.33 grading, giveaway and save rules, rules16.js the v0.34 drawn ECGs (measured) and the ECG signature, rules17.js the v0.36 grading (stars from the average, one mistake one part, Legal at its peak), review reasons, risk-score parts and ECG refinements, rules18.js the round-15 star cap and the STEMI mimic's cath team, rules19.js the round-15 Mediums (v0.37), rules20.js the owner's clinical calls (v0.39)
+test/rules*.js           Node rule checks against src/engine.js (npm test); rules11.js and rules12.js hold the audit's clinical fixes, rules13.js the attending's numbers sent to the instructor, rules14.js the Phase 3 clinical content (v0.32), rules15.js the v0.33 grading, giveaway and save rules, rules16.js the v0.34 drawn ECGs (measured) and the ECG signature, rules17.js the v0.36 grading (stars from the average, one mistake one part, Legal at its peak), review reasons, risk-score parts and ECG refinements, rules18.js the round-15 star cap and the STEMI mimic's cath team, rules19.js the round-15 Mediums (v0.37), rules20.js the owner's clinical calls (v0.39), rules21.js the one-mode game (v0.42)
 test/golden.js           a change detector: seeded-shift behaviour fingerprints, class sync, class codes, save round trips, answer keys, code cards, drug rules, scripted codes
 test/sim.js, stress.js   simulated shifts, and 188 shifts across every level and scenario
 test/*_test.py           Playwright UI tests against the built index.html (test/_browser.py picks the browser)
@@ -121,7 +125,7 @@ This game has **no QR join and no dice**. Those are in the separate Case Room pr
 **Making and joining a code** (`engine.js`: `classCode`, `readCode`; `ui.js`: the Class code screen, `ACT.codeMake` and `ACT.codePlay`):
 
 1. The instructor opens Play a shift, then Class code, and picks a shift. `codeMake` calls `OC.classCode({ mode, level, scen, pack, seed })` with a random 17-bit seed.
-2. The code packs 24 bits: role (1 bit), level (2: rush/easy/med/hard), scenario (3), radio-call pack (1), seed (17). A 6-bit checksum (`codeSum`, salted with the game version since v0.29.1; the UI sets it with `setCodeVersion(GAME_V, PAST_V)`) brings it to 30 bits, written as six Crockford-style base-32 characters shown as `ABC-DEF`. The alphabet has no I, L, O or U.
+2. The code packs 24 bits: role (1 bit; since v0.42 always `md`, and the game plays one mode whatever it says), level (2: rush/easy/med/hard), scenario (3), radio-call pack (1), seed (17). A 6-bit checksum (`codeSum`, salted with the game version since v0.29.1; the UI sets it with `setCodeVersion(GAME_V, PAST_V)`) brings it to 30 bits, written as six Crockford-style base-32 characters shown as `ABC-DEF`. The alphabet has no I, L, O or U.
 3. Students type the code, or receive it with Copy or Share. `readCode` uppercases it, reads O as 0 and I or L as 1, drops punctuation, and checks the checksum. About 63 of 64 mistyped codes are rejected before Start. A code that matches a version in `PAST_V` comes back with `stale` set: it can't be played, but the instructor can still read its class results. `codePlay` sets the role, scenario and pack from the code and starts the shift with its seed.
 
 The bit layout depends on the **order of keys in `SCENS` and `PACKS`** (and `CODE_LV`). Reordering or inserting keys changes what existing codes mean. Only append. There are 3 bits for scenarios (up to 8) and 1 bit for packs (up to 2).
@@ -162,7 +166,7 @@ npm run build     # node build3d.js && node build.js -> 3d/map3d.js, index.html,
 ## Tests
 
 ```sh
-npm test          # rules.js through rules20.js: engine rule checks in Node (~950 "ok" lines; any "FAIL:" sets exit 1)
+npm test          # rules.js through rules21.js: engine rule checks in Node (~950 "ok" lines; any "FAIL:" sets exit 1)
                   #   then golden.js: behaviour fingerprints, stream sync, class codes, save round trips, answer keys
 npm run golden:update   # rewrite test/golden.json after an intended change; say why in the commit
 npm run lint      # ESLint, correctness rules only (eslint.config.js; tools/lint.js splices map.js into ui.js like the build)
