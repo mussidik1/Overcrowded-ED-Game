@@ -70,6 +70,10 @@ with sync_playwright() as pw:
     # the Events list: arrivals are on it
     page.wait_for_timeout(4500)
     ok(J("!Array.from(document.querySelectorAll('#arrivals .arr')).some(e => /Maria L\\.|Walter K\\./.test(e.textContent))"), 'the pop-ups go after a few seconds')
+    # R2.13-03: a random card can open during the wait and make the bar inert; answer it, then wait for the bell to take taps
+    for _ in range(20):
+        if J("!document.querySelector('#btnMsgs').closest('[inert]')"): break
+        J("(() => { const G = OC.G; if (G.card && G.card.choices) OC.chooseCard(G.card.choices[0].k); const b = document.querySelector('#modal [data-act=\"modalOk\"], #modal button'); if (b) b.click(); OCUI.render(); })()"); page.wait_for_timeout(250)
     page.locator('#btnMsgs').tap(); page.wait_for_timeout(300)
     t = page.inner_text('#sheet')
     ok('Events' in t and 'New patient: Maria L.' in t and 'New patient: Walter K.' in t, 'the bell opens Events, and the arrivals are listed there')
