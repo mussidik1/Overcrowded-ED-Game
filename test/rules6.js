@@ -79,7 +79,7 @@ assert(G.care - c0 === 1 + 3 - 3, `oxygen for a normal sat is an extra order (${
 const as = OC.pt(OC.trainPatient('asthma', 'room', { room: '3', age: 22 }));
 OC.assign(ME, as.id); run(40, () => as.ord === 'need');
 c0 = G.care; OC.signOrders(as.id, [], ['nebs', 'meds', 'o2']);
-assert(G.care - c0 === 3 + 3 + 10 && !(as.extraTr || []).includes('o2'), `oxygen for a low sat is never wrong, even when the nebulizer will fix it (${G.care - c0})`);
+assert(G.care - c0 === 3 + 3 + 3 + 10 && !(as.extraTr || []).includes('o2'), `oxygen for a low sat in a severe asthma attack is part of the answer (GINA; ${G.care - c0})`);
 
 OC.newGame('train', 35, {}); G = OC.G;
 const sh = OC.pt(OC.trainPatient('shock', 'ems', { age: 70 }));

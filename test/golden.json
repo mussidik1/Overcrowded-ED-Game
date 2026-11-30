@@ -1,90 +1,10 @@
 {
- "version": "0.37.0",
+ "version": "0.38.0",
  "shifts": {
   "rn/rush/none": {
-   "arrivals": 27,
-   "arrivalsHash": "ea20b985",
-   "seen": 27,
-   "dc": 10,
-   "adm": 6,
-   "proc": 3,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 19,
-   "care": 539,
-   "wait": 21,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "45eaef5c"
-  },
-  "rn/easy/none": {
-   "arrivals": 83,
-   "arrivalsHash": "c2ee7a74",
-   "seen": 82,
-   "dc": 51,
-   "adm": 27,
-   "proc": 3,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 3,
-   "care": 1654,
-   "wait": 14,
-   "stars": 3,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "53b9f510"
-  },
-  "rn/med/none": {
-   "arrivals": 107,
-   "arrivalsHash": "357c17a7",
-   "seen": 107,
-   "dc": 56,
-   "adm": 32,
-   "proc": 9,
-   "tx": 1,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 9,
-   "care": 2316,
-   "wait": 21,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "5562d2c2"
-  },
-  "rn/hard/none": {
-   "arrivals": 124,
-   "arrivalsHash": "73bb302e",
-   "seen": 123,
-   "dc": 54,
-   "adm": 35,
-   "proc": 11,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 28,
-   "care": 2008,
-   "wait": 28,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "f0107687"
-  },
-  "md/rush/none": {
-   "arrivals": 27,
-   "arrivalsHash": "89ee1e81",
-   "seen": 26,
+   "arrivals": 28,
+   "arrivalsHash": "f3b94d7a",
+   "seen": 28,
    "dc": 9,
    "adm": 6,
    "proc": 3,
@@ -92,174 +12,254 @@
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 20,
-   "care": 218,
-   "wait": 24,
-   "stars": 1,
+   "left": 21,
+   "care": 556,
+   "wait": 21,
+   "stars": 2,
    "fail": null,
-   "lit": 7,
-   "acc": 69,
-   "stateHash": "a49e08a2"
+   "lit": 0,
+   "acc": null,
+   "stateHash": "b6a15acf"
   },
-  "md/easy/none": {
-   "arrivals": 73,
-   "arrivalsHash": "8bc022fd",
-   "seen": 73,
-   "dc": 48,
-   "adm": 17,
-   "proc": 3,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 9,
-   "care": 1269,
-   "wait": 19,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 77,
-   "acc": 66,
-   "stateHash": "ce80cf2d"
-  },
-  "md/med/none": {
-   "arrivals": 86,
-   "arrivalsHash": "43cdc533",
-   "seen": 86,
-   "dc": 49,
+  "rn/easy/none": {
+   "arrivals": 84,
+   "arrivalsHash": "f68ab99b",
+   "seen": 83,
+   "dc": 50,
    "adm": 26,
    "proc": 6,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
-   "expired": 1,
-   "left": 6,
-   "care": 1081,
-   "wait": 24,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 83,
-   "acc": 63,
-   "stateHash": "110bf915"
+   "expired": 0,
+   "left": 3,
+   "care": 1609,
+   "wait": 14,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "d09b0230"
   },
-  "md/hard/none": {
-   "arrivals": 67,
-   "arrivalsHash": "92b7538d",
-   "seen": 67,
-   "dc": 20,
-   "adm": 16,
-   "proc": 2,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 1,
-   "left": 36,
-   "care": 445,
-   "wait": 34,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 75,
-   "acc": 76,
-   "stateHash": "0f6dca62"
-  },
-  "rn/med/ct": {
-   "arrivals": 106,
-   "arrivalsHash": "09cfe40c",
-   "seen": 106,
-   "dc": 57,
+  "rn/med/none": {
+   "arrivals": 104,
+   "arrivalsHash": "bec70fab",
+   "seen": 104,
+   "dc": 54,
    "adm": 30,
-   "proc": 10,
-   "tx": 1,
+   "proc": 14,
+   "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 6,
-   "care": 2279,
+   "care": 2345,
+   "wait": 18,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "9a409ccb"
+  },
+  "rn/hard/none": {
+   "arrivals": 128,
+   "arrivalsHash": "ecf93c5c",
+   "seen": 127,
+   "dc": 54,
+   "adm": 40,
+   "proc": 13,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 21,
+   "care": 1806,
+   "wait": 35,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "9f73a3f1"
+  },
+  "md/rush/none": {
+   "arrivals": 27,
+   "arrivalsHash": "89ee1e81",
+   "seen": 26,
+   "dc": 9,
+   "adm": 6,
+   "proc": 4,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 19,
+   "care": 236,
+   "wait": 24,
+   "stars": 1,
+   "fail": null,
+   "lit": 5,
+   "acc": 68,
+   "stateHash": "c720f876"
+  },
+  "md/easy/none": {
+   "arrivals": 88,
+   "arrivalsHash": "93fd4186",
+   "seen": 88,
+   "dc": 56,
+   "adm": 24,
+   "proc": 5,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 7,
+   "care": 1447,
+   "wait": 20,
+   "stars": 1,
+   "fail": null,
+   "lit": 76,
+   "acc": 70,
+   "stateHash": "91946c2f"
+  },
+  "md/med/none": {
+   "arrivals": 71,
+   "arrivalsHash": "8788444d",
+   "seen": 71,
+   "dc": 38,
+   "adm": 16,
+   "proc": 6,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 1,
+   "left": 13,
+   "care": 765,
+   "wait": 25,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 78,
+   "acc": 67,
+   "stateHash": "2a8f241a"
+  },
+  "md/hard/none": {
+   "arrivals": 81,
+   "arrivalsHash": "7d1de028",
+   "seen": 81,
+   "dc": 34,
+   "adm": 20,
+   "proc": 5,
+   "tx": 1,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 26,
+   "care": 597,
+   "wait": 36,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 78,
+   "acc": 70,
+   "stateHash": "bc0b7111"
+  },
+  "rn/med/ct": {
+   "arrivals": 105,
+   "arrivalsHash": "90381ee0",
+   "seen": 105,
+   "dc": 54,
+   "adm": 31,
+   "proc": 13,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 8,
+   "care": 2168,
    "wait": 20,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "fe276b1f"
+   "stateHash": "9cb34acc"
   },
   "rn/med/mci": {
-   "arrivals": 120,
-   "arrivalsHash": "b64fd7ab",
-   "seen": 120,
-   "dc": 60,
-   "adm": 39,
-   "proc": 12,
+   "arrivals": 116,
+   "arrivalsHash": "ee4ac63b",
+   "seen": 116,
+   "dc": 56,
+   "adm": 35,
+   "proc": 15,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 9,
-   "care": 2456,
-   "wait": 22,
+   "care": 2440,
+   "wait": 18,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "9661ab31"
+   "stateHash": "d1407a97"
   },
   "rn/med/board": {
-   "arrivals": 105,
-   "arrivalsHash": "679f2421",
-   "seen": 105,
-   "dc": 53,
-   "adm": 28,
-   "proc": 11,
+   "arrivals": 106,
+   "arrivalsHash": "5f5b9be4",
+   "seen": 106,
+   "dc": 55,
+   "adm": 30,
+   "proc": 14,
    "tx": 0,
    "lwbs": 0,
    "ama": 1,
    "expired": 0,
-   "left": 18,
-   "care": 2190,
+   "left": 11,
+   "care": 2196,
    "wait": 19,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "1a0810fd"
+   "stateHash": "e704e532"
   },
   "rn/med/short": {
-   "arrivals": 108,
-   "arrivalsHash": "bb1a3855",
-   "seen": 108,
-   "dc": 51,
-   "adm": 32,
-   "proc": 11,
+   "arrivals": 111,
+   "arrivalsHash": "225a93a0",
+   "seen": 111,
+   "dc": 56,
+   "adm": 30,
+   "proc": 14,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 9,
-   "care": 2257,
-   "wait": 20,
+   "left": 8,
+   "care": 2358,
+   "wait": 19,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "a9cb7b89"
+   "stateHash": "3d82fa97"
   },
   "md/med/board": {
-   "arrivals": 96,
-   "arrivalsHash": "13ba03d2",
-   "seen": 96,
-   "dc": 54,
-   "adm": 20,
-   "proc": 10,
+   "arrivals": 93,
+   "arrivalsHash": "74db6d0b",
+   "seen": 93,
+   "dc": 53,
+   "adm": 19,
+   "proc": 13,
    "tx": 0,
    "lwbs": 0,
-   "ama": 2,
+   "ama": 0,
    "expired": 0,
-   "left": 18,
-   "care": 1459,
-   "wait": 25,
+   "left": 14,
+   "care": 1395,
+   "wait": 26,
    "stars": 0,
    "fail": "fired",
-   "lit": 78,
-   "acc": 76,
-   "stateHash": "1eb97648"
+   "lit": 80,
+   "acc": 77,
+   "stateHash": "932a856d"
   }
  },
  "streams": {
@@ -621,7 +621,9 @@
    ],
    "dx": "Simple laceration",
    "ok": null,
-   "also": null,
+   "also": [
+    "lido"
+   ],
    "contra": []
   },
   "uti": {
@@ -636,7 +638,8 @@
    "ok": {
     "meds": [
      "nitrof",
-     "cephalex"
+     "cephalex",
+     "tmpsmx"
     ]
    },
    "also": null,
@@ -738,7 +741,9 @@
      "apap"
     ]
    },
-   "also": null,
+   "also": [
+    "lido"
+   ],
    "contra": []
   },
   "flu": {
@@ -838,7 +843,8 @@
    "tests": [
     "bmp",
     "bnp",
-    "cxr"
+    "cxr",
+    "trop"
    ],
    "treats": [
     "bipap",
@@ -889,8 +895,7 @@
    "ok": {
     "meds": [
      "apixa",
-     "enox",
-     "heparin"
+     "enox"
     ]
    },
    "also": null,
@@ -907,11 +912,15 @@
     "meds": [
      "prochlor",
      "reglan",
-     "ketor",
-     "diphen"
+     "ketor"
     ]
    },
-   "also": null,
+   "also": [
+    "dexa",
+    "diphen",
+    "ns",
+    "lr"
+   ],
    "contra": []
   },
   "tb": {
@@ -926,9 +935,7 @@
    "contra": []
   },
   "bh": {
-   "tests": [
-    "tox"
-   ],
+   "tests": [],
    "treats": [],
    "dx": "Behavioral health emergency",
    "ok": null,
@@ -940,12 +947,14 @@
     "bmp",
     "tox"
    ],
-   "treats": [
-    "fluids"
-   ],
+   "treats": [],
    "dx": "Alcohol intoxication",
    "ok": null,
-   "also": null,
+   "also": [
+    "thiamine",
+    "ns",
+    "lr"
+   ],
    "contra": []
   },
   "od": {
@@ -975,17 +984,14 @@
      "cefaz",
      "vanc",
      "ctx",
-     "cephalex"
+     "clinda"
     ]
    },
    "also": null,
    "contra": []
   },
   "syncope": {
-   "tests": [
-    "bmp",
-    "cbc"
-   ],
+   "tests": [],
    "treats": [],
    "dx": "Syncope",
    "ok": null,
@@ -1173,7 +1179,9 @@
    ],
    "dx": "Upper GI bleed",
    "ok": null,
-   "also": null,
+   "also": [
+    "panto"
+   ],
    "contra": [
     "apixa",
     "asa",
@@ -1211,6 +1219,7 @@
   "asthma": {
    "tests": [],
    "treats": [
+    "o2",
     "nebs",
     "meds"
    ],
@@ -1279,7 +1288,8 @@
    "ok": {
     "abx": [
      "ctx",
-     "piptazo"
+     "piptazo",
+     "cefepime"
     ]
    },
    "also": null,
@@ -1300,6 +1310,7 @@
    "ok": null,
    "also": null,
    "contra": [
+    "asa",
     "enox",
     "heparin"
    ]
@@ -1342,6 +1353,7 @@
    "ok": null,
    "also": null,
    "contra": [
+    "asa",
     "enox",
     "heparin"
    ]
@@ -1359,6 +1371,7 @@
    "ok": null,
    "also": null,
    "contra": [
+    "asa",
     "enox",
     "heparin"
    ]
@@ -1368,6 +1381,7 @@
     "cbc",
     "cxr",
     "fast",
+    "pelxr",
     "ts"
    ],
    "treats": [
@@ -1392,6 +1406,7 @@
    "tests": [
     "cbc",
     "coag",
+    "ctcs",
     "cthead"
    ],
    "treats": [
@@ -1404,7 +1419,10 @@
      "vitk"
     ]
    },
-   "also": null,
+   "also": [
+    "hts",
+    "mannitol"
+   ],
    "contra": [
     "apixa",
     "asa",
@@ -1418,7 +1436,10 @@
   "moto": {
    "tests": [
     "cbc",
+    "cxr",
     "extxr",
+    "fast",
+    "pelxr",
     "ts"
    ],
    "treats": [
@@ -2000,7 +2021,9 @@
     "fent",
     "hydro",
     "metop",
-    "ondan"
+    "ondan",
+    "ns",
+    "lr"
    ],
    "contra": [
     "ibu",
@@ -2169,13 +2192,13 @@
    "[RIGHT] Shock, then amiodarone 300 mg IV -> VF that won't stop after shocks: amiodarone (lidocaine is the other choice). Keep shocking every 2 minutes.",
    "Adenosine 6 mg rapid push, then recheck -> Adenosine is for SVT in a patient with a pulse.",
    "Call the code: it has been 4 minutes already -> Far too early to stop. VF is the rhythm most likely to come back.",
-   "Atropine 1 mg IV, then shock at the next check -> Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010."
+   "Atropine 1 mg IV, then shock at the next check -> Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one)."
   ],
   "pea[0]": [
    "The monitor shows **a rhythm but no pulse (PEA)**: not shockable. What first?",
    "[RIGHT] Keep CPR going; epinephrine 1 mg IV now -> Not shockable: CPR, and epinephrine as soon as possible, then every 3 to 5 minutes.",
    "Shock it at 200 J, then resume CPR -> PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)",
-   "Atropine 1 mg IV, repeated every 3 minutes -> Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.",
+   "Atropine 1 mg IV, repeated every 3 minutes -> Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).",
    "Wait for respiratory therapy before compressions -> Compressions start now, with whoever is in the room."
   ],
   "pea[1]": [
@@ -2189,7 +2212,7 @@
    "The monitor shows **a flat line (asystole)**: not shockable. What first?",
    "[RIGHT] Keep CPR going; epinephrine 1 mg IV now -> Not shockable: CPR, and epinephrine as soon as possible, then every 3 to 5 minutes.",
    "Shock it at 200 J, then resume CPR -> PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)",
-   "Atropine 1 mg IV, repeated every 3 minutes -> Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.",
+   "Atropine 1 mg IV, repeated every 3 minutes -> Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).",
    "Wait for respiratory therapy before compressions -> Compressions start now, with whoever is in the room."
   ],
   "asys[1]": [
@@ -2210,7 +2233,7 @@
    "Blood is going in and both sides of the chest are decompressed. The ultrasound shows **fluid around the heart**.",
    "[RIGHT] Drain it now (pericardiocentesis), or the surgeon opens the chest -> Fluid around the heart squeezing it: drain it now (pericardiocentesis), or the surgeon opens the chest.",
    "Amiodarone 300 mg IV, then shock if the rhythm changes -> Amiodarone is for VF and pulseless VT, not PEA or asystole.",
-   "Synchronized cardioversion at 100 J to restart the heart -> Synchronized cardioversion needs a QRS to time the shock to. VF has none: defibrillate (an unsynchronized shock).",
+   "Synchronized cardioversion at 100 J to restart the heart -> PEA is not shockable, synchronized or not. A shock only pauses CPR: fix the cause.",
    "Sodium bicarbonate and calcium, as in every arrest, then recheck -> Bicarbonate is for specific causes (high potassium, some overdoses), not every arrest."
   ],
   "limb[0]": [
@@ -2224,7 +2247,7 @@
    "Two units in, **still no pulse**. The ultrasound shows a small, empty heart and no fluid around it.",
    "[RIGHT] Keep the blood coming: massive transfusion -> Still empty: keep the blood coming (massive transfusion).",
    "Tenecteplase, in case a clot caused this -> A clot buster in a bleeding patient makes it worse.",
-   "Synchronized cardioversion at 100 J -> Synchronized cardioversion needs a QRS to time the shock to. VF has none: defibrillate (an unsynchronized shock).",
+   "Synchronized cardioversion at 100 J -> PEA is not shockable, synchronized or not. A shock only pauses CPR: fix the cause.",
    "Amiodarone 300 mg IV, then a shock at the next check -> Amiodarone is for VF and pulseless VT, not PEA or asystole."
   ],
   "kidvf[0]": [
@@ -2246,7 +2269,7 @@
    "[RIGHT] Shock at {j4} J, then amiodarone {amio} mg (5 mg/kg) -> VF that won't stop in a child: amiodarone 5 mg/kg (or lidocaine 1 mg/kg), and keep shocking at 4 J/kg or more.",
    "Shock at {j4} J, then amiodarone 300 mg IV or IO -> 300 mg is the adult dose. A child gets 5 mg/kg: {amio} mg for about {kg} kg.",
    "Adenosine 0.1 mg/kg rapid push, then recheck the rhythm -> Adenosine is for SVT in a patient with a pulse.",
-   "Atropine 0.02 mg/kg IV, then shock if it is still VF -> Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010."
+   "Atropine 0.02 mg/kg IV, then shock if it is still VF -> Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one)."
   ],
   "kidpea[0]": [
    "The monitor shows **a rhythm but no pulse (PEA)**: not shockable. What first?",
@@ -2448,6 +2471,17 @@
    "ectopic": [
     "rhogam"
    ],
+   "etoh": [
+    "lr",
+    "ns",
+    "thiamine"
+   ],
+   "gib": [
+    "panto"
+   ],
+   "hipfx": [
+    "lido"
+   ],
    "hyperk": [
     "albut",
     "bicarb"
@@ -2455,6 +2489,9 @@
    "hypogly": [
     "octreo",
     "thiamine"
+   ],
+   "lac": [
+    "lido"
    ],
    "mening": [
     "acyclo",
@@ -2465,6 +2502,12 @@
     "hydro",
     "morph",
     "piptazo"
+   ],
+   "migraine": [
+    "dexa",
+    "diphen",
+    "lr",
+    "ns"
    ],
    "moto": [
     "txa"
@@ -2519,8 +2562,10 @@
    "stemiinf": [
     "fent",
     "hydro",
+    "lr",
     "metop",
     "morph",
+    "ns",
     "ondan"
    ],
    "stemilat": [
@@ -2534,6 +2579,10 @@
    "tcaod": [
     "loraz",
     "midaz"
+   ],
+   "tfall": [
+    "hts",
+    "mannitol"
    ]
   },
   "CONTRA": {
@@ -2998,7 +3047,7 @@
   ]
  },
  "codeRuns": {
-  "allRight": 31,
+  "allRight": 30,
   "allWrong": 6
  }
 }

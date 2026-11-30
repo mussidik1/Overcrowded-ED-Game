@@ -35,7 +35,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Call the code: it has been 4 minutes already
   - Far too early to stop. VF is the rhythm most likely to come back.
 - ✘ Atropine 1 mg IV, then shock at the next check
-  - Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.
+  - Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).
 
 ## pea
 
@@ -46,7 +46,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Shock it at 200 J, then resume CPR
   - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
 - ✘ Atropine 1 mg IV, repeated every 3 minutes
-  - Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.
+  - Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).
 - ✘ Wait for respiratory therapy before compressions
   - Compressions start now, with whoever is in the room.
 
@@ -70,7 +70,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Shock it at 200 J, then resume CPR
   - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
 - ✘ Atropine 1 mg IV, repeated every 3 minutes
-  - Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.
+  - Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).
 - ✘ Wait for respiratory therapy before compressions
   - Compressions start now, with whoever is in the room.
 
@@ -105,7 +105,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Amiodarone 300 mg IV, then shock if the rhythm changes
   - Amiodarone is for VF and pulseless VT, not PEA or asystole.
 - ✘ Synchronized cardioversion at 100 J to restart the heart
-  - Synchronized cardioversion needs a QRS to time the shock to. VF has none: defibrillate (an unsynchronized shock).
+  - PEA is not shockable, synchronized or not. A shock only pauses CPR: fix the cause.
 - ✘ Sodium bicarbonate and calcium, as in every arrest, then recheck
   - Bicarbonate is for specific causes (high potassium, some overdoses), not every arrest.
 
@@ -129,7 +129,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Tenecteplase, in case a clot caused this
   - A clot buster in a bleeding patient makes it worse.
 - ✘ Synchronized cardioversion at 100 J
-  - Synchronized cardioversion needs a QRS to time the shock to. VF has none: defibrillate (an unsynchronized shock).
+  - PEA is not shockable, synchronized or not. A shock only pauses CPR: fix the cause.
 - ✘ Amiodarone 300 mg IV, then a shock at the next check
   - Amiodarone is for VF and pulseless VT, not PEA or asystole.
 
@@ -166,7 +166,7 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
 - ✘ Adenosine 0.1 mg/kg rapid push, then recheck the rhythm
   - Adenosine is for SVT in a patient with a pulse.
 - ✘ Atropine 0.02 mg/kg IV, then shock if it is still VF
-  - Atropine is for a slow heart with a pulse. It was taken out of the cardiac arrest algorithm in 2010.
+  - Atropine is for a slow heart with a pulse. It has no place in a pulseless arrest (it left the adult algorithm in 2010 and was never in the pediatric one).
 
 ## kidpea
 
@@ -215,6 +215,151 @@ Each rhythm check the attending answers. ✔ marks the answer the game scores as
   - Only shock a shockable rhythm. Check it every 2 minutes.
 - ✘ Amiodarone 5 mg/kg, then recheck the rhythm
   - Amiodarone is for VF and pulseless VT, not PEA or asystole.
+
+## Reversible-cause cards (end of every PEA or asystole code)
+
+### k
+
+**The blood gas is back: potassium 7.9.**
+
+- ✔ Calcium chloride and sodium bicarbonate; keep CPR going
+  - High potassium in arrest: calcium to protect the heart and sodium bicarbonate are the usual first moves (the evidence is thin), with insulin and dextrose as a bolus, and dialysis.
+- ✘ Start an insulin drip and recheck the potassium in an hour
+  - A drip and an hour is too slow. In arrest: calcium first, insulin with dextrose as a bolus, and call for dialysis.
+- ✘ Shock it at 200 J, then 2 minutes of CPR
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Nothing changes: epinephrine every 3 to 5 minutes
+  - Repeating epinephrine without looking for the cause rarely ends well.
+
+### trap
+
+**Severe asthma: the chest is stiff and over-full, and each breath gets harder.**
+
+- ✔ Pause the bag, press the chest to let air out, slow the breaths
+  - In an asthma arrest, air gets trapped: breathe slowly, let it out (disconnect, press on the chest), and think of a tension pneumothorax on either side.
+- ✘ Bag faster and harder to push more oxygen past the tight airways
+  - Faster, harder breaths trap more air and drop the pressure further.
+- ✘ A double dose of epinephrine, then keep bagging hard
+  - A bigger dose of epinephrine doesn't help. Fix the airway.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and recheck
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+
+### air
+
+**The bag-mask isn't moving the chest well.**
+
+- ✔ Reposition, two-person bag-mask, then a tube, without stopping CPR
+  - Fix the airway: reposition, a two-person bag-mask, then an advanced airway, all without stopping compressions.
+- ✘ Stop CPR until the breathing tube is in, then restart compressions
+  - Stopping compressions to place a tube costs more than it gains.
+- ✘ A double dose of epinephrine to open up the airways
+  - A bigger dose of epinephrine doesn't help. Fix the airway.
+- ✘ More sodium bicarbonate to correct the acid from poor breathing
+  - Bicarbonate is for specific causes (high potassium, some overdoses), not every arrest.
+
+### bleed
+
+**Hemoglobin 5 on the gas. The bleeding is inside: {src}.**
+
+- ✔ Massive transfusion, and a surgeon or IR to stop the bleeding
+  - A bleed inside the body: blood (massive transfusion) and a surgeon or interventional radiology to stop it. CPR can't fill an empty heart.
+- ✘ Tenecteplase, in case a clot is behind this arrest
+  - A clot buster in a bleeding patient makes it worse.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and epinephrine
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Nothing changes: epinephrine every 3 to 5 minutes and wait for labs
+  - Repeating epinephrine without looking for the cause rarely ends well.
+
+### vol
+
+**They were very sick and dry before this. The ultrasound shows a small, empty heart.**
+
+- ✔ Fluids wide open, while CPR and epinephrine go on
+  - An empty heart: fluids wide open, while CPR and epinephrine go on.
+- ✘ Tenecteplase, in case a clot is behind this arrest
+  - An empty heart needs volume, not a clot buster: nothing here points to a clot, and the drug risks bleeding.
+- ✘ Shock it at 200 J, then 2 minutes of CPR
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Nothing changes: epinephrine every 3 to 5 minutes
+  - Repeating epinephrine without looking for the cause rarely ends well.
+
+### opioid
+
+**They were found not breathing, pupils pinpoint.**
+
+- ✔ Oxygen and ventilation; naloxone is reasonable; CPR goes on
+  - An opioid arrest is a breathing arrest: oxygen and good ventilation first. Naloxone is reasonable, but it never replaces CPR.
+- ✘ Give naloxone and stop CPR until it starts working
+  - Never stop CPR to wait for naloxone.
+- ✘ Flumazenil, to reverse whatever they took, then recheck
+  - Flumazenil reverses benzodiazepines, not opioids, and can cause seizures.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and more epinephrine
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+
+### tension
+
+**No breath sounds on one side, and the trachea is pushed to the other side.**
+
+- ✔ Decompress that side now, with a needle or a finger
+  - No breath sounds and a shifted trachea: a tension pneumothorax. Decompress now; don't wait for an X-ray.
+- ✘ A portable chest X-ray first, to be sure which side it is
+  - A tension pneumothorax is a clinical call. There is no time for an X-ray in arrest.
+- ✘ A double dose of epinephrine, then keep bagging
+  - A bigger dose of epinephrine doesn't help. Fix the airway.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and recheck
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+
+### clot
+
+**The ultrasound shows a huge right heart and a clot in the leg.**
+
+- ✔ Tenecteplase (a clot buster) during CPR, and keep going
+  - A big clot in the lungs causing the arrest: a clot buster (tenecteplase) during CPR is reasonable, and CPR goes on longer after it.
+- ✘ Stop now: an arrest from a clot this size can't come back
+  - A PE arrest can come back, especially with a clot buster.
+- ✘ Heparin drip, and recheck the rhythm and pulse in an hour
+  - Heparin stops new clot; it won't break this one in time.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and recheck
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+
+### coronary
+
+**They had chest pain before the arrest: a heart attack is the likely cause.**
+
+- ✔ Run the code; with a pulse back, a 12-lead ECG and cardiology
+  - A heart attack behind the arrest: run the code, and if the pulse comes back, a 12-lead ECG right away; cardiology decides on the cath lab.
+- ✘ Stop: an arrest from a heart attack can't come back, so call it
+  - Arrests from a heart attack often come back, and the cath lab can fix the cause.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and recheck
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Amiodarone 300 mg IV, then a shock at the next rhythm check
+  - Amiodarone is for VF and pulseless VT, not PEA or asystole.
+
+### gluc
+
+**The fingerstick glucose: 18.**
+
+- ✔ Dextrose IV now, while CPR goes on
+  - A sugar that low can stop the heart. Dextrose now, while CPR goes on.
+- ✘ Insulin, to move the sugar into the cells
+  - Insulin lowers the sugar further.
+- ✘ Shock it at 200 J, then 2 minutes of CPR
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Nothing changes: epinephrine every 3 to 5 minutes
+  - Repeating epinephrine without looking for the cause rarely ends well.
+
+### look
+
+**No clear cause yet. How do you look for one?**
+
+- ✔ A quick ultrasound in the pulse check, and a blood gas, with CPR on
+  - No clear cause yet: a quick ultrasound (tamponade, pneumothorax, clot, an empty heart) and a blood gas (potassium, acid), without stopping CPR.
+- ✘ Stop CPR for a full, careful ultrasound of the heart, lungs and belly
+  - Ultrasound fits in the pulse check, under 10 seconds. Never stop CPR for a full exam.
+- ✘ Shock it at 200 J, then 2 minutes of CPR and recheck
+  - PEA and asystole are not shockable. A shock only pauses CPR. (A flat line: check the leads and the gain first.)
+- ✘ Nothing changes: epinephrine every 3 to 5 minutes and wait
+  - Repeating epinephrine without looking for the cause rarely ends well.
 
 | Review | |
 |---|---|

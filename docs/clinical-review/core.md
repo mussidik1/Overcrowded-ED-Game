@@ -68,7 +68,7 @@
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Dental abscess (right) · Ludwig’s angina · Peritonsillar abscess · Trigeminal neuralgia
 - **Must not miss:** no
-- **Why (shown after the call):** No tests. An antibiotic and pain control, then a dentist.
+- **Why (shown after the call):** No tests. Ibuprofen with acetaminophen, then a dentist. An antibiotic only with spreading swelling, fever, or no dentist soon.
 
 | Review | |
 |---|---|
@@ -101,7 +101,7 @@
 
 - **Presents as:** Twisted ankle. Age 12 to 50. ESI 4. Arrives walking in.
 - **Vitals at the door:** HR 83, BP 130/76, RR 16, SpO2 98%
-- **Exam:** Swollen outer ankle, tender on the bone. Limps.
+- **Exam:** Swollen outer ankle, tender along the back edge of the ankle bone. Can’t take four steps.
 - **Workup the key requires:** extxr
 - **Results:**
   - extxr: No fracture
@@ -125,6 +125,7 @@
 - **Exam:** A 3 cm clean cut on the palm. Fingers move and feel normal.
 - **Workup the key requires:** none
 - **Treatments the key requires:** repair
+- **Fine add-ons:** Lidocaine (lido)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Simple laceration (right) · Tendon laceration · Retained foreign body · Abscess
 - **Must not miss:** no
@@ -148,7 +149,7 @@
   - udip: Leukocytes and nitrites positive
   - lab: Urine: nitrite positive
 - **Treatments the key requires:** meds
-- **Right drugs for meds (any fills the slot):** Nitrofurantoin (nitrof), Cephalexin (cephalex)
+- **Right drugs for meds (any fills the slot):** Nitrofurantoin (nitrof), Cephalexin (cephalex), Trimethoprim-sulfamethoxazole (tmpsmx)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Urinary tract infection (right) · Pyelonephritis · Kidney stone · Vaginitis
 - **Must not miss:** no
@@ -258,10 +259,11 @@
   - coag: INR 1.0
   - ck: CK 140 (normal)
   - ua: No blood, no infection
-  - pelxr: No fracture
+  - pelxr: Femoral neck fracture; pelvic ring intact
   - cxr: Clear lungs
 - **Treatments the key requires:** meds
 - **Right drugs for meds (any fills the slot):** Fentanyl (fent), Morphine (morph), Hydromorphone (hydro), Acetaminophen (apap)
+- **Fine add-ons:** Lidocaine (lido)
 - **Disposition:** admission. **Consult:** Orthopedics (sometimes also hosp)
 - **Diagnosis choices shown:** Hip fracture (right) · Hip contusion · Pelvic fracture · Hip dislocation
 - **Must not miss:** no
@@ -289,7 +291,7 @@
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Influenza (right) · COVID-19 · Pneumonia · Strep throat
 - **Must not miss:** no
-- **Why (shown after the call):** A respiratory swab confirms flu. Fever medicine and fluids at home. Mask and an isolation room while they are here.
+- **Why (shown after the call):** A respiratory swab confirms flu. Fever medicine and fluids at home; oseltamivir for anyone 65 or older or at high risk. Mask and an isolation room while they are here.
 
 | Review | |
 |---|---|
@@ -331,7 +333,7 @@
 - **Workup the key requires:** cbc, bmp, cxr. **Allowed, not required:** lact, bcx, resp, vbg
 - **Results:**
   - cbc: WBC 17.2, Hgb 13.1, platelets 310
-  - bmp: Na 134, K 4.0, creatinine 1.1, glucose 140
+  - bmp: Na 134, K 4.0, BUN 28, creatinine 1.1, glucose 140
   - cxr: Right lower lobe consolidation with air bronchograms
   - lact: Lactate 1.1 (normal)
   - bcx: Sent. Results in 1 to 2 days
@@ -354,7 +356,7 @@
 ### COPD flare `copd`
 
 - **Presents as:** Short of breath. Age 55 to 85. ESI 1. Arrives by ambulance.
-- **Vitals at the door:** HR 106, BP 82/52, RR 25, SpO2 87%, wheezing
+- **Vitals at the door:** HR 117, BP 162/94, RR 25, SpO2 87%, wheezing
 - **Exam:** Wheezing, long breath out, neck muscles working. Drowsy.
 - **Workup the key requires:** vbg, cxr. **Allowed, not required:** cbc, bmp, bnp, resp, trop
 - **Results:**
@@ -388,7 +390,7 @@
 - **Presents as:** Short of breath, can't lie flat. Age 60 to 90. ESI 2. Arrives by ambulance.
 - **Vitals at the door:** HR 113, BP 180/106, RR 26, SpO2 91%
 - **Exam:** Crackles halfway up both lungs. Swollen legs. Neck veins up.
-- **Workup the key requires:** bnp, bmp, cxr, ecg. **Allowed, not required:** trop, cbc
+- **Workup the key requires:** bnp, bmp, cxr, trop, ecg. **Allowed, not required:** cbc
 - **Results:**
   - bnp: BNP 2,400
   - bmp: Na 133, K 4.6, creatinine 1.5
@@ -401,7 +403,7 @@
 - **Disposition:** admission. **Consult:** Hospitalist
 - **Diagnosis choices shown:** Heart failure flare (right) · COPD flare · Pneumonia · Pulmonary embolism
 - **Must not miss:** no
-- **Why (shown after the call):** ECG looks for a heart attack as the cause. X-ray shows the fluid. Labs check the heart and kidneys. BiPAP, nitroglycerin, and a water pill.
+- **Why (shown after the call):** ECG and troponin look for a heart attack as the cause. X-ray shows the fluid. Labs check the heart and kidneys. BiPAP, nitroglycerin, and a water pill.
 
 | Review | |
 |---|---|
@@ -451,7 +453,7 @@
   - us: Femoral vein clot
   - lab: Kidney function normal
 - **Treatments the key requires:** meds
-- **Right drugs for meds (any fills the slot):** Apixaban (apixa), Enoxaparin (enox), Heparin (heparin)
+- **Right drugs for meds (any fills the slot):** Apixaban (apixa), Enoxaparin (enox)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Deep vein thrombosis (right) · Cellulitis · Baker’s cyst rupture · Muscle strain
 - **Must not miss:** no
@@ -470,11 +472,12 @@
 - **Exam:** Light hurts. Neck moves freely. Strength, speech, and vision normal. Feels like past migraines.
 - **Workup the key requires:** none
 - **Treatments the key requires:** fluids, meds
-- **Right drugs for meds (any fills the slot):** Prochlorperazine (prochlor), Metoclopramide (reglan), Ketorolac (ketor), Diphenhydramine (diphen)
+- **Right drugs for meds (any fills the slot):** Prochlorperazine (prochlor), Metoclopramide (reglan), Ketorolac (ketor)
+- **Fine add-ons:** Dexamethasone (dexa), Diphenhydramine (diphen), Normal saline bolus (ns), Lactated Ringer’s bolus (lr)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Migraine (right) · Subarachnoid hemorrhage · Meningitis · Tension headache
 - **Must not miss:** no
-- **Why (shown after the call):** No tests. A usual migraine with a normal nerve exam gets fluids and medication.
+- **Why (shown after the call):** No tests. A usual migraine with a normal nerve exam gets fluids and medication (prochlorperazine or metoclopramide, with diphenhydramine to prevent restlessness); dexamethasone keeps it from coming back.
 
 | Review | |
 |---|---|
@@ -509,8 +512,8 @@
 
 - **Presents as:** Behavioral health crisis. Age 16 to 60. ESI 2. Arrives walking in or by ambulance.
 - **Vitals at the door:** HR 100, BP 147/86, RR 21, SpO2 97%
-- **Exam:** Tearful and cooperative. No injuries. Vital signs normal.
-- **Workup the key requires:** tox. **Allowed, not required:** cbc, bmp, hcg, ua, ck
+- **Exam:** Tearful and cooperative. Says she has a plan to overdose tonight. No injuries. Alert and oriented, nothing points to a medical cause.
+- **Workup the key requires:** none. **Allowed, not required:** tox, cbc, bmp, hcg, ua, ck, gluc
 - **Results:**
   - tox: Ethanol none, drug screen negative
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
@@ -518,12 +521,13 @@
   - hcg: Not pregnant
   - ua: No blood, no infection
   - ck: CK 140 (normal)
+  - gluc: Glucose 104
   - lab: Labs normal
 - **Treatments the key requires:** none
 - **Disposition:** psychiatric admission. **Consult:** Psychiatry
 - **Diagnosis choices shown:** Behavioral health emergency (right) · Delirium · Intoxication · Hypoglycemia
 - **Must not miss:** no
-- **Why (shown after the call):** Labs look for a medical cause. Then Psychiatry.
+- **Why (shown after the call):** A normal exam and vital signs: no routine labs. Test only what the history or exam points to. A sitter for safety, then Psychiatry.
 
 | Review | |
 |---|---|
@@ -539,15 +543,16 @@
 - **Workup the key requires:** tox, bmp. **Allowed, not required:** cbc, gluc
 - **Results:**
   - tox: Ethanol 280, drug screen negative
-  - bmp: Glucose 96, Na 140, K 3.9
+  - bmp: Glucose 74, Na 140, K 3.9
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - gluc: Glucose 72
   - lab: Ethanol 280, glucose normal
-- **Treatments the key requires:** fluids
+- **Treatments the key requires:** none
+- **Fine add-ons:** Thiamine (thiamine), Normal saline bolus (ns), Lactated Ringer’s bolus (lr)
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Alcohol intoxication (right) · Head injury · Hypoglycemia · Opioid overdose
 - **Must not miss:** no
-- **Why (shown after the call):** Labs check the alcohol level and the sugar. Fluids and time. A CT only with a head injury.
+- **Why (shown after the call):** Labs check the alcohol level and the sugar. Watch until sober; fluids only if dry, thiamine is fine. A CT only with a head injury.
 
 | Review | |
 |---|---|
@@ -595,11 +600,11 @@
   - lact: Lactate 1.1 (normal)
   - bcx: Sent. Results in 1 to 2 days
 - **Treatments the key requires:** abx
-- **Right drugs for abx (any fills the slot):** Cefazolin (cefaz), Vancomycin (vanc), Ceftriaxone (ctx), Cephalexin (cephalex)
+- **Right drugs for abx (any fills the slot):** Cefazolin (cefaz), Vancomycin (vanc), Ceftriaxone (ctx), Clindamycin (clinda)
 - **Disposition:** admission. **Consult:** Hospitalist
 - **Diagnosis choices shown:** Cellulitis (right) · Abscess · Deep vein thrombosis · Necrotizing fasciitis
 - **Must not miss:** no
-- **Why (shown after the call):** Labs show how sick. Pills failed, so antibiotics by vein. No scan without a pus pocket.
+- **Why (shown after the call):** Labs show how sick. Pills failed, so antibiotics by vein: cefazolin, adding vancomycin if MRSA is likely. No scan without a pus pocket.
 
 | Review | |
 |---|---|
@@ -612,7 +617,7 @@
 - **Presents as:** Passed out. Age 16 to 70. ESI 3. Arrives walking in or by ambulance.
 - **Vitals at the door:** HR 62, BP 104/64, RR 17, SpO2 99%
 - **Exam:** Fainted after standing a long time and felt it coming. Heart and nerve exam normal.
-- **Workup the key requires:** cbc, bmp, ecg. **Allowed, not required:** trop, hcg, gluc
+- **Workup the key requires:** ecg. **Allowed, not required:** cbc, bmp, trop, hcg, gluc
 - **Results:**
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
@@ -624,7 +629,7 @@
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Syncope (right) · Arrhythmia · Pulmonary embolism · Seizure
 - **Must not miss:** no
-- **Why (shown after the call):** Every faint gets an ECG. Labs look for anemia or a salt problem. Both normal, with a warning beforehand: home.
+- **Why (shown after the call):** Every faint gets an ECG. A clear faint with a warning, a normal exam and a normal ECG needs no routine labs: home.
 
 | Review | |
 |---|---|
@@ -696,7 +701,7 @@
 - **Exam:** Dry mouth. Dizzy on standing, and the pulse jumps. Belly soft.
 - **Workup the key requires:** bmp. **Allowed, not required:** cbc, ua, udip
 - **Results:**
-  - bmp: BUN 34, creatinine 1.4, Na 146
+  - bmp: Na 146, K 4.2, bicarb 24, BUN 34, creatinine 1.4, glucose 118
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - ua: No blood, no infection
   - udip: Ketones 2+, concentrated
@@ -740,7 +745,7 @@
   - Ibuprofen (ibu): NSAIDs are harmful when the pain could be the heart
   - Ketorolac (ketor): NSAIDs are harmful when the pain could be the heart
 - **Disposition:** observation
-- **Diagnosis choices shown:** Chest pain (right) · Pulmonary embolism · Aortic dissection · GERD
+- **Diagnosis choices shown:** Chest pain (right) · Pulmonary embolism · Aortic dissection · Unstable angina
 - **Must not miss:** no
 - **Why (shown after the call):** ECG, troponin, and a chest X-ray. Aspirin. The risk factors earn a second troponin in observation.
 
@@ -821,7 +826,7 @@
 ### A-fib with rapid rate `afib`
 
 - **Presents as:** Racing heart. Age 55 to 90. ESI 2. Arrives walking in or by ambulance.
-- **Vitals at the door:** HR 163, BP 113/77, RR 20, SpO2 95%
+- **Vitals at the door:** HR 163, BP 115/77, RR 20, SpO2 95%
 - **Exam:** Fast, irregular pulse. Lungs clear. Blood pressure holding.
 - **Workup the key requires:** bmp, trop, ecg. **Allowed, not required:** cbc, bnp, coag, cxr
 - **Results:**
@@ -894,12 +899,13 @@
   - lact: Lactate 1.1 (normal)
   - lab: Hemoglobin 6.8
 - **Treatments the key requires:** fluids, blood
+- **Fine add-ons:** Pantoprazole (panto)
 - **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** admission. **Consult:** Gastroenterology (sometimes also hosp)
 - **Diagnosis choices shown:** Upper GI bleed (right) · Lower GI bleed · Esophagitis · Gastritis
 - **Must not miss:** yes
-- **Why (shown after the call):** Labs with a blood type. Fluids, then blood. GI for a scope.
+- **Why (shown after the call):** Labs with a blood type. Blood early: fluids only as a bridge. An acid blocker. GI for a scope within 24 hours.
 
 | Review | |
 |---|---|
@@ -946,7 +952,7 @@
 - **Vitals at the door:** HR 124, BP 144/85, RR 30, SpO2 91%, can speak 3 words
 - **Exam:** Wheezing on both sides. Speaks in short phrases. Chest muscles working.
 - **Workup the key requires:** none
-- **Treatments the key requires:** nebs, meds
+- **Treatments the key requires:** o2, nebs, meds
 - **Right drugs for meds (any fills the slot):** Dexamethasone (dexa), Prednisone (pred), Methylprednisolone (methylpred)
 - **Right drugs for nebs (any fills the slot):** Albuterol neb (albut), Ipratropium-albuterol neb (duoneb)
 - **Fine add-ons:** Magnesium sulfate (mag)
@@ -955,7 +961,7 @@
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Asthma attack (right) · COPD flare · Anaphylaxis · Pneumonia
 - **Must not miss:** no
-- **Why (shown after the call):** No tests. Breathing treatments and a steroid. Then watch that the wheezing stays away.
+- **Why (shown after the call):** No tests. Oxygen to 93 to 95%, breathing treatments and a steroid. Home only if the oxygen stays 94% or more on room air an hour after the last treatment.
 
 | Review | |
 |---|---|
@@ -978,7 +984,7 @@
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Anaphylaxis (right) · Angioedema from an ACE inhibitor · Asthma attack · Panic attack
 - **Must not miss:** yes
-- **Why (shown after the call):** No tests. Epinephrine first. Then an antihistamine and a steroid. Then watch: the reaction can come back.
+- **Why (shown after the call):** No tests. Epinephrine first, and a fluid bolus for a low pressure. Then an antihistamine and a steroid. Then watch: the reaction can come back. Home with an epinephrine auto-injector.
 
 | Review | |
 |---|---|
@@ -1002,12 +1008,12 @@
   - cxr: Clear lungs
   - lab: Lactate 3.1, urine positive
 - **Treatments the key requires:** fluids, abx
-- **Right drugs for abx (any fills the slot):** Ceftriaxone (ctx), Piperacillin-tazobactam (piptazo)
+- **Right drugs for abx (any fills the slot):** Ceftriaxone (ctx), Piperacillin-tazobactam (piptazo), Cefepime (cefepime)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Furosemide (furo): it drains fluid from a patient whose pressure is falling
   - Labetalol (labet): it lowers a pressure that is already falling
 - **Disposition:** admission. **Consult:** Hospitalist
-- **Diagnosis choices shown:** Sepsis (urinary source) (right) · Pyelonephritis · Kidney stone · Dehydration
+- **Diagnosis choices shown:** Sepsis (urinary source) (right) · Simple bladder infection (cystitis) · Kidney stone · Dehydration
 - **Must not miss:** yes
 - **Why (shown after the call):** Labs with a lactate. Fluids and antibiotics inside the hour.
 
@@ -1036,7 +1042,7 @@
   - Heparin (heparin): no blood thinner drip in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Enoxaparin (enox): no blood thinner in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Tenecteplase (tnk) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): it is more than 4.5 hours since they were last known well (later needs perfusion imaging, which this game doesn't model)
-  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin in the 24 hours after a clot buster
+  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin before a clot buster or in the 24 hours after it
 - **Disposition:** the ICU. **Consult:** Neurology
 - **Diagnosis choices shown:** Acute ischemic stroke (right) · Hypoglycemia · Bell’s palsy · Todd’s paralysis after a seizure
 - **Must not miss:** yes
@@ -1103,7 +1109,7 @@
   - Heparin (heparin): no blood thinner drip in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Enoxaparin (enox): no blood thinner in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Tenecteplase (tnk) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): it is more than 4.5 hours since they were last known well (later needs perfusion imaging, which this game doesn't model)
-  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin in the 24 hours after a clot buster
+  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin before a clot buster or in the 24 hours after it
 - **Disposition:** the ICU. **Consult:** Neurology
 - **Diagnosis choices shown:** Acute ischemic stroke (right) · Hypoglycemia · Complicated migraine · Intracerebral hemorrhage
 - **Must not miss:** yes
@@ -1134,7 +1140,7 @@
   - Heparin (heparin): no blood thinner drip in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Enoxaparin (enox): no blood thinner in the first days after sudden weakness or speech trouble: it can bleed into the brain
   - Tenecteplase (tnk) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): it is more than 4.5 hours since they were last known well (later needs perfusion imaging, which this game doesn't model)
-  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin in the 24 hours after a clot buster
+  - Aspirin (asa) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): no aspirin before a clot buster or in the 24 hours after it
 - **Disposition:** a transfer. **Consult:** Neurology
 - **Diagnosis choices shown:** Large vessel occlusion stroke (right) · Intracerebral hemorrhage · Todd’s paralysis after a seizure · Hypoglycemia
 - **Must not miss:** yes
@@ -1151,7 +1157,7 @@
 - **Presents as:** Rollover crash, no seat belt. Age 17 to 45. ESI 1. Arrives by EMS alert (trauma alert).
 - **Vitals at the door:** HR 149, BP 63/31, RR 30, SpO2 92%, pale
 - **Exam:** Pale, cold skin. Belly hard and tender on the left. Fast, weak pulse.
-- **Workup the key requires:** cbc, ts, cxr, fast. **Allowed, not required:** pelxr, coag, lact
+- **Workup the key requires:** cbc, ts, cxr, fast, pelxr. **Allowed, not required:** coag, lact
 - **Results:**
   - cbc: WBC 13.0, Hgb 8.1, platelets 180
   - ts: O positive, antibody screen negative
@@ -1159,7 +1165,7 @@
   - fast: Blood in the belly (positive FAST)
   - pelxr: No fracture
   - coag: INR 1.0
-  - lact: Lactate 1.1 (normal)
+  - lact: Lactate 6.8
   - xr: No pneumothorax, FAST positive
   - lab: Hemoglobin 8.1
   - ct: Grade IV splenic laceration
@@ -1183,23 +1189,24 @@
 - **Presents as:** Fell down stairs, on a blood thinner. Age 70 to 95. ESI 1. Arrives by EMS alert (trauma alert).
 - **Vitals at the door:** HR 53, BP 179/94, RR 14, SpO2 96%, GCS 12
 - **Exam:** Bruise over the temple. Getting sleepier. One pupil larger than the other.
-- **Workup the key requires:** coag, cbc, cthead. **Allowed, not required:** bmp, ts, ctcs, gluc
+- **Workup the key requires:** coag, cbc, cthead, ctcs. **Allowed, not required:** bmp, ts, gluc
 - **Results:**
   - coag: INR 2.9
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - cthead: A crescent of fresh blood over the left brain, 8 mm, slight shift
+  - ctcs: No fracture
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - ts: O positive, antibody screen negative
-  - ctcs: No fracture
   - gluc: Glucose 104
 - **Treatments the key requires:** reverse
   - reverse: 4-factor PCC (pcc) **and** Vitamin K (vitk)
+- **Fine add-ons:** Hypertonic saline (hts), Mannitol (mannitol)
 - **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
-- **Disposition:** the ICU. **Consult:** Neurosurgery
+- **Disposition:** the OR. **Consult:** Neurosurgery
 - **Diagnosis choices shown:** Subdural hematoma (right) · Epidural hematoma · Concussion · Stroke
 - **Must not miss:** yes
-- **Why (shown after the call):** Head CT finds the bleed. Labs with an INR show the blood thinner. Reverse it. Neurosurgery.
+- **Why (shown after the call):** Head CT finds the bleed, and CT of the neck too: over 65 after a fall down stairs. Labs with an INR show the blood thinner. Reverse it. A large pupil means the brain is being pushed: hypertonic saline or mannitol while Neurosurgery comes. Airway if the GCS falls to 8.
 
 | Review | |
 |---|---|
@@ -1212,16 +1219,17 @@
 - **Presents as:** Motorcycle crash, leg deformity. Age 18 to 55. ESI 1. Arrives by EMS alert (trauma alert).
 - **Vitals at the door:** HR 130, BP 94/62, RR 23, SpO2 95%
 - **Exam:** Thigh bent, bone through the skin. Foot pulse weak. Pale.
-- **Workup the key requires:** cbc, ts, extxr. **Allowed, not required:** bmp, coag, pelxr, cxr, lact
+- **Workup the key requires:** cbc, ts, extxr, fast, cxr, pelxr. **Allowed, not required:** bmp, coag, lact
 - **Results:**
   - cbc: Hgb 9.4
   - ts: O positive, antibody screen negative
   - extxr: Open femur fracture
+  - fast: No free fluid
+  - cxr: Clear lungs
+  - pelxr: No fracture
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - coag: INR 1.0
-  - pelxr: No fracture
-  - cxr: Clear lungs
-  - lact: Lactate 1.1 (normal)
+  - lact: Lactate 3.4
   - lab: Hemoglobin 9.4
 - **Treatments the key requires:** abx, blood
 - **Right drugs for meds (any fills the slot):** Fentanyl (fent), Morphine (morph), Hydromorphone (hydro), Ketamine (ketamine)
@@ -1232,7 +1240,7 @@
 - **Disposition:** the OR. **Consult:** Trauma Surgery
 - **Diagnosis choices shown:** Open femur fracture (right) · Hip dislocation · Pelvic fracture · Knee dislocation
 - **Must not miss:** yes
-- **Why (shown after the call):** X-ray shows the break. Labs with a blood type. Early antibiotics for bone through skin. Blood. Trauma and the OR.
+- **Why (shown after the call):** FAST and chest and pelvis X-rays first: a femur can bleed a liter, but look for other bleeding too. X-ray shows the break. Labs with a blood type. Early antibiotics for bone through skin. Blood. Pull the leg straight, splint it, and recheck the foot pulse. Trauma and the OR.
 
 | Review | |
 |---|---|
@@ -1260,7 +1268,7 @@
 
 ### Septic shock `shock`
 
-- **Presents as:** Fever, BP 74/40. Age 60 to 90. ESI 1. Arrives by EMS alert (sepsis alert).
+- **Presents as:** Fever, low blood pressure. Age 60 to 90. ESI 1. Arrives by EMS alert (sepsis alert).
 - **Vitals at the door:** HR 140, BP 64/30, RR 31, SpO2 91%, Temp 103.3°F, mottled
 - **Exam:** Hot, mottled skin. Confused. Fast, weak pulse.
 - **Workup the key requires:** lact, bcx, cbc, bmp. **Allowed, not required:** ua, lft, vbg, coag, cxr
@@ -1271,7 +1279,7 @@
   - bmp: Creatinine 2.1, bicarb 15
   - ua: No blood, no infection
   - lft: Liver tests normal
-  - vbg: pH 7.39, pCO2 42
+  - vbg: pH 7.24, pCO2 30
   - coag: INR 1.0
   - cxr: Clear lungs
 - **Treatments the key requires:** o2, fluids, abx, pressor
@@ -1335,7 +1343,7 @@
 - **Disposition:** a transfer
 - **Diagnosis choices shown:** Partial-thickness burns, 25%, airway injury (right) · Superficial burns · Carbon monoxide poisoning · Cyanide poisoning
 - **Must not miss:** yes
-- **Why (shown after the call):** Secure the airway before it swells shut: intubate, then the ventilator. Labs check for carbon monoxide. Fluids and pain control. Burn center.
+- **Why (shown after the call):** Secure the airway before it swells shut: intubate, then the ventilator. Labs check for carbon monoxide. Fluids (lactated Ringer’s) and pain control. Burn center.
 
 | Review | |
 |---|---|

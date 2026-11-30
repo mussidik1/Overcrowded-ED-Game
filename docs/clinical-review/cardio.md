@@ -26,7 +26,7 @@
 - **Must not miss:** yes
 - **Why (shown after the call):** A CT angiogram of the chest finds the clot. Troponin and a BMP check heart strain and the kidneys. Oxygen and a blood thinner; admit.
 - **Lesson pearl:** Clear lungs, a fast heart and low oxygen with a swollen leg is a clot until proven otherwise.
-- **Lesson pitfall:** A D-dimer only helps when the risk is low. With a high risk, go straight to the CT angiogram.
+- **Lesson pitfall:** A D-dimer only helps when a clot is unlikely (low or moderate risk, with an age-adjusted cut-off). With a high risk, go straight to the CT angiogram.
 
 | Review | |
 |---|---|
@@ -45,13 +45,13 @@
   - trop: Troponin 0.31, high
   - bmp: Na 137, K 4.3, creatinine 1.2
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
-  - bnp: BNP 60 (normal)
+  - bnp: BNP 1,450
   - cxr: Clear lungs
   - coag: INR 1.0
-  - lact: Lactate 1.1 (normal)
+  - lact: Lactate 4.6
   - hcg: Not pregnant
   - ts: O positive, antibody screen negative
-  - duplex: No clot
+  - duplex: Clot in the left femoral and popliteal veins
   - ECG (written reading; the attending sees only the tracing): Sinus tachycardia 132, new right bundle branch block
 - **Treatments the key requires:** o2, tnk
 - **Right drugs for tnk (any fills the slot):** Tenecteplase (tnk)
@@ -96,7 +96,7 @@
 - **Must not miss:** yes
 - **Why (shown after the call):** A CT angiogram of the aorta shows the flap. Slow the heart first (esmolol or labetalol), then lower the pressure. Pain control. Type and screen for surgery. Cardiothoracic surgery takes the call by phone; transfer to a hospital with cardiac surgery.
 - **Lesson pearl:** Sudden tearing pain to the back, a pressure difference between the arms, or a new murmur: think of the aorta.
-- **Lesson pitfall:** Never give blood thinners or a clot buster for chest pain until dissection is off the table. Rate first, then pressure.
+- **Lesson pitfall:** When the story fits the aorta (tearing pain to the back, a pressure or pulse difference between the arms, a new murmur), rule out dissection before blood thinners or a clot buster. Rate first, then pressure.
 
 | Review | |
 |---|---|
@@ -116,7 +116,7 @@
   - cbc: WBC 12.0, Hgb 8.9, platelets 210
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - coag: INR 1.0
-  - lact: Lactate 1.1 (normal)
+  - lact: Lactate 5.8
   - fast: No free fluid
 - **Treatments the key requires:** mtp
 - **Harm:**
@@ -150,7 +150,7 @@
   - lab: Troponin pending
 - **Treatments the key requires:** meds
   - meds: Aspirin (asa) **and** Heparin (heparin) or Enoxaparin (enox)
-- **Fine add-ons:** Morphine (morph), Fentanyl (fent), Hydromorphone (hydro), Metoprolol (metop), Ondansetron (ondan)
+- **Fine add-ons:** Morphine (morph), Fentanyl (fent), Hydromorphone (hydro), Metoprolol (metop), Ondansetron (ondan), Normal saline bolus (ns), Lactated Ringer’s bolus (lr)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Nitroglycerin (ntg) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): a slow heart, clear lungs and full neck veins point to the right ventricle: nitroglycerin can crash the pressure whatever it reads now. Get right-sided leads (V4R) first
   - Morphine (morph) (only when the moment calls for it: see the rule in engine.js CONTRA_IF): opioids drop a pressure under 90 further
@@ -213,7 +213,7 @@
 ### Acute pericarditis `pericard`
 
 - **Presents as:** Sharp chest pain, worse lying down. Age 18 to 50. ESI 1. Arrives walking in or by ambulance (stemi alert).
-- **Vitals at the door:** HR 111, BP 133/78, RR 19, SpO2 95%, Temp 100.6°F
+- **Vitals at the door:** HR 111, BP 133/78, RR 19, SpO2 95%, Temp 99.8°F
 - **Exam:** Sharp pain, better leaning forward. A scratchy rub at the left side of the breastbone. Had a cold last week.
 - **Workup the key requires:** trop, cbc, echo, ecg. **Allowed, not required:** bmp, crp, cxr
 - **Results:**

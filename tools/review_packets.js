@@ -64,6 +64,9 @@ for (const [s, list] of Object.entries(by)) {
 { const L = ['# Cardiac arrest cards (ACLS and PALS)', '', 'Each rhythm check the attending answers. ✔ marks the answer the game scores as right; the line under each choice is the reason shown.', ''];
   for (const [rh, steps] of Object.entries(OC.CODE_Q)) { L.push(`## ${rh}`, '');
     for (const st of steps) { L.push(`**${strip(st.t)}**`, ''); for (const ch of st.c) L.push(`- ${ch[2] ? '✔' : '✘'} ${strip(ch[0])}${OC.CODE_WHY[ch[1]] ? `\n  - ${strip(OC.CODE_WHY[ch[1]])}` : ''}`); L.push(''); } }
+  if (OC.CODE_CAUSE) { L.push('## Reversible-cause cards (end of every PEA or asystole code)', '');
+    for (const [k, st] of Object.entries(OC.CODE_CAUSE)) { const steps = Array.isArray(st) ? st : [st]; L.push(`### ${k}`, '');
+      for (const q of steps) { if (!q || !q.t) { L.push('`' + JSON.stringify(q).slice(0, 400) + '`', ''); continue; } L.push(`**${strip(q.t)}**`, ''); for (const ch of q.c || []) L.push(`- ${ch[2] ? '✔' : '✘'} ${strip(ch[0])}${OC.CODE_WHY[ch[1]] ? `\n  - ${strip(OC.CODE_WHY[ch[1]])}` : ''}`); L.push(''); } } }
   L.push('| Review | |', '|---|---|', '| Correct as written | ☐ |', '| Errors | |', '| Signed off (initials, date) | |', '');
   fs.writeFileSync(path.join(OUT, 'codes.md'), L.join('\n')); index.push('| [Cardiac arrest cards](codes.md) | ' + Object.keys(OC.CODE_Q).length + ' rhythms |'); }
 

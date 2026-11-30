@@ -15,8 +15,8 @@ const sign = (k, tests, treats) => { const p = mine(k, { sex: 'M' });   /* a man
 // R6-09 severe asthma: magnesium is no substitute for a systemic steroid
 let s = sign('asthma', [], ['albut', 'mag']);
 assert(s.miss.length > 0 && s.extra === 0 && s.wrong === 0, `asthma: albuterol and magnesium without a steroid leaves the steroid missing; magnesium is fine, not wrong (missing ${s.miss})`);
-s = sign('asthma', [], ['albut', 'dexa', 'mag']);
-assert(s.miss.length === 0 && s.extra === 0, 'asthma: albuterol, a steroid and magnesium is complete');
+s = sign('asthma', [], ['albut', 'dexa', 'mag', 'o2']);
+assert(s.miss.length === 0 && s.extra === 0, 'asthma: oxygen, albuterol, a steroid and magnesium is complete');
 
 // R6-11 anaphylaxis: IM epinephrine alone is the treatment; the add-ons are fine
 s = sign('anaph', [], ['epiim']);

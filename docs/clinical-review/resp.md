@@ -15,7 +15,7 @@
 - **Must not miss:** no
 - **Why (shown after the call):** The chest X-ray shows it. A large one needs a chest tube (or a small catheter) and oxygen.
 - **Lesson pearl:** A tall, thin young man with sudden one-sided chest pain: pneumothorax.
-- **Lesson pitfall:** Low pressure, a shifted trachea or no breath sounds is tension: decompress now, don’t wait for the X-ray.
+- **Lesson pitfall:** Falling pressure or oxygen with no breath sounds on one side is tension: decompress now, don’t wait for the X-ray. A shifted trachea is a late sign.
 
 | Review | |
 |---|---|

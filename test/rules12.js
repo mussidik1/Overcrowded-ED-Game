@@ -102,15 +102,15 @@ const causeRight = (k, o) => { const p = mine(k, o || {}, 6600 + k.length); OC.t
   assert(hgb === 0, 'nobody without a bleed is told their hemoglobin is 5'); }
 
 // ---- R6.2-10: VF that is never shocked almost never comes back
-{ let rosc = 0; for (let s = 0; s < 80; s++) { const p = mine('nstemi', {}, 6700 + s); OC.toArrest(p, 'x'); p.code = null;
+{ let rosc = 0, vfN = 0; for (let s = 0; s < 80; s++) { const p = mine('nstemi', {}, 6700 + s); OC.toArrest(p, 'x'); p.code = null;
     OC.assign(OC.G.me, p.id);
     for (let i = 0; i < 400 && p.arrest; i++) {
       if (OC.G.card && OC.G.card.eid === 'code') { const c = OC.G.card, q = OC.codeSteps(p)[c.ctx.step], ri = q.c.findIndex(x => x[2]); const wrong = q.c.findIndex((x, j) => j !== ri && !/^shock/i.test(x[0])); OC.chooseCard(String(wrong)); }
       else if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(x => !x.dis).k);
       OC.step(0.1);
     }
-    if (p.code && p.code.r === 'vf' && p.dx === 'ROSC after cardiac arrest') rosc++; }
-  assert(rosc <= 4, `VF with no shock: ${rosc} of the VF arrests got a pulse back`); }
+    if (p.code && p.code.r === 'vf') { vfN++; if (p.dx === 'ROSC after cardiac arrest') rosc++; } }
+  assert(vfN >= 20 && rosc / vfN <= 0.15, `VF with no shock: ${rosc} of ${vfN} VF arrests got a pulse back`); }   // a rate, not a count: the count moved with unrelated case data (v0.38)
 
 // ---- R3.2-04: rhythm checks are about two minutes of CPR apart, not all at once
 { const p = mine('nstemi', {}, 6800); OC.toArrest(p, 'x'); const cards = runCode(p, true);
