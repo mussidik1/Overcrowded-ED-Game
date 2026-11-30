@@ -44,8 +44,8 @@ sp.alertOn = true; sp.dxK = true; sp.pren = true;
 assert(OC.consult(sp.id, 'neuro').ok, 'the stroke team is called');
 OC.assign(ME, sp.id); run(40, () => sp.ord === 'need');
 let c0 = G.care;
-let r = OC.signOrders(sp.id, ['ct', 'lab'], ['tnk']);
-assert(r.ok && r.held && /holding the thrombolytic/.test(r.msg) && G.care - c0 === 2 + 1 + 3 - 8, `thrombolytic without pressure control, over the limit: the nurse holds it and it costs points (${G.care - c0}): ${r.msg}`);
+let r = OC.signOrders(sp.id, ['ct', 'cta', 'poc'], ['tnk']);
+assert(r.ok && r.held && /holding the thrombolytic/.test(r.msg) && G.care - c0 === 2 + 2 + 1 + 3 - 8, `thrombolytic without pressure control, over the limit: the nurse holds it and it costs points (${G.care - c0}): ${r.msg}`);
 run(60, () => sp.work.ct && sp.work.ct.st === 'done' && sp.consult.st === 'here');
 run(10);
 assert(sp.treat.tnk.st === 'wait' && !done(sp, 'tnk'), `CT read and neurology here, and the drug is still held at ${bp(sp)}`);
@@ -55,8 +55,8 @@ run(60, () => done(sp, 'tnk'));
 assert(done(sp, 'bp') && done(sp, 'tnk') && OC.vitalsOf(sp, sp.treat.tnk.tDone).sbp <= 185, `then it goes in (${bp(sp)})`);
 const su = OC.pt(OC.trainPatient('stroke', 'room', { room: 'R2', age: 66 }));
 su.alertOn = true; su.dxK = true; OC.consult(su.id, 'neuro'); OC.assign(ME, su.id); run(40, () => su.ord === 'need');
-c0 = G.care; r = OC.signOrders(su.id, ['ct', 'lab'], ['tnk', 'bp']);
-assert(r.ok && !r.held && G.care - c0 === 2 + 1 + 3 - 3 && su.extraTr.includes('bp'), `pressure control for a stroke already under the limit is an extra order (${G.care - c0})`);
+c0 = G.care; r = OC.signOrders(su.id, ['ct', 'cta', 'poc'], ['tnk', 'bp']);
+assert(r.ok && !r.held && G.care - c0 === 2 + 2 + 1 + 3 - 3 && su.extraTr.includes('bp'), `pressure control for a stroke already under the limit is an extra order (${G.care - c0})`);
 
 // 4. Oxygen, a vasopressor, pacing, and a reversal agent: each has a patient who needs it
 OC.newGame('train', 34, { mode: 'md' }); G = OC.G;
@@ -226,7 +226,7 @@ assert(['ama', 'agitated', 'patExp'].filter(k => seenCards[k]).every(k => /^\[\[
   OC.newGame('train', 78, { mode: 'md' });
   const sx = OC.trainPatient('stroke', 'room', { room: 'R1' }), sp = typeof sx === 'string' ? OC.pt(sx) : sx;
   OC.assign(OC.G.me, sp.id); let n = 0; while (sp.ord !== 'need' && n++ < 4000) OC.step(0.1);
-  const before = OC.G.stats.md.ordExtra, r1 = OC.signOrders(sp.id, ['ct', 'lab', 'ecg'], ['tnk']);
+  const before = OC.G.stats.md.ordExtra, r1 = OC.signOrders(sp.id, ['ct', 'cta', 'poc', 'ecg'], ['tnk']);
   assert(r1.ok && OC.G.stats.md.ordExtra === before && sp.ordLog.extra.length === 0 && sp.ordLog.fine.join() === 'ECG' && sp.ordLog.miss.length === 0, 'an ECG in a stroke is reasonable: not flagged, not counted as extra');
   // the wrong consultant stays on the patient; missing orders name the drug
   const nx = OC.trainPatient('nstemi', 'room', { room: '5' }), np = typeof nx === 'string' ? OC.pt(nx) : nx;

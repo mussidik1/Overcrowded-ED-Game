@@ -1,25 +1,25 @@
 {
- "version": "0.38.0",
+ "version": "0.39.0",
  "shifts": {
   "rn/rush/none": {
    "arrivals": 28,
    "arrivalsHash": "f3b94d7a",
    "seen": 28,
-   "dc": 9,
+   "dc": 7,
    "adm": 6,
-   "proc": 3,
+   "proc": 4,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 21,
+   "left": 22,
    "care": 556,
    "wait": 21,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "b6a15acf"
+   "stateHash": "0d5318aa"
   },
   "rn/easy/none": {
    "arrivals": 84,
@@ -39,87 +39,87 @@
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "d09b0230"
+   "stateHash": "eb181622"
   },
   "rn/med/none": {
-   "arrivals": 104,
-   "arrivalsHash": "bec70fab",
-   "seen": 104,
-   "dc": 54,
+   "arrivals": 103,
+   "arrivalsHash": "f3a4488c",
+   "seen": 103,
+   "dc": 53,
    "adm": 30,
    "proc": 14,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 6,
-   "care": 2345,
+   "left": 5,
+   "care": 2334,
    "wait": 18,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "9a409ccb"
+   "stateHash": "87be01ae"
   },
   "rn/hard/none": {
    "arrivals": 128,
-   "arrivalsHash": "ecf93c5c",
+   "arrivalsHash": "393e4b27",
    "seen": 127,
    "dc": 54,
-   "adm": 40,
+   "adm": 36,
    "proc": 13,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 21,
-   "care": 1806,
-   "wait": 35,
+   "left": 25,
+   "care": 1893,
+   "wait": 29,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "9f73a3f1"
+   "stateHash": "827a9436"
   },
   "md/rush/none": {
    "arrivals": 27,
    "arrivalsHash": "89ee1e81",
    "seen": 26,
-   "dc": 9,
+   "dc": 7,
    "adm": 6,
    "proc": 4,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 19,
-   "care": 236,
-   "wait": 24,
-   "stars": 1,
+   "left": 21,
+   "care": 249,
+   "wait": 25,
+   "stars": 2,
    "fail": null,
-   "lit": 5,
-   "acc": 68,
-   "stateHash": "c720f876"
+   "lit": 16,
+   "acc": 82,
+   "stateHash": "fec35416"
   },
   "md/easy/none": {
-   "arrivals": 88,
-   "arrivalsHash": "93fd4186",
-   "seen": 88,
-   "dc": 56,
-   "adm": 24,
-   "proc": 5,
+   "arrivals": 77,
+   "arrivalsHash": "7197431d",
+   "seen": 77,
+   "dc": 47,
+   "adm": 18,
+   "proc": 6,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 7,
-   "care": 1447,
-   "wait": 20,
-   "stars": 1,
-   "fail": null,
-   "lit": 76,
-   "acc": 70,
-   "stateHash": "91946c2f"
+   "left": 10,
+   "care": 1261,
+   "wait": 19,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 81,
+   "acc": 67,
+   "stateHash": "81d21c76"
   },
   "md/med/none": {
    "arrivals": 71,
@@ -139,87 +139,87 @@
    "fail": "fired",
    "lit": 78,
    "acc": 67,
-   "stateHash": "2a8f241a"
+   "stateHash": "2a6f266b"
   },
   "md/hard/none": {
-   "arrivals": 81,
-   "arrivalsHash": "7d1de028",
-   "seen": 81,
-   "dc": 34,
-   "adm": 20,
-   "proc": 5,
+   "arrivals": 106,
+   "arrivalsHash": "297c5bdf",
+   "seen": 106,
+   "dc": 49,
+   "adm": 25,
+   "proc": 10,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 1,
+   "left": 27,
+   "care": 1066,
+   "wait": 39,
+   "stars": 0,
+   "fail": "fired",
+   "lit": 81,
+   "acc": 83,
+   "stateHash": "2e9f4094"
+  },
+  "rn/med/ct": {
+   "arrivals": 108,
+   "arrivalsHash": "c5f712bb",
+   "seen": 108,
+   "dc": 53,
+   "adm": 34,
+   "proc": 12,
    "tx": 1,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 26,
-   "care": 597,
-   "wait": 36,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 78,
-   "acc": 70,
-   "stateHash": "bc0b7111"
-  },
-  "rn/med/ct": {
-   "arrivals": 105,
-   "arrivalsHash": "90381ee0",
-   "seen": 105,
-   "dc": 54,
-   "adm": 31,
-   "proc": 13,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 8,
-   "care": 2168,
+   "left": 7,
+   "care": 2223,
    "wait": 20,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "9cb34acc"
+   "stateHash": "b3a1dda4"
   },
   "rn/med/mci": {
    "arrivals": 116,
-   "arrivalsHash": "ee4ac63b",
+   "arrivalsHash": "f252694c",
    "seen": 116,
    "dc": 56,
-   "adm": 35,
+   "adm": 34,
    "proc": 15,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 9,
-   "care": 2440,
+   "care": 2473,
    "wait": 18,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "d1407a97"
+   "stateHash": "d83de00d"
   },
   "rn/med/board": {
    "arrivals": 106,
    "arrivalsHash": "5f5b9be4",
    "seen": 106,
-   "dc": 55,
-   "adm": 30,
+   "dc": 54,
+   "adm": 32,
    "proc": 14,
    "tx": 0,
    "lwbs": 0,
    "ama": 1,
    "expired": 0,
-   "left": 11,
-   "care": 2196,
-   "wait": 19,
+   "left": 8,
+   "care": 2325,
+   "wait": 20,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "e704e532"
+   "stateHash": "11b7ae0d"
   },
   "rn/med/short": {
    "arrivals": 111,
@@ -232,34 +232,34 @@
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 8,
-   "care": 2358,
+   "left": 6,
+   "care": 2374,
    "wait": 19,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "3d82fa97"
+   "stateHash": "ec98c7f2"
   },
   "md/med/board": {
-   "arrivals": 93,
-   "arrivalsHash": "74db6d0b",
-   "seen": 93,
-   "dc": 53,
-   "adm": 19,
+   "arrivals": 97,
+   "arrivalsHash": "74203db9",
+   "seen": 97,
+   "dc": 54,
+   "adm": 24,
    "proc": 13,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 14,
-   "care": 1395,
-   "wait": 26,
+   "care": 1420,
+   "wait": 25,
    "stars": 0,
    "fail": "fired",
-   "lit": 80,
-   "acc": 77,
-   "stateHash": "932a856d"
+   "lit": 77,
+   "acc": 68,
+   "stateHash": "e7eabde2"
   }
  },
  "streams": {
@@ -282,7 +282,7 @@
    "sameWalkIns": true,
    "sameFacts": true,
    "hash": "68c9fbb9",
-   "walkHash": "b86350d8"
+   "walkHash": "497b9465"
   }
  },
  "codes": [
@@ -672,7 +672,8 @@
     "ctap"
    ],
    "treats": [
-    "meds"
+    "meds",
+    "abx=piptazo/ctx+piptazo/metro"
    ],
    "dx": "Appendicitis",
    "ok": {
@@ -751,7 +752,7 @@
     "resp"
    ],
    "treats": [
-    "meds"
+    "meds=osel/apap/ibu"
    ],
    "dx": "Influenza",
    "ok": {
@@ -959,7 +960,7 @@
   },
   "od": {
    "tests": [
-    "tox"
+    "gluc"
    ],
    "treats": [
     "nalox"
@@ -1157,12 +1158,11 @@
    ],
    "dx": "Complete heart block",
    "ok": {
-    "pace": [
-     "atropine"
-    ]
+    "pace": []
    },
    "also": null,
    "contra": [
+    "atropine",
     "dilt",
     "metop"
    ]
@@ -1300,8 +1300,8 @@
   },
   "strokew": {
    "tests": [
-    "bmp",
-    "cthead"
+    "cthead",
+    "gluc"
    ],
    "treats": [
     "tnk"
@@ -1343,8 +1343,9 @@
   },
   "stroke": {
    "tests": [
-    "bmp",
-    "cthead"
+    "cta",
+    "cthead",
+    "gluc"
    ],
    "treats": [
     "tnk"
@@ -1360,9 +1361,9 @@
   },
   "lvo": {
    "tests": [
-    "bmp",
     "cta",
-    "cthead"
+    "cthead",
+    "gluc"
    ],
    "treats": [
     "tnk"
@@ -2603,6 +2604,7 @@
     "metop"
    ],
    "chb": [
+    "atropine",
     "dilt",
     "metop"
    ],
@@ -2850,6 +2852,27 @@
      ]
     ]
    },
+   "appy": {
+    "abx": [
+     [
+      "piptazo",
+      "ctx"
+     ],
+     [
+      "piptazo",
+      "metro"
+     ]
+    ]
+   },
+   "flu": {
+    "meds": [
+     [
+      "osel",
+      "apap",
+      "ibu"
+     ]
+    ]
+   },
    "shock": {
     "abx": [
      [
@@ -3002,6 +3025,14 @@
       "ampi"
      ]
     }
+   },
+   "flu": {
+    "meds": {
+     "over": 64,
+     "add": [
+      "osel"
+     ]
+    }
    }
   },
   "NEVER_WRONG": [
@@ -3047,7 +3078,7 @@
   ]
  },
  "codeRuns": {
-  "allRight": 30,
+  "allRight": 29,
   "allWrong": 6
  }
 }
