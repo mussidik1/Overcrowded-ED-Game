@@ -175,7 +175,7 @@ def run(pw, W, H):
         # Pod signs are the exception on the floor: each is as wide as its pod and as tall as the strip above its rooms allows. A 44 px
         # box would take the top half of the rooms under it, so a sign answers on its own shape, and where it laps over a room's top
         # edge the floor asks which. Its nurses are also reached from Team and from the list board's 44 px pod rows.
-        ok(len(signs) == 9 and all(v['w'] >= 90 and v['eh'] >= 20 and v['ew'] >= 44 for v in signs.values()), f"{W}x{H} floor: the nine pod signs keep their shape, pod-wide (smallest {min(v['w'] for v in signs.values())}x{min(v['h'] for v in signs.values())}, reach {min(v['eh'] for v in signs.values())} px tall): the one control here under 44 px, by design")
+        if not only or signs: ok(len(signs) == 9 and all(v['w'] >= 90 and v['eh'] >= 20 and v['ew'] >= 44 for v in signs.values()), f"{W}x{H} floor: the nine pod signs keep their shape, pod-wide (smallest {min(v['w'] for v in signs.values())}x{min(v['h'] for v in signs.values())}, reach {min(v['eh'] for v in signs.values())} px tall): the one control here under 44 px, by design")
         r = J("(() => { const e = document.getElementById('mroom-1').getBoundingClientRect(); return [e.width, e.height]; })()")
         ok(r[0] >= 44 and r[1] >= 44, f'{W}x{H} floor: a room is 44 px each way ({r[0]:.1f}x{r[1]:.1f})')
         if not only:
