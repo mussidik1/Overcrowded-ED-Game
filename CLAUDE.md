@@ -35,7 +35,7 @@ The owner is a paramedic and EMS educator. He reads replies on the phone app.
 
 ## Design rules (his, from feedback)
 
-- Every font is **Cardo**.
+- Fonts: **Cardo** for titles and lesson text, plus one clean, bold game font for numbers, timers and buttons (the owner, Nov 30, 2026; before that, Cardo everywhere).
 - **Not Maryland-centric.** The General radio pack is the default; the MIEMSS pack is opt-in. Capacity alerts have neutral names ("ED Full", "No Monitored Beds").
 - **The player directs the work.** Nothing that should be a player decision happens on its own: EVS, provider assignment, registration, triage, transport, IFT, diversion, gray-zone dispositions.
 - Two roles. EMS medical direction belongs to the attending only. For the charge nurse, an EMS call is a notification or gets routed to a physician.
@@ -43,6 +43,7 @@ The owner is a paramedic and EMS educator. He reads replies on the phone app.
 - A lay person must be able to learn from the tutorial: explain every term and acronym without cutting the complexity. Prompts use few words with key words in bold.
 - It must stay fun and credible for working charge nurses and attendings.
 - The board is a sideways floor plan, 3D by default; the list board stays as an option. 3D defaults to battery-saver detail at pixel ratio 2 (ratio 1 was blurry on a 3x iPhone).
+- **The UI pass (the owner, Nov 30, 2026: Path A):** one game view, the 3D floor seen from straight above with no perspective (an orthographic top-down camera) for a clean Door Kickers-like look, built on a **stylized remake** of the 3D models (Blender). The flat SVG floor plan goes once the top-down 3D view replaces it; the list board stays as the accessibility and low-power fallback. Phone first, with mouse, keyboard and wide-screen layouts added in the same pass. Pixel art stays rejected.
 
 ## Decisions worth knowing
 
