@@ -888,11 +888,19 @@ const seenLim = () => SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift'];
 const seenStars = n => { const L = seenLim(); return n >= L[0] ? 3 : n >= L[1] ? 2 : n >= L[2] ? 1 : 0; };
 function overallStars() {
   if (paced()) return Math.min(baseStars(), paceStars(avgWait()));
-  if (G.mode === 'md' && !G.train) return Math.min(baseStars(), seenStars((G.stats.md || {}).seen || 0));
+  if (G.mode === 'md' && !G.train) return Math.min(baseStars(), seenStars((G.stats.md || {}).seen || 0), mustCap() ? 2 : 3);
   return baseStars();
 }
 // v0.36 (R5.13-06): the attending's stars are read off the averaged score, so a higher score never shows fewer stars (before the cap by
 // patients seen). The charge nurse's stay the mean of the four department scores' stars, each shown on its own card.
+// R5.15-01: a missed or unsigned STEMI, another must-not-miss harm, or leaving most ECGs unsigned caps the attending at two stars
+function mustCap() {
+  const S = G.stats.md || {};
+  if ((S.ecgMiss || 0) + (S.ecgStemiUnsigned || 0) > 0) return 'a STEMI ECG was missed';
+  if ((G.stats.mm || []).some(m => m.sev >= 70)) return 'a must-not-miss harm';
+  if ((S.ecgUnsigned || 0) >= 3 && (S.ecgUnsigned || 0) > (S.ecgSigned || 0)) return 'most ECGs went unsigned';
+  return '';
+}
 function baseStars() { const v = gradeParts(); if (G.mode === 'md') return v.some(x => x != null) ? scoreStars(avgScore()) : 0; return Math.round(v.reduce((n, x) => n + scoreStars(x == null ? 100 : x), 0) / 4); }
 const scoreStars = v => (v == null ? 0 : v >= 85 ? 3 : v >= 70 ? 2 : v >= 55 ? 1 : 0);
 function care(n, tag, p) {
@@ -1442,8 +1450,9 @@ function enrouteTick() {
   });
 }
 function autoConsult(p) {
-  if (!p.con || p.consult.st !== 'none') return;
-  p.consult = { st: 'req', spec: p.con, due: G.t + (p.alert === 'trauma' ? randi(4, 9) : randi(6, 12)) + (p.con === 'trauma' && outActive('or') ? 30 : 0), t0: G.t, auto: true };
+  const spec = p.con || (p.alert === 'stemi' ? 'cards' : null);   /* R6.15-01: a STEMI alert activates the cath team, true STEMI or not */
+  if (!spec || p.consult.st !== 'none') return;
+  p.consult = { st: 'req', spec, due: G.t + (p.alert === 'trauma' ? randi(4, 9) : randi(6, 12)) + (spec === 'trauma' && outActive('or') ? 30 : 0), t0: G.t, auto: true };
 }
 
 /* ---------- placement ---------- */
@@ -3245,7 +3254,7 @@ function goalHit(p, key, when) {
 }
 function goalMissTick(p) {
   for (const key in p.goals) {
-    if (p.goals[key] === null && G.t - p.tArrive > GOALS[key].lim) {
+    if (p.goals[key] === null && G.t - p.tArrive > GOALS[key].lim && !(key === 'd2b90' && !ecgStemi(p))) {
       p.goals[key] = false;
       if (G.pre) continue;
       G.stats.goals.miss++; care(-20, 'goals', p); G.stats.goals.list.push({ key, ok: false, el: null, alert: p.alert });
@@ -3687,6 +3696,7 @@ function ecgQueue(p, src) {
   (p.ecgs = p.ecgs || []).push({ src, read: src === 'ems' ? ecgText(p) : p.find.ecg, hr: Math.round(vRaw(p, G.t).v.hr), t: G.t, pick: null, tSign: null, done: false });
   if (src === 'ems') note(`${p.unit || 'The ambulance'} sent a 12-lead ECG ahead for ${label(p)}. It needs your signature.`);
 }
+function cathDown(p) { p.consult = { st: 'none', spec: null, due: 0 }; if (!ecgStemi(p)) delete p.goals.d2b90; }   // R6.15-01: the team stands down; a mimic's door-to-balloon clock goes with it
 const ecgPending = p => (p && p.ecgs || []).find(e => !e.pick) || null;
 function ecgSign(pid, pick) {
   const p = pt(pid), e = ecgPending(p);
@@ -3698,7 +3708,7 @@ function ecgSign(pid, pick) {
     if (!ecgStemi(p)) e.cathOff = G.t + 20; else if (p.con === 'cards' && p.consult.st === 'none') autoConsult(p);   // a walk-in STEMI: your read activates the team
     note(outActive('cath') ? `Cath lab is down: ${label(p)} needs a transfer for the cath lab.` : `Cath lab activated for ${label(p)}.`);
   }
-  if (pick === 'no' && p.consult && p.consult.auto && p.consult.spec === 'cards' && p.consult.st !== 'here') { p.consult = { st: 'none', spec: null, due: 0 }; note(`You stood the cath lab down for ${label(p)}.`); }   // v0.35: No STEMI on an EMS activation stands the team down
+  if (pick === 'no' && p.consult && p.consult.auto && p.consult.spec === 'cards' && (p.consult.st !== 'here' || !ecgStemi(p))) { cathDown(p); note(`You stood the cath lab down for ${label(p)}.`); }   // v0.35: No STEMI on an EMS activation stands the team down
   return { ok: true, msg: `Signed: ${ECG_PICK[pick]}.` };
 }
 // scored when the patient leaves (or the shift ends); a cath lab activated for no STEMI is stood down by cardiology after 20 minutes
@@ -3706,7 +3716,7 @@ function ecgScore(p, e, end) {
   if (e.done) return; e.done = true;
   if (end && !e.pick && G.t - e.t < 10) return;   // done in the last ten minutes: a sign-out, not a miss
   const S = G.stats.md, must = ecgStemi(p);
-  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -4, 'ecg', p); if (must) { litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src, hr: e.hr || null }); return; }
+  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -4, 'ecg', p); if (must) { S.ecgStemiUnsigned = (S.ecgStemiUnsigned || 0) + 1; litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src, hr: e.hr || null }); return; }
   const right = must ? e.pick === 'stemi' : e.pick !== 'stemi';
   if (right) { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (e.tSign - e.t > 10) care(-2, 'ecg', p); return; }
   (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: e.pick, src: e.src, hr: e.hr || null });
@@ -3717,6 +3727,8 @@ function ecgTick(p) {
   if (!p.ecgs && !p.ecgRepeatDue) return;
   for (const e of p.ecgs || []) if (e.cathOff && !e.done && G.t >= e.cathOff) { toast(`Cardiology read ${label(p)}'s ECG: no STEMI. The cath lab stands down.`, 'bad'); ecgScore(p, e); }
   if (p.ecgRepeatDue && G.t >= p.ecgRepeatDue && p.loc === 'room') { delete p.ecgRepeatDue; ecgRead(p); }
+  const c = p.consult;   /* R6.15-01: a mimic's cath team reads the ECG themselves 20 minutes after they reach the bedside */
+  if (p.alert === 'stemi' && !ecgStemi(p) && c && c.auto && c.spec === 'cards' && c.st === 'here' && c.tVisit != null && G.t - c.tVisit >= 20) { cathDown(p); toast(`Cardiology read ${label(p)}'s ECG: no STEMI. The cath lab stands down.`); }
 }
 /* R5.14-06: a STEMI patient's ECGs are one decision (the ambulance's and the department's): scored once, on the first STEMI or No STEMI.
    Repeat ECG on Arrival and then STEMI is right but late; a miss weighs like a missed must-not-miss diagnosis (5 legal risk). */
@@ -3725,7 +3737,7 @@ function ecgStemiScore(p, end) {
   const S = G.stats.md, first = p.ecgs.find(e => e.pick === 'stemi' || e.pick === 'no');
   if (!first && end && L.every(e => G.t - e.t < 10)) return;   // done in the last ten minutes: a sign-out
   if (first && first.pick === 'stemi') { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (p.ecgs.indexOf(first) > 0 || first.tSign - p.ecgs[0].t > 10) care(-4, 'ecg', p); return; }
-  if (first) S.ecgMiss = (S.ecgMiss || 0) + 1; else S.ecgUnsigned = (S.ecgUnsigned || 0) + 1;
+  if (first) S.ecgMiss = (S.ecgMiss || 0) + 1; else { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; S.ecgStemiUnsigned = (S.ecgStemiUnsigned || 0) + 1; }
   care(-20, 'ecg', p); litAdd(5, first ? 'signed a STEMI ECG as No STEMI' : 'never signed an ECG that showed a STEMI', p);
   mm(70, first ? `${p.name}'s ECG showed a STEMI: you signed No STEMI` : `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true);
   (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: (first || p.ecgs[0]).read, pick: first ? first.pick : null, src: (first || p.ecgs[0]).src, hr: (first || p.ecgs[0]).hr || null });
@@ -4781,7 +4793,7 @@ function endShift(reason) {
   const S = G.stats;
   G.report = {
     level: G.level, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
-    stars: G.fail ? 0 : overallStars(), avg: avgScore(), own: G.mode === 'md' ? mdScores() : null, seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
+    stars: G.fail ? 0 : overallStars(), avg: avgScore(), own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
     expired: S.expired + deadHere.length,   // audit R5-02: the dead who haven't left yet count too, whenever they arrived (R6.8-01)
     noTeam: S.noTeam || 0, lyticLate: S.lyticLate || 0,
@@ -5215,7 +5227,7 @@ RXOK.dka = Object.assign({}, RXOK.dka, { insulin: ['insdrip'] });
     vc: { hr: 92, sbp: 146, dbp: 88, rr: 18 }, exam: 'Pale, uneasy, rubbing the chest. Lungs clear.', why: 'The triage ECG is the diagnosis: ST elevation in I, aVL, V5 and V6, with ST depression in III and aVF. No ambulance called it in: your signature activates the cath lab. Aspirin and heparin.',
     req: { meds: [['asa'], ['heparin', 'enox']] }, also: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ondan'], rxn: 'aspirin and heparin', contra: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], ddx: ['NSTEMI', 'Pericarditis', 'Aortic dissection'], must: true, dxp: 'A heart attack in the side wall of the heart: a blocked artery', lname: 'Lateral STEMI',
     pearl: 'A STEMI can **walk in**. The triage ECG within **10 minutes** of the door is how it’s caught.', pitfall: 'ST elevation in **I and aVL** is easy to miss next to big chest leads. Look for the **mirror** in III and aVF.' },
-  { k: 'pericard', sys: 'cardio', cc: 'Sharp chest pain, worse lying down', dx: 'Acute pericarditis', esi: 2, src: 'a', alert: 'stemi', noGoal: ['d2b90'], age: [18, 50], wt: 1.5, wk: ['ecg', 'lab'], tr: ['meds'], dispo: 'home', vit: 'Temp 100.2',
+  { k: 'pericard', sys: 'cardio', cc: 'Sharp chest pain, worse lying down', dx: 'Acute pericarditis', esi: 1, src: 'a', alert: 'stemi', age: [18, 50], wt: 1.5, wk: ['ecg', 'lab'], tr: ['meds'], dispo: 'home', vit: 'Temp 100.2',
     need: { n: ['trop', 'cbc'], ok: ['bmp', 'crp', 'cxr', 'echo'] }, res: { trop: 'Troponin normal', cbc: 'WBC 11.6, Hgb 14.1, platelets 290' },
     find: { ecg: 'Diffuse ST elevation with PR depression', lab: 'Troponin normal' }, plain: { 'Diffuse ST elevation with PR depression': 'the whole lining of the heart is irritated, not one blocked artery', 'Troponin normal': 'no sign of heart muscle damage' },
     vc: { hr: 104, sbp: 128, dbp: 78, temp: 100.2, rr: 18 }, exam: 'Sharp pain, better leaning forward. A scratchy rub at the left side of the breastbone. Had a cold last week.', why: 'ST elevation in nearly every lead, PR depression, no mirror image except aVR, and a rub: pericarditis, not a STEMI. Stand the cath lab down. An anti-inflammatory and colchicine; home if the troponin is normal and there is no fluid around the heart.',
@@ -5300,6 +5312,6 @@ const RADIO_BTN = {
   miemss: { 7: ['She may refuse', 'No: transport'], 8: ['He may refuse', 'No: transport'], 10: ['Cath lab hospital', 'Closest hospital'], 14: ['Closest ED', 'Cath lab hospital'] },
 };
 for (const k of Object.keys(RADIO_PLAIN)) (SCEN[k] || []).forEach((s, i) => { const x = RADIO_PLAIN[k][i]; if (x) { s.plain = x[0]; s.pwhy = x[1]; } const b = (RADIO_BTN[k] || {})[i]; if (b) s.btn = b; });
-Object.assign(OC, { dxWhy, ecgWhy, ECG_WHY, litPeak, WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, detResult, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
+Object.assign(OC, { mustCap, overallStars, dxWhy, ecgWhy, ECG_WHY, litPeak, WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, detResult, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
 if (typeof module !== 'undefined' && module.exports) module.exports = OC;
 })(typeof window !== 'undefined' ? window : globalThis);

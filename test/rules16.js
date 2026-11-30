@@ -56,6 +56,7 @@ assert(JSON.stringify(a1.beats) === JSON.stringify(a2.beats), 'a tracing is the 
 
 // The signature rules
 OC.newGame('med', 51, { mode: 'md' }); let G = OC.G; G.card = null;
+const STEMI_ALERT = q => q.alert === 'stemi' && OC.ecgStemi(q) && q.alertOn;
 const CAP = (k) => OC.pt(OC.trainPatient(k, 'room', { room: (G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id }));
 G.train = null;
 { const p = CAP('stemi'); p.ecgs = [{ src: 'ed', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
@@ -105,11 +106,23 @@ OC.newGame('med', 55, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;
   assert(OC.ecgStemi(p) && p.alert == null && p.consult.st === 'none', 'a lateral STEMI walks in with no alert and no team called');
   OC.ecgSign(p.id, 'stemi');
   assert(p.consult.st === 'req' && p.consult.spec === 'cards', 'your STEMI signature on a walk-in activates the cath lab team'); }
-{ const p = CAP('pericard'); p.alertOn = true; p.consult = { st: 'req', spec: 'cards', due: G.t + 10, auto: true }; p.ecgs = [{ src: 'ems', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
-  assert(!OC.ecgStemi(p) && !('d2b90' in p.goals), 'an EMS STEMI alert can be pericarditis, with no door-to-balloon goal');
-  OC.ecgSign(p.id, 'no');
-  assert(p.consult.st === 'none', 'No STEMI on an EMS activation stands the cath lab down'); OC.settleEcg(p);
-  assert((G.stats.md.ecgRight || 0) >= 1, 'and it is the right read'); }
+{ /* R6.15-01: a real pericarditis STEMI alert from a shift, not a hand-made consult */
+  let P = null, S = null;
+  for (const sd of [906, 901, 902, 903, 904, 905, 907, 908]) { OC.newGame('hard', sd, { mode: 'md' }); G = OC.G;
+    for (let i = 0; i < 9000 && !G.over && !P; i++) { OC.step(0.1); if (G.card && G.card.choices) OC.chooseCard(G.card.choices[0].k);
+      for (const q of Object.values(G.pts)) { if (q.ck === 'pericard' && q.alert === 'stemi' && q.alertOn && q.loc !== 'enroute' && q.consult.st !== 'none' && !P) P = q; if (STEMI_ALERT(q) && q.loc !== 'enroute' && q.consult.st !== 'none' && !S) S = q; } }
+    if (P) break; }
+  assert(!!P, 'a hard shift brings a pericarditis STEMI alert');
+  assert(P.consult.spec === 'cards' && P.consult.auto, 'the pericarditis alert activates the cath team like a true STEMI');
+  assert('d2b90' in P.goals && P.esi === 1, 'its card has the same door-to-balloon row and ESI 1 as a true STEMI alert');
+  if (S) assert(S.esi === P.esi && S.consult.spec === P.consult.spec, 'a true STEMI alert and the mimic look the same before the signature');
+  for (let i = 0; i < 400 && !OC.ecgPending(P); i++) OC.step(0.1);
+  OC.ecgSign(P.id, 'no');
+  assert(P.consult.st === 'none' && !('d2b90' in P.goals), 'No STEMI stands the cath lab down, and the mimic has no door-to-balloon clock');
+  OC.settleEcg(P);
+  assert((G.stats.md.ecgRight || 0) >= 1, 'and it is the right read');
+  for (let i = 0; i < 1200; i++) OC.step(0.1);
+  assert(P.goals.d2b90 !== false, 'no door-to-balloon miss for a mimic'); }
 { let alerts = 0, mimic = 0, walk = 0;
   for (const sd of [1, 2, 3, 4, 5, 6]) { OC.newGame('hard', 900 + sd, { mode: 'md' }); while (!OC.G.over) { OC.step(0.5); if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); }
     for (const p of Object.values(OC.G.pts)) { if (p.alert === 'stemi') { alerts++; if (!OC.ecgStemi(p)) mimic++; } if (OC.ecgStemi(p) && !p.alert) walk++; } }
