@@ -24,7 +24,7 @@ with sync_playwright() as pw:
             J("(() => { const G = OC.G; for (let i = 0; i < 5 && G.card; i++) OC.chooseCard(G.card.choices.find(c => !c.dis).k); OCUI.U.modal = null; OCUI.render(); })()"); page.wait_for_timeout(200)
             if not J("!!(OC.G && OC.G.card) || !!document.querySelector('#modalWrap.show, #modalWrap.on, #modal:not(:empty)')"): break
     page.goto(URL); page.wait_for_timeout(700)
-    page.locator('[data-act="mode"][data-arg="rn"]').tap(); page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.wait_for_timeout(200)
+    page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.wait_for_timeout(200)
     ok(page.locator('#title [data-act="classCode"]').count() == 1, 'Play a shift offers Class code')
     page.locator('#title [data-act="classCode"]').tap(); page.wait_for_timeout(400)
     ok(page.is_visible('#sheet .cc-in') and page.locator('#sheet [data-act="codeMake"]').count() == 4, 'the class code sheet has a box to type a code and the four shifts to make one from')
@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     ok(len(code) == 7 and code[3] == '-' and 'Five-Minute Rush' in page.locator('#sheet .cc-made').inner_text(), f'picking the Rush makes a code and names the shift ({code})')
     # a student types it, in lower case without the dash
     page.locator('#sheet .cc-in').fill(code.replace('-', '').lower()); page.wait_for_timeout(200)
-    ok(not page.locator('#sheet .cc-box [data-act="codePlay"]').first.is_disabled() and 'Charge nurse' in page.locator('#sheet .cc-what').inner_text(), 'typing it (lower case, no dash) is read back as the shift it starts')
+    ok(not page.locator('#sheet .cc-box [data-act="codePlay"]').first.is_disabled() and 'radio calls' in page.locator('#sheet .cc-what').inner_text(), 'typing it (lower case, no dash) is read back as the shift it starts')
     bad = code[:6] + ('A' if code[6] != 'A' else 'B')
     page.locator('#sheet .cc-in').fill(bad); page.wait_for_timeout(200)
     st = J("(() => { const b = document.querySelector('#sheet .cc-box [data-act=\"codePlay\"]'); return { dis: b && b.disabled, what: document.querySelector('#sheet .cc-what').textContent, ok: !!OC.readCode(document.querySelector('#sheet .cc-in').value) }; })()")
@@ -170,7 +170,7 @@ with sync_playwright() as pw:
     ok(len(sent) == 6, 'a tap on it then does nothing')
     held[0].fulfill(status=200, content_type='application/json', body='{"ok": true}'); page.wait_for_timeout(600)
     s0 = sent[-1]
-    ok(s0.get('p_code') == code and s0.get('p_name') == 'S K' and s0.get('p_role') == 'rn' and s0.get('p_level') == 'rush' and isinstance(s0.get('p_score'), int) and 0 <= s0['p_score'] <= 100,
+    ok(s0.get('p_code') == code and s0.get('p_name') == 'S K' and s0.get('p_role') == 'md' and s0.get('p_level') == 'rush' and isinstance(s0.get('p_score'), int) and 0 <= s0['p_score'] <= 100,
        f'it sends the code, the tidied name, role, shift and a 0-100 score ({s0})')
     ok(sorted(s0.keys()) == sorted(CALL['calls']['cb_submit'].keys()) and sorted((s0.get('p_stats') or {}).keys()) == sorted(CALL['calls']['cb_submit']['p_stats'].keys()),
        f'the send call matches the contract file, argument names and stats keys ({sorted((s0.get("p_stats") or {}).keys())})')

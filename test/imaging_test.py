@@ -20,10 +20,10 @@ with sync_playwright() as pw:
     page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)
     J = page.evaluate
     page.goto(URL); page.wait_for_timeout(700)
-    page.locator('[data-act="mode"][data-arg="md"]').tap(); page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.locator('button.lvl[data-arg="med"]').tap(); page.wait_for_timeout(700)
+    page.locator('[data-act="tmenu"][data-arg="play"]').tap(); page.locator('button.lvl[data-arg="med"]').tap(); page.wait_for_timeout(700)
     J("(document.querySelector('#modal [data-act=\"modalOk\"]') || {click(){}}).click()")
     pid = J("""(() => { const free = OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st !== 'dirty'); const x = OC.trainPatient('appy', 'room', { room: free.id, sex: 'M', age: 30 });
-      const p = typeof x === 'string' ? OC.pt(x) : x; OC.assign(OC.G.me, p.id); for (let i = 0; i < 4000 && p.ord !== 'need'; i++) OC.step(0.1);
+      const p = typeof x === 'string' ? OC.pt(x) : x; OC.direct(p.id); OC.assign('md1', p.id); for (let i = 0; i < 4000 && p.ord !== 'need'; i++) { OC.G.card = null; OC.step(0.1); } OC.G.card = null;
       OCUI.U.paused = true; OCUI.U.sheet = { type: 'pt', pid: p.id }; OCUI.render(); return p.id; })()""")
     page.wait_for_timeout(500)
     ok(page.locator('#sheet [data-act="ordMenu"][data-arg="lab"]').count() == 1 and page.locator('#sheet [data-act="ordMenu"][data-arg="img"]').count() == 1 and page.locator('#sheet [data-act="ordT"][data-arg$="|t|cbc"]').count() == 1 and page.locator('#sheet [data-act="ordT"][data-arg$="|t|mrib"]').count() == 1, 'the order sheet has Labs and Imaging, with single tests (CBC) and named studies (MRI brain)')

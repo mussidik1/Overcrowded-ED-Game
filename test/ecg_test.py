@@ -56,11 +56,11 @@ with sync_playwright() as pw:
     pid2 = J(SETUP, ['cwp', 'ed']); page.wait_for_timeout(300)
     btns = [x.strip() for x in page.locator('#sheet .ecg-btns button').all_inner_texts()]
     ok(btns == ['STEMI', 'No STEMI'], f'an ECG done here offers STEMI or No STEMI ({btns})')
-    # charge nurse: the tracing with its reading
+    # v0.42: one mode. On a shift every ECG is yours to sign, with no written reading
     J("OCUI.U.mode = 'rn'; OCUI.start('med')"); page.wait_for_timeout(700)
-    J(SETUP, ['nstemi', None]); page.wait_for_timeout(300)
+    J(SETUP, ['nstemi', 'ed']); page.wait_for_timeout(300)
     bx = page.locator('#sheet .ecgbox')
-    ok(bx.count() == 1 and 'ST depression V4–V6' in bx.inner_text() and page.locator('#sheet .ecg-btns').count() == 0, 'the charge nurse sees the tracing with its reading and no signature')
+    ok(J('OC.G.solo') and bx.count() == 1 and 'ST depression V4–V6' not in bx.inner_text() and page.locator('#sheet .ecg-btns').count() == 1, 'one mode: the ECG needs your signature, with no written reading')
     b.close()
 
 for c in checks: print(c)

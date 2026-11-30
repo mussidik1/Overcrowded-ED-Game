@@ -33,7 +33,7 @@ def run():
         ok(page.locator('[data-act="three"]').count() == 1 and '3D' in page.locator('[data-act="three"]').inner_text(), 'Settings offers the 3D floor, on by default')
         ok(page.locator('[data-act="q3d"]').count() == 1 and 'battery saver' in page.locator('[data-act="q3d"]').inner_text(), 'and 3D detail, on battery saver by default')
         page.locator('.t-back').first.click(); page.wait_for_timeout(300)
-        page.locator('[data-act="mode"][data-arg="rn"]').first.click(); page.locator('[data-act="tmenu"][data-arg="play"]').first.click(); page.locator('button.lvl[data-arg="med"]').first.click()
+        page.locator('[data-act="tmenu"][data-arg="play"]').first.click(); page.locator('button.lvl[data-arg="med"]').first.click()
         t0 = time.time()
         try: page.wait_for_function("() => document.getElementById('map').classList.contains('three')", timeout=240000)
         except Exception: pass

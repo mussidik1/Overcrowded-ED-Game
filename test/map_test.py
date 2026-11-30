@@ -49,7 +49,7 @@ def run():
         page.goto(URL); page.wait_for_timeout(900)
         ok(J('OCUI.U.view') == 'map', 'the floor plan is the default board')
         ok(box('#title .card')['height'] <= 390, 'the menu fits a sideways phone without scrolling')
-        tap('[data-act="mode"][data-arg="rn"]'); tap('[data-act="tmenu"][data-arg="play"]'); tap('button.lvl[data-arg="med"]'); page.wait_for_timeout(500)
+        tap('[data-act="tmenu"][data-arg="play"]'); tap('button.lvl[data-arg="med"]'); page.wait_for_timeout(500)
         J("() => { OCUI.U.freeze = true; }")   # hold the clock so the checks don't race the shift
 
         # the layout: one strip on top, rails at the sides, the whole floor between
@@ -291,17 +291,19 @@ def run():
             ok(cam['x'] <= 0 and cam['x'] + cam['w'] >= 1400 and cam['y'] <= 0 and cam['y'] + cam['h'] >= 712 and r1['width'] >= 34, f"{w}x{h}: the whole floor fits (rooms {round(r1['width'])}px)")
         page.set_viewport_size({'width': 844, 'height': 390}); page.wait_for_timeout(300)
 
-        # the attending sees the same floor, but the charge nurse runs the pods
+        # v0.42: one mode. You run the pods and the intake rail, and a patient's card holds back the plan until the exam
         J("() => { OCUI.U.freeze = false; OCUI.U.paused = false; OCUI.showTitle(); }"); page.wait_for_timeout(300)
-        tap('[data-act="mode"][data-arg="md"]'); tap('[data-act="tmenu"][data-arg="play"]'); tap('button.lvl[data-arg="med"]'); page.wait_for_timeout(500)
+        tap('[data-act="tmenu"][data-arg="play"]'); tap('button.lvl[data-arg="med"]'); page.wait_for_timeout(500)
         if page.locator('#title [data-act="replaceGo"]').count(): tap('#title [data-act="replaceGo"]'); page.wait_for_timeout(500)   # a saved shift is there: it asks first (QA6-4)
-        ok(J('OC.G.mode') == 'md', 'an attending shift starts on the floor plan')
-        ok(J("getComputedStyle(document.getElementById('railL')).display") == 'none', 'the attending has no intake rail')
+        J("() => { OC.G.card = null; OCUI.U.modal = null; OCUI.render(); }"); page.wait_for_timeout(200)   # the day's first decision card
+        ok(J('OC.G.solo'), 'a one-mode shift starts on the floor plan')
+        ok(J("getComputedStyle(document.getElementById('railL')).display") != 'none', 'you have the intake rail')
         tap('#mzh-a')
-        ok(not J('OCUI.U.sheet'), 'the attending cannot reassign nurses from a pod sign')
+        ok(bool(J('OCUI.U.sheet')), 'a pod sign opens its nurse assignments')
+        J("() => { OCUI.U.sheet = null; OCUI.render(); }")
         J("() => { OCUI.U.freeze = true; const r = OC.G.rooms.find(x => !x.pid && x.st === 'clean' && x.kind === 'main'); const p = OC.pt(OC.trainPatient('gib', 'room', { room: r.id, age: 60, name: 'Gina B.' })); window.__g = p.id; OCUI.U.sheet = { type: 'pt', pid: p.id }; OCUI.render(); }"); page.wait_for_timeout(300)
         txt = page.locator('#sheet').inner_text()
-        ok('Written after the exam' in txt and 'IV fluids' not in txt and 'transfusion' not in txt.lower() and 'Labs' not in txt, "before the exam, the attending's card does not list the plan")
+        ok('Written after the exam' in txt and 'IV fluids' not in txt and 'transfusion' not in txt.lower() and 'Labs' not in txt, "before the exam, the card does not list the plan")
         J("() => { const r = OC.G.rooms.find(x => !x.pid && x.st === 'clean' && x.kind === 'resus'); const p = OC.pt(OC.trainPatient('stroke', 'room', { room: r.id, age: 70, name: 'Stan K.', bpOver: true })); p.alertOn = true; p.dxK = true; OCUI.U.sheet = { type: 'pt', pid: p.id }; OCUI.render(); }"); page.wait_for_timeout(300)
         txt = page.locator('#sheet').inner_text()
         ok('Last known well' in txt and 'has to be in by' in txt, 'a stroke card shows last known well and when the window closes')
@@ -311,7 +313,7 @@ def run():
         page.screenshot(path=f'{OUT}/map_phone_md.png')
 
         # the Words search takes typing one letter at a time and keeps the keyboard
-        J("() => { OCUI.U.wq = ''; OCUI.U.sheet = { type: 'words' }; OCUI.render(); }"); page.wait_for_timeout(350)
+        J("() => { OC.G.card = null; OCUI.U.modal = null; OCUI.U.wq = ''; OCUI.U.sheet = { type: 'words' }; OCUI.render(); }")   # v0.42: one mode has the day's decision cards; page.wait_for_timeout(350)
         if page.locator('#wq').count():
             page.locator('#wq').tap(); page.wait_for_timeout(150); page.keyboard.type('tropo', delay=260); page.wait_for_timeout(400)
             shown = J("[...document.querySelectorAll('#sheet .gl dl > div')].filter(d => d.getClientRects().length).length")
@@ -330,7 +332,7 @@ def run():
         tap('[data-act="scenario"][data-arg="mci"]')
         ok(J('OCUI.U.scen') == 'mci' and J("document.querySelector('[data-act=\"scenario\"][data-arg=\"mci\"]').classList.contains('on')"), 'and a tap picks one')
         page.set_viewport_size({'width': 844, 'height': 390}); page.wait_for_timeout(300)
-        tap('.t-back'); tap('[data-act="mode"][data-arg="rn"]'); tap('[data-act="tmenu"][data-arg="play"]')
+        tap('.t-back'); tap('[data-act="tmenu"][data-arg="play"]')
         ok(page.locator('button.lvl[data-arg="rush"]').count() == 1 and page.locator('.scn-sel option').count() == 5 and page.is_visible('.scn-sel') and not page.is_visible('[data-act="scenario"]'), 'the menu offers the five-minute shift, and scenarios in a short menu')
         fits = lambda: J("(() => { const t = document.getElementById('title'); return t.scrollHeight <= t.clientHeight + 1; })()")
         ok(fits(), 'the whole menu fits a sideways phone')
