@@ -880,7 +880,8 @@ function mdScores() {
   const S = G.stats, M = S.md || {}, dn = (M.dxRight || 0) + (M.dxWrong || 0), B = S.boxC || {}, rn = (B.right || 0) + (B.wrong || 0) + (B.miss || 0);
   return { clinical: M.seen ? scoreOf('clinical') : null, dx: dn ? Math.round(100 * (M.dxRight || 0) / dn) : null, radio: rn ? Math.round(100 * (B.right || 0) / rn) : null, legal: Math.max(0, Math.min(100, Math.round(100 - litPeak()))) };
 }
-const gradeParts = () => { if (G.mode === 'md') { const m = mdScores(); return [m.clinical, m.dx, m.radio, m.legal]; } const s = scores(); return [s.patients, s.clinical, s.admin, s.staff]; };
+const gradeParts = () => { if (G.solo) { const m = mdScores(), s = scores(); return [s.patients, s.admin, s.staff, m.clinical, m.dx, m.radio, m.legal]; }   // v0.42: one grade, the department's and your own
+  if (G.mode === 'md') { const m = mdScores(); return [m.clinical, m.dx, m.radio, m.legal]; } const s = scores(); return [s.patients, s.clinical, s.admin, s.staff]; };
 function avgScore() { const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
 /* Phase 6 (R5-04): two hours is too short for the department's scores to fall, so tapping through the Rush earned three stars. The
    Rush is about speed: the charge nurse's Rush stars are capped by pace, the average minutes from the door to a provider (still-waiting
@@ -891,8 +892,10 @@ const paced = () => G.level === 'rush' && G.mode !== 'md';
 /* Round 13 (R5.13-02, R5.13-05, R1.13-03): the attending's stars are capped by the work: patients the attending saw. Seeing patients is the
    job, so an attending who sees nobody earns no stars, whatever the radio did. A full shift: 30 for three stars, 24 for two, 18 for one;
    the Rush: 5, 4 and 3 (2.5, 2.0 and 1.5 an hour, the top of a busy real shift: the game is meant to be a rush). */
-const SEEN_FOR = { shift: [30, 24, 18], rush: [5, 4, 3] };   // the owner, Nov 28, 2026: 2.5, 2.0 and 1.5 patients an hour
-const seenLim = () => SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift'];
+const SEEN_FOR = { shift: [30, 24, 18], rush: [5, 4, 3] };
+// v0.42 (the owner: a lighter own list on harder levels, with the board to run too): patients you see yourself for 3, 2 and 1 stars
+const SEEN_SOLO = { rush: [3, 2, 1], easy: [14, 11, 8], med: [11, 8, 6], hard: [8, 6, 4] };   // the owner, Nov 28, 2026: 2.5, 2.0 and 1.5 patients an hour
+const seenLim = () => (G.solo ? SEEN_SOLO[G.level] || SEEN_SOLO.med : SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift']);
 const seenStars = n => { const L = seenLim(); return n >= L[0] ? 3 : n >= L[1] ? 2 : n >= L[2] ? 1 : 0; };
 function overallStars() {
   if (paced()) return Math.min(baseStars(), paceStars(avgWait()));
@@ -915,10 +918,11 @@ function care(n, tag, p) {
   if (G.pre) return;
   const k = tag || 'other', sc = SC_OF[k];
   if (sc && !(sc === 'clinical' && G.mode === 'md' && (!MD_TAGS.has(k) || k === 'box' || (PT_TAGS.has(k) && !(p && p.mine))))) { /* QA5-3: radio calls have their own score for the attending */ const s = (G.sc || (G.sc = freshSc()))[sc]; if (n > 0) s.g += n; else s.b -= n; }   // clinical counts only the attending's own work
-  if (G.mode === 'md' && (!MD_TAGS.has(k) || (PT_TAGS.has(k) && !(p && p.mine)))) return;
+  if (G.mode === 'md' && !G.solo && (!MD_TAGS.has(k) || (PT_TAGS.has(k) && !(p && p.mine)))) return;
   G.care += n; G.ledger[k] = (G.ledger[k] || 0) + n;
 }
-const mdMine = p => !!(p && G.mode === 'md' && p.mine && p.prov === G.me);
+const mdMine = p => !!(p && G.mode === 'md' && p.mine && (G.solo || p.prov === G.me));   // v0.42: in the one-mode game, any patient whose care the player directs
+const runsBoard = () => G.mode !== 'md' || !!G.solo;   // v0.42: the player runs the board (the charge nurse's game, or the one-mode game)
 const MD_LOAD = { easy: 0, med: 2, hard: 4, rush: 2 }, MD_HOLD = { easy: 1, med: 1.3, hard: 1.8, rush: 1.3 };   // Phase 6 (R5-04)
 const mdLoad = () => G.order.reduce((n, id) => { const p = G.pts[id]; return n + (p.prov === G.me && p.loc === 'room' && !p.mdPick && p.dsp !== 'gone' ? 1 : 0); }, 0);
 function note(msg, kind) { if (G.pre) return; G.log.unshift({ t: G.t, msg, kind: kind || 'info' }); if (G.log.length > 60) G.log.length = 60; }
@@ -977,7 +981,8 @@ function newGame(level, seed, opts) {
     nextArr: { walk: 0, ems: 0, alert: 1e9 },
     stats: freshStats(), care: 0, ledger: {}, log: [], sc: freshSc(), clerk: [], clerkN: 0,
     train: !!L.train, tr: L.train ? { step: 0, ids: {}, setup: {} } : null,
-    mode: opts.mode === 'md' ? 'md' : 'rn', me: opts.mode === 'md' ? 'md1' : null,
+    mode: opts.mode === 'md' || opts.solo ? 'md' : 'rn', me: opts.solo && !L.train ? 'you' : opts.mode === 'md' || opts.solo ? 'md1' : null,   // v0.42: the one-mode player oversees the whole ED and is none of the staff
+    solo: !!opts.solo && !L.train,   // v0.42 (the owner, Nov 30, 2026): one mode. The player runs the board and directs the care of the patients they choose
     scen: SCENS[opts.scen] && !L.train ? opts.scen : 'none',
     wx: WX[opts.wx] && !L.train ? opts.wx : 'clear', wxAir: [],
   };
@@ -1031,7 +1036,7 @@ function startShift() {
   if (G.scen === 'mci') G.sched.push({ t: at, k: 'scenmci' });
   if (G.scen === 'short') for (let i = 0; i < 2; i++) G.sched.push({ t: G.t + 1.5 + i * 0.4, k: 'callout' });
   if (G.train) { G.nextArr = { walk: 1e9, ems: 1e9, alert: 1e9 }; G.box.nextC = 1e9; }
-  if (G.mode === 'md') { const me = staff(G.me); orphanPatients(me); me.morale = 85; }  // the night doc signed out to the team
+  if (G.mode === 'md' && !G.solo) { const me = staff(G.me); orphanPatients(me); me.morale = 85; }  // the night doc signed out to the team
   note(`07:00, ${L.name}. ${G.train ? 'Your preceptor has the board with you.' : 'Night shift hands you the board.'}`);
 }
 
@@ -1041,7 +1046,7 @@ function step(dt) {
   try { stepInner(dt); } finally { if (G.fireNow && !G.over) { G.fireNow = false; toast('Your group has let you go. The shift is over.', 'bad'); sound('bad'); endShift('fired'); } }
 }
 function stepInner(dt) {
-  if (G.card && G.mode === 'md' && !G.pre && !G.card.mine) aiCard();
+  if (G.card && G.mode === 'md' && !G.solo && !G.pre && !G.card.mine) aiCard();
   if (G.card) return;
   G.t += dt;
   arrivals();
@@ -1066,7 +1071,7 @@ function stepInner(dt) {
   helpTick();
   flowTick();
   const m = Math.floor(G.t);
-  if (m !== G.lastMin) { G.lastMin = m; minuteTick(); if (G.mode === 'md' && !G.pre && !G.over) aiTick(); }
+  if (m !== G.lastMin) { G.lastMin = m; minuteTick(); if (G.mode === 'md' && !G.solo && !G.pre && !G.over) aiTick(); }
   if (!G.pre && G.t >= G.shift) endShift('time');
 }
 
@@ -1409,7 +1414,7 @@ function outageTick() {
     if (G.out[o].until > G.t) continue;
     const O = OUTAGES[o], on = G.dv[O.fix].on;
     delete G.out[o];
-    toast(`${O.name}: fixed.${on && !justified(O.fix) && G.mode !== 'md' ? ` Lift ${DIVERTS[O.fix].name}.` : ''}`, 'good');
+    toast(`${O.name}: fixed.${on && !justified(O.fix) && runsBoard() ? ` Lift ${DIVERTS[O.fix].name}.` : ''}`, 'good');
   }
 }
 function creditDivert(kind) {
@@ -1631,6 +1636,20 @@ function assign(sid, pid) {
   if (p.re === 'need') { p.re = 'q'; addTask(s, { type: 'reassess', pid, dur: 3 * langMul(p), label: 'Recheck' }); }
   queueProcs(p);
   return { ok: true, msg: G.mode === 'md' && sid === G.me ? `You picked up ${label(p)}` : `${s.name} has ${label(p)}` };
+}
+// v0.42: the one-mode player directs a patient's care: the assigned provider does the exam and the procedures, and the
+// player writes the orders, names the diagnosis and makes the disposition call. Before the exam is done, or in a code.
+function direct(pid) {
+  const p = pt(pid);
+  if (!G.solo) return { ok: false, why: 'Only in the one-mode game' };
+  if (!p || p.loc !== 'room' || p.dsp === 'gone') return { ok: false, why: 'They need a room first' };
+  if (p.mine) return { ok: false, why: 'You are already directing their care' };
+  if (!needsProv(p) && !p.arrest) return { ok: false, why: 'Their doctor already has the plan' };
+  if (p.ev === 'done' && !p.arrest) return { ok: false, why: 'Their doctor has already seen them and written the orders' };
+  p.mine = true;
+  if (!G.pre) { G.stats.md.seen++; care(5, 'md'); if (vEsi(p) <= 2 && p.tRoom != null && G.t - p.tRoom <= 10) { G.stats.md.fast++; care(5, 'md'); } }
+  if (p.code && p.ev === 'doing' && !p.code.me && !G.pre && !G.train) { p.code.me = true; codeCard(p); }   // you take over the code's calls
+  return { ok: true, msg: `You're directing ${label(p)}'s care${p.prov ? '' : '. Give them a provider'}` };
 }
 function taskPr(k) {
   if (k.type === 'box') return -100;
@@ -2366,7 +2385,7 @@ function codeStart(p, quiet) {
   const ref = p.tArrest != null ? p.tArrest : p.tArrive;   // minutes of CPR before this team took over: from the arrest, or from the door
   const prev = p.code, wait = prev && prev.tLeft != null ? prev.wait + Math.max(0, Math.round(G.t - prev.tLeft)) : Math.max(0, Math.round(G.t - ref));   // R1.3-06: a takeover counts only the minutes nobody ran it
   p.code = { r: codeRhythm(p), step: 0, right: 0, n: 0, shocked: false, t0: G.t, wait,
-    me: !quiet && G.mode === 'md' && p.prov === G.me && !G.pre && !G.train };
+    me: !quiet && G.mode === 'md' && (G.solo ? !!p.mine : p.prov === G.me) && !G.pre && !G.train };
   if (p.code.me) codeCard(p);
 }
 // a well-mixed hash in [0, 1) for shuffling (FNV-1a, then a murmur finalizer): neighbouring strings land far apart
@@ -2485,7 +2504,7 @@ function arrestNoTeam(p) {
   mm(90, `${p.name} died in cardiac arrest with no code team`, roomed ? `${ARREST_NO_TEAM} minutes of CPR and no doctor ran the code` : `${ARREST_NO_TEAM} minutes of CPR and never got a room`, roomed || G.mode !== 'md');
   if (!G.pre) {
     G.stats.noTeam = (G.stats.noTeam || 0) + 1;
-    if (G.mode !== 'md') care(-40, 'safety');
+    if (runsBoard()) care(-40, 'safety');
     else if (roomed) { care(-40, 'md', p); if (p.prov === G.me || p.mine || !p.prov) litAdd(15, 'died in cardiac arrest and no code was run', p); }   // R5.2-01: never cheaper than running it
     toast(`${p.name} died in cardiac arrest. ${roomed ? 'Nobody ran the code.' : 'They never got a room.'}`, 'alert'); sound('bad');
   }
@@ -2850,7 +2869,7 @@ function bookIFT(pid, level) {
     else care(3, 'transfer', p);
     if (level === 'air') {
       if (!txFast(p)) { care(-6, 'admin', p); why = ' A flight for a patient who isn’t time-critical is expensive and risky.'; }
-      else if (H && H.gnd >= 30) { if (G.mode !== 'md') care(5, 'dispo', p); why = ` Flight saves about ${H.gnd - H.air} min for a time-critical patient.`; }
+      else if (H && H.gnd >= 30) { if (runsBoard()) care(5, 'dispo', p); why = ` Flight saves about ${H.gnd - H.air} min for a time-critical patient.`; }
     } else if (txFast(p) && H && H.air && H.gnd >= 40 && !wxGrounded()) why = ` By ground it’s ${H.gnd} min; a flight would be ${H.air}.`;
   }
   return { ok: true, msg: `${L.name} booked for ${label(p)}, about ${eta} min out.${why}` };
@@ -2876,7 +2895,7 @@ function giveReport(pid) {
   const p = pt(pid);
   if (!p || p.dsp !== 'iftreport') return { ok: false, why: 'No crew is waiting for report' };
   if (p.iftRep != null) return { ok: false, why: 'Report is done. They’re packaging.' };
-  p.iftRep = G.t; if (p.iftNag == null && G.mode !== 'md') care(2, 'dispo', p);   // QA5-3: a nurse's report isn't the attending's call
+  p.iftRep = G.t; if (p.iftNag == null && runsBoard()) care(2, 'dispo', p);   // QA5-3: a nurse's report isn't the attending's call
   return { ok: true, msg: `Report given to the ${crewOf(p)} crew. They’re packaging ${p.name} for the trip.` };
 }
 /* v0.26: a patient who can’t stay: no bed of the kind they need, so they go to a hospital that has one. */
@@ -2909,7 +2928,7 @@ function helpTick() {
     const h = p.help; if (!h) continue;
     if (h.st === 'req' && G.t >= h.due) {
       h.st = 'here'; h.tVisit = p.loc === 'room' ? G.t : null; const H = HELP[h.k];
-      if (!h.waste) { if (G.mode !== 'md') care(p.hardAirway && h.k === 'anes' && !(p.treat.intub && p.treat.intub.st === 'done') ? 6 : 3, 'dispo', p); if (h.k === 'icu') p.bedPri = true; }
+      if (!h.waste) { if (runsBoard()) care(p.hardAirway && h.k === 'anes' && !(p.treat.intub && p.treat.intub.st === 'done') ? 6 : 3, 'dispo', p); if (h.k === 'icu') p.bedPri = true; }
       note(`${H.doc} (${H.name}) is at the bedside with ${label(p)}${h.waste ? '. Nothing for them to do here' : ''}`, h.waste ? 'bad' : undefined);
     } else if (h.st === 'here') { if (h.tVisit == null && p.loc === 'room') h.tVisit = G.t; if (h.tVisit != null && G.t - h.tVisit >= HELP_STAY) h.st = 'done'; }
   }
@@ -3006,8 +3025,8 @@ function pocDone(p) {
   const w = p.work.poc; if (!w) return;
   w.st = 'done'; w.tDone = G.t;
   if (!G.pre && p.det && p.det.includes('gluc') && !p.pocCredit) {
-    if (p.alert === 'stroke' && !(p.work.ct && p.work.ct.st === 'done')) { p.pocCredit = true; if (G.mode !== 'md') care(2, 'dispo', p); note(`${label(p)}: sugar checked at the bedside before the CT. Low sugar can look like a stroke.`); }
-    else if (p.ck === 'dka') { p.pocCredit = true; if (G.mode !== 'md') care(2, 'dispo', p); note(`${label(p)}: the fingerstick reads HI in a minute. Start the DKA care now.`); }
+    if (p.alert === 'stroke' && !(p.work.ct && p.work.ct.st === 'done')) { p.pocCredit = true; if (runsBoard()) care(2, 'dispo', p); note(`${label(p)}: sugar checked at the bedside before the CT. Low sugar can look like a stroke.`); }
+    else if (p.ck === 'dka') { p.pocCredit = true; if (runsBoard()) care(2, 'dispo', p); note(`${label(p)}: the fingerstick reads HI in a minute. Start the DKA care now.`); }
   }
 }
 function labTat(p) { let m = (p.alertOn || p.stat || p.esi <= 2) ? 10 : 16; if (G.mods.lab > G.t) m *= 2; return m; }
@@ -3467,7 +3486,7 @@ function discharge(pid) {
   if (p.dsp === 'watch') p.earlyDc = { left: Math.max(1, Math.round(p.due - G.t)), why: WATCH_WHY[p.ck] || 'they were still being watched' };   // the player may send them early; the risk is theirs
   else if (p.dsp !== 'ready') return { ok: false, why: p.dispo === 'home' ? 'Not ready yet. Workup or treatment is still pending.' : 'This patient isn’t going home' };
   p.dsp = 'dc';
-  if (p.rehab) { p.unsafeHome = true; if (G.mode !== 'md') care(-12, 'dispo', p); }   // they couldn't manage at home
+  if (p.rehab) { p.unsafeHome = true; if (runsBoard()) care(-12, 'dispo', p); }   // they couldn't manage at home
   return { ok: true, msg: `Discharge started for ${label(p)}. The nurse will do the teaching.` };
 }
 /* v0.25: discharge to rehab. The patient keeps the room (or a chair) until a ride comes: the unit secretary has to call it first. */
@@ -3476,7 +3495,7 @@ function dischargeRehab(pid) {
   if (p.dsp !== 'ready' && p.dsp !== 'watch') return { ok: false, why: p.dispo === 'home' ? 'Not ready yet. Workup or treatment is still pending.' : 'This patient isn’t being discharged' };
   if (p.dsp === 'watch') p.earlyDc = { left: Math.max(1, Math.round(p.due - G.t)), why: WATCH_WHY[p.ck] || 'they were still being watched' };
   p.dsp = 'rehab'; p.dcTo = 'rehab';
-  if (p.rehab) { if (G.mode !== 'md') care(6, 'dispo', p); } else care(-6, 'admin', p);   // a rehab bed for someone who could have gone home costs the hospital
+  if (p.rehab) { if (runsBoard()) care(6, 'dispo', p); } else care(-6, 'admin', p);   // a rehab bed for someone who could have gone home costs the hospital
   clerkAdd('ride', p.id);
   return { ok: true, msg: `${label(p)} is going to rehab. The unit secretary needs to call a ride.` };
 }
@@ -3496,7 +3515,7 @@ function ucTick() {
   if (!G.clerk) { G.clerk = []; G.clerkN = 0; }   // an older save
   for (const s of G.staff) {
     if (s.role !== 'uc' || !present(s) || s.st !== 'on') continue;
-    if (G.mode === 'md' || G.auto) for (const t of clerkOpen()) { t.by = s.id; s.q.push(t.id); }   // the attending doesn't run the desk: the computer charge nurse does
+    if ((G.mode === 'md' && !G.solo) || G.auto) for (const t of clerkOpen()) { t.by = s.id; s.q.push(t.id); }   // the attending doesn't run the desk: the computer charge nurse does
     if (s.task && G.t >= s.task.until) { const t = G.clerk.find(x => x.id === s.task.cid); s.task = null; if (t) { clerkDone(t); G.clerk.splice(G.clerk.indexOf(t), 1); } s.done++; }
     if (!s.task && s.q.length) { const id = s.q.shift(), t = G.clerk.find(x => x.id === id); if (t) s.task = { kind: 'clerk', cid: t.id, pid: t.pid, until: G.t + CLERK[t.k].min }; }
   }
@@ -3912,7 +3931,7 @@ function minuteTick() {
   const hn = holdNurses().length;
   for (const z of ZONES) {
     let n = 0; for (const r of G.rooms) if (r.z === z.id && r.pid && !(hn && isBoarder(G.pts[r.pid]))) n++;
-    if (n && !zoneNurses(z.id).length) { care(-0.5 * n, 'uncovered'); G.stats.uncovered += n; if (G.mode !== 'md') warnOnce('unc' + z.id, `${z.name} has ${n} patient${n > 1 ? 's' : ''} and no nurse. Tap the ${z.name} header.`, 15); }
+    if (n && !zoneNurses(z.id).length) { care(-0.5 * n, 'uncovered'); G.stats.uncovered += n; if (runsBoard()) warnOnce('unc' + z.id, `${z.name} has ${n} patient${n > 1 ? 's' : ''} and no nurse. Tap the ${z.name} header.`, 15); }
   }
   for (const s of G.staff) {
     if (!present(s)) continue;
@@ -3925,7 +3944,7 @@ function minuteTick() {
     s.morale = clamp(s.morale, 0, 100);
   }
   const ar = inRooms().filter(activeResus);
-  if (ar.length) { const rn = zoneNurses('resus').length; if ((!rn || zoneLoad('resus', hn > 0) / rn > 4) && G.mode !== 'md') warnOnce('resus2', `Active resuscitation in ${ar.map(p => roomName(p.room)).join(' and ')}. Resus needs another nurse: tap the Resus header and add one.`, 20); }
+  if (ar.length) { const rn = zoneNurses('resus').length; if ((!rn || zoneLoad('resus', hn > 0) / rn > 4) && runsBoard()) warnOnce('resus2', `Active resuscitation in ${ar.map(p => roomName(p.room)).join(' and ')}. Resus needs another nurse: tap the Resus header and add one.`, 20); }
   for (const k in G.spec) { const m = G.spec[k]; if (m.mood < 0 && t - m.at > 60) { m.mood++; m.at = t; } }
   outageTick();
   for (const k in DIVERTS) {
@@ -3939,7 +3958,7 @@ function minuteTick() {
     if (d.unjust === 10) toast(`${D.name} is still on and nothing is broken. Ambulances are driving past you.`, 'bad');
     if (d.unjust > 20) G.ev.regionDue = true;
   }
-  if (staffSat() < 20 && G.mode !== 'md') endShift('walkout');   // the attending doesn't run staffing
+  if (staffSat() < 20 && runsBoard()) endShift('walkout');   // the attending doesn't run staffing
 }
 /* ---------- keeping people informed ---------- */
 function updatePt(pid) {
@@ -4179,7 +4198,7 @@ function boxTake(sid) {
   if (cur && cur.started && (cur.type === 'code' || (cur.pid && pt(cur.pid) && pt(cur.pid).esi === 1))) s.morale -= 4;
   c.taken = sid;
   addTask(s, { type: 'box', dur: 5, label: 'Box consult' });
-  if (G.mode !== 'md' && !G.pre) care(10, 'box');   // the charge nurse's job is getting a doctor on the line fast
+  if (runsBoard() && !G.pre) care(10, 'box');   // the charge nurse's job is getting a doctor on the line fast
   return { ok: true, sc: scenOf(c), unit: c.unit, doc: s.name, pack: G.pack };
 }
 function boxDecide(approve) {
@@ -4785,7 +4804,7 @@ function endShift(reason) {
   // calls not yet settled, and patients left unseen, count at the end: once, with no card or firing after them, and not after a firing (R1.13-05, R3.13-07)
   if (reason !== 'fired') { G.ending = true; for (const id of G.order) { const q = G.pts[id]; settleDx(q); settleEcg(q, true); if (q && q.loc !== 'gone') { unseenHanded(q, 'they were still waiting when the shift ended', true); noCall(q); } } }
   delete G.ending; delete G.fireNow;
-  if (!G.pre && G.stats.returnsLate && G.mode !== 'md') care(-20 * G.stats.returnsLate, 'returns');
+  if (!G.pre && G.stats.returnsLate && runsBoard()) care(-20 * G.stats.returnsLate, 'returns');
   G.over = true; G.running = false; G.fail = reason === 'walkout' || reason === 'fired' ? reason : null;
   const list = G.order.map(id => G.pts[id]).filter(p => p.tArrive >= 0 && p.loc !== 'enroute' && p.loc !== 'new');
   // the dead still in the department, whenever they arrived (a patient from before 07:00 who died on this shift counts; R6.8-01)
@@ -4807,7 +4826,7 @@ function endShift(reason) {
   const walls = ems.map(p => p.tWall != null ? p.tWall : (p.loc === 'wall' ? G.t - p.tArrive : 0));
   const S = G.stats;
   G.report = {
-    level: G.level, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
+    level: G.level, solo: !!G.solo, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
     stars: G.fail ? 0 : overallStars(), avg: avgScore(), own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
     expired: S.expired + deadHere.length,   // audit R5-02: the dead who haven't left yet count too, whenever they arrived (R6.8-01)
@@ -4889,7 +4908,7 @@ function botStep(o) {
   }
   for (const r of G.rooms) if (r.st === 'dirty' && !G.evsQ.includes(r.id)) add(4, () => r.st === 'dirty' && !G.evsQ.includes(r.id) && evsTap(r.id).ok);
   for (const p of active()) {
-    if (p.bleed === 'mtp' && !p.bb && o.mtp !== false && (G.mode !== 'md' || (p.prov && p.prov !== G.me))) add(1, () => !p.bb && activateMTP(p.id).ok);
+    if (p.bleed === 'mtp' && !p.bb && o.mtp !== false && (G.mode !== 'md' || G.solo || (p.prov && p.prov !== G.me))) add(1, () => !p.bb && activateMTP(p.id).ok);
     if (p.loc === 'wall' || p.loc === 'triage' || p.loc === 'waiting') {
       if (emergent(p)) { add(2, bed(p)); continue; }
       if (p.loc === 'waiting' || (regQuick(p) && p.tri === 'done')) add(5 + vEsi(p) * 0.1, bed(p));
@@ -4913,8 +4932,8 @@ function botStep(o) {
     // Phase 6 (R5-04): the attending's own load grows with the level. The game's charge nurse hands the sickest new patients (ESI 1 and 2)
     // straight to the attending up to MD_LOAD of them at once, and holds the rest longer for the attending on harder levels (the other
     // doctors are busier). Easy keeps today's pace.
-    if (G.mode === 'md' && !G.pre && !G.train && needsProv(p) && !p.prov && !p.arrest && !p.handed && vEsi(p) <= 2 && mdLoad() < (MD_LOAD[G.level] || 0) && canAssign(staff(G.me), p).ok) add(5, () => { if (p.prov) return false; p.prov = G.me; p.handed = true; p.tHanded = G.t; toast(`The charge nurse put ${label(p)} on your list. See them soon: they wait for you.`, 'info'); return true; });   // R5.13-04: a toast, not just a log line   // QA4-4: handed over, not seen: the attending sees them (and gets the credit) with See this patient
-    const mdWait = G.mode === 'md' && !(p.prov && p.prov !== G.me) && G.t - (p.tNeed != null ? Math.max(p.tNeed, p.tRoom) : p.tRoom) < (p.arrest ? 1 : (vEsi(p) <= 2 ? 6 : 15) * (MD_HOLD[G.level] || 1));
+    if (G.mode === 'md' && !G.solo && !G.pre && !G.train && needsProv(p) && !p.prov && !p.arrest && !p.handed && vEsi(p) <= 2 && mdLoad() < (MD_LOAD[G.level] || 0) && canAssign(staff(G.me), p).ok) add(5, () => { if (p.prov) return false; p.prov = G.me; p.handed = true; p.tHanded = G.t; toast(`The charge nurse put ${label(p)} on your list. See them soon: they wait for you.`, 'info'); return true; });   // R5.13-04: a toast, not just a log line   // QA4-4: handed over, not seen: the attending sees them (and gets the credit) with See this patient
+    const mdWait = G.mode === 'md' && !G.solo && !(p.prov && p.prov !== G.me) && G.t - (p.tNeed != null ? Math.max(p.tNeed, p.tRoom) : p.tRoom) < (p.arrest ? 1 : (vEsi(p) <= 2 ? 6 : 15) * (MD_HOLD[G.level] || 1));
     if (needsProv(p) && o.prov !== false && !(G.mode === 'md' && p.prov === G.me) && !mdWait) add(vEsi(p) <= 2 ? 4.5 : 7, () => {
       if (!needsProv(p)) return false;
       const opts = G.staff.filter(s => isProv(s) && s.st === 'on' && s.id !== G.me && canAssign(s, p).ok);
@@ -4971,16 +4990,16 @@ function botStep(o) {
 function mdPlay(o) {
   // Plays the attending: answers the radio, picks up the sickest patients, writes orders, makes the calls.
   o = o || {};
-  const acc = o.acc == null ? 0.85 : o.acc, me = staff(G.me);
+  const acc = o.acc == null ? 0.85 : o.acc, me = G.solo ? null : staff(G.me);
   let budget = o.budget == null ? 1e9 : o.budget;
   const act = fn => { if (budget > 0 && fn()) budget--; };
-  if (!me || G.mode !== 'md') return;
+  if ((!me && !G.solo) || G.mode !== 'md') return;
   if (G.card && G.card.mine && G.card.eid === 'code') act(() => {   // a rhythm check in a code: right as often as the bot is accurate
     const c = G.card, q = codeSteps(pt(c.ctx.pid))[c.ctx.step], r = String(q.c.findIndex(x => x[2]));
     chooseCard(chance(acc) ? r : (c.choices.find(x => x.k !== r) || c.choices[0]).k); return true; });
   else if (G.card && G.card.mine) { act(() => { chooseCard(G.card.choices[0].k); return true; }); }   // v0.28: the call from administration, or a lawyer: refer to risk management
   const c = G.box.cur;
-  if (c && c.kind === 'consult' && !c.taken) act(() => { const r = boxTake(G.me); if (!r.ok) return false; boxDecide(r.sc.opts ? (chance(acc) ? r.sc.r : (r.sc.r + 1) % r.sc.opts.length) : chance(acc) ? r.sc.a : !r.sc.a); return true; });
+  if (c && c.kind === 'consult' && !c.taken) act(() => { const doc = G.solo ? G.staff.find(s => s.role === 'md' && s.st === 'on') : me; const r = doc ? boxTake(doc.id) : { ok: false }; if (!r.ok) return false; boxDecide(r.sc.opts ? (chance(acc) ? r.sc.r : (r.sc.r + 1) % r.sc.opts.length) : chance(acc) ? r.sc.a : !r.sc.a); return true; });
   for (const p of active()) if (ecgPending(p)) act(() => {   // v0.34: sign the ECGs, right as often as the bot is accurate
     const right = ecgStemi(p) ? 'stemi' : 'no', wrong = right === 'stemi' ? 'no' : 'stemi';
     return ecgSign(p.id, chance(acc) ? right : wrong).ok; });
@@ -5006,6 +5025,14 @@ function mdPlay(o) {
     if (p.dsp === 'readytx') act(() => requestTransfer(p.id).ok);   // v0.26: find a hospital, pick the crew, give report
     if (p.dsp === 'txok') act(() => bookIFT(p.id, IFT_LV[iftNeed(p)]).ok);
     if (p.dsp === 'iftreport' && p.iftRep == null) act(() => giveReport(p.id).ok);
+  }
+  if (G.solo) {   // v0.42: direct the sickest unexamined patients, a few at a time
+    const open = active().filter(p => p.mine && p.ev !== 'done' && !p.arrest).length;
+    if (open < (o.line || 2)) {
+      const next = inRooms().filter(p => !p.mine && needsProv(p) && p.ev !== 'done' && !p.arrest).sort((a, b) => vEsi(a) - vEsi(b) || a.tRoom - b.tRoom)[0];
+      if (next) act(() => direct(next.id).ok);
+    }
+    return;
   }
   for (const p of inRooms()) if (mdMine(p) && p.arrest && p.ev === 'none') act(() => assign(G.me, p.id).ok);   // your own patient arrested: run the code
   const line = me.q.filter(k => !k.started && k.type !== 'box').length;
@@ -5315,7 +5342,7 @@ const OC = {
   register, triage, toWaiting, sendUp, bookIFT, IFT, IFT_LV, HOSPS, CAP_NAME, UNITS, WX, HELP, con2Open, con2Wait, POC_RES, setDispo, awaitOrders, callHosp, giveReport, txInstead, helpCall, helpHere, txNeedOf, iftNeed, txFast, wxGrounded, wxOf, bedWait, emergent, DIVERTS, OUTAGES, outActive, justified,
   startOutage, sickEnough, looksSick, classCode, readCode, setCodeVersion, grayDispo, fullCapacity, updatePt, updateWaiting, recheck, vEsi, regQuick, isBoarder, holds, holdNurses, ratioCap, activeResus,
   metrics, staffHours, median, crowdWhy, BOARD_ST, holdLoad, trainPatient, trainConsult, trainOutage, vitalsOf, SCENS,
-  lintCases, HCG_CASES, hcgDue, CONTRA_IF, REQ_AGE, NEVER_WRONG, SAME_CLASS_OK, sameClassAlt, signOrders, mdDecide, mdPlay, mdMine, rxName, DISPO_NAME, DRUGS, DRUG_CLASS, RXOK, RXREQ, ALSO, BLEED_RISK, contraOf, drugFor, drugsFor, reqLeft, rxOk, ORDER_MENUS, PROC, DDX, MUST, dxPick, dxName, DXQ, NODX, accuracy, litAdd, LIT_STEPS,
+  lintCases, HCG_CASES, hcgDue, CONTRA_IF, REQ_AGE, NEVER_WRONG, SAME_CLASS_OK, sameClassAlt, signOrders, mdDecide, mdPlay, mdMine, direct, runsBoard, rxName, DISPO_NAME, DRUGS, DRUG_CLASS, RXOK, RXREQ, ALSO, BLEED_RISK, contraOf, drugFor, drugsFor, reqLeft, rxOk, ORDER_MENUS, PROC, DDX, MUST, dxPick, dxName, DXQ, NODX, accuracy, litAdd, LIT_STEPS,
   LESSON_CASE, CONTRA, contraWhy, WORKUP, workupOk, strokeSetup, ageSex, npo, bpOkForLytic, LYTIC_BP, LYTIC_WINDOW, lyticWindowOk, ARREST_NO_TEAM, CODE_Q, CODE_CAUSE, codeSteps, codeRhythm, codeCause, kgOf, lintCode, CODE_AI_Q, codeOdds, codeFill, monthsOf, CODE_WHY, CAUSE_OF, afOnset, CONTRA_WHY, staffGone, CODE_GAP, CODE_BASE, toArrest, harmCheck, inStream, CRASH, needsTx, DX_PLAIN,
   crashNow(id) { const p = pt(id); if (p && !p.crash) crash(p); return p; }, fireEvent(k) { if (EV[k] && EV[k].fire) fireEv(k); }, eventKeys: () => Object.keys(EV), eventReady: k => !!(EV[k] && EV[k].fire && EV[k].w && EV[k].w() > 0),
   trainCard() { if (G.card || !G.train) return false; EV.trainpick.fire(); return true; },
