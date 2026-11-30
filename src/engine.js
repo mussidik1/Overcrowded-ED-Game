@@ -549,6 +549,7 @@ const LIT_STEPS = [
 function litAdd(n, why, p) {
   if (G.pre || G.mode !== 'md' || G.train || !n || (G.over && G.fail)) return;   // a fired attending gets no reason added after the firing (R6.9-02)
   G.lit = Math.max(0, Math.min(100, (G.lit || 0) + n));
+  if (G.lit > (G.litPeak || 0)) G.litPeak = G.lit;   // v0.36 (R5.13-08): the grade reads the shift's peak, so an early mistake doesn't fade by 19:00
   if (n > 0) (G.stats.litLog = G.stats.litLog || []).push({ t: G.t, n, why: (p ? p.name + ': ' : '') + why, who: p ? p.name : null });
   if (!G.over && !G.ending) litCheck();   // added at the end of the shift: no call, card or firing after it (audit R5.9-03)
 }
@@ -608,13 +609,30 @@ function dxPick(pid, pick) {
 }
 function scoreDx(p, right, pick, dx0) {
   const S = G.stats.md; p.dxPend = null; const dxWas = dx0 || p.dx;
-  if (right) { S.dxRight = (S.dxRight || 0) + 1; care(8, 'md', p); }
+  // v0.36 (R5.13-08): the call is graded in Diagnoses. Its points go to the ledger under 'dx', which is not part of the Clinical score,
+  // so one wrong call is not charged in Clinical as well. Orders and the disposition stay in Clinical.
+  if (right) { S.dxRight = (S.dxRight || 0) + 1; care(8, 'dx', p); }
   else {
-    S.dxWrong = (S.dxWrong || 0) + 1; care(MUST.has(p.ck) ? -20 : -8, 'md', p);
-    (S.dxLog = S.dxLog || []).push({ name: p.name, said: pick, dx: dxWas, must: MUST.has(p.ck) });
+    S.dxWrong = (S.dxWrong || 0) + 1; care(MUST.has(p.ck) ? -20 : -8, 'dx', p);
+    (S.dxLog = S.dxLog || []).push(Object.assign({ name: p.name, said: pick, dx: dxWas, must: MUST.has(p.ck) }, dxWhy(p.ck, p)));
     if (MUST.has(p.ck)) mm(60, `${p.name}: ${pick === 'no diagnosis called' ? 'no diagnosis called' : 'called ' + pick}. It was ${dxWas}`, 'A must-not-miss diagnosis', true);
     litAdd(MUST.has(p.ck) ? 5 : 2, `missed ${dxWas}${MUST.has(p.ck) ? ' (must not miss)' : ''}`, p);
   }
+}
+/* v0.36 (R5.13-10): one line of why for a diagnosis to review: the finding that makes it, from the case's own data (the imaging, the
+   ECG, the bedside test or the lab the patient shows; the exam where no test makes the call), and the diagnosis in plain words.
+   DX_KEY names the finding where the first one in DX_KEY_ORDER isn't the telling one (a stroke's CT shows no bleed: the exam tells). */
+const DX_KEY = { strokew: 'exam', stroke: 'exam', tia: 'exam', copd: 'exam', status: 'exam', bh: 'exam', cell: 'exam', gastro: 'exam', od: 'exam', rsv: 'exam', burn: 'exam', necfasc: 'exam',
+  nstemi: 'lab', hyperk: 'lab', dka: 'lab', apapod: 'lab' };
+const DX_KEY_ORDER = ['mri', 'ct', 'us', 'xr', 'ecg', 'poc', 'lab'];
+const DX_KEY_LBL = { mri: 'MRI', ct: 'CT', us: 'Ultrasound', xr: 'X-ray', ecg: 'ECG', poc: 'Bedside test', lab: 'Labs', exam: 'Exam' };
+function dxWhy(ck, p) {
+  const c = CASES.find(x => x.k === ck); if (!c) return {};
+  const find = (p && p.find) || c.find || {};
+  let k = DX_KEY[ck] || DX_KEY_ORDER.find(x => find[x]) || 'exam';
+  if (k !== 'exam' && !find[k]) k = 'exam';
+  const text = k === 'exam' ? EXAM[ck] : find[k];
+  return text ? { key: DX_KEY_LBL[k], find: String(text), plain: DX_PLAIN[c.dx] || DX_PLAIN[dxName(ck)] || '' } : {};
 }
 const settleDx = p => { if (p && p.dxPend) scoreDx(p, p.dxPend.right, p.dxPend.pick, p.dxPend.dx); };
 // Clinical accuracy: diagnoses called right and orders right, against everything called or ordered. Starts at 100.
@@ -828,7 +846,7 @@ const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
 const langMul = p => (p.lang && p.interp !== 'on' ? 1.5 : 1);
 
 /* In physician mode the player answers only for physician work, and only for their own patients. */
-const MD_TAGS = new Set(['md', 'ecg', 'orders', 'harm', 'dispo', 'box', 'consult', 'flow', 'goals', 'returns', 'gray', 'blood']);
+const MD_TAGS = new Set(['md', 'dx', 'ecg', 'orders', 'harm', 'dispo', 'box', 'consult', 'flow', 'goals', 'returns', 'gray', 'blood']);
 const PT_TAGS = new Set(['flow', 'goals', 'returns', 'gray', 'blood', 'consult', 'dispo']);   // QA5-3: disposition points only for the attending's own patients
 /* v0.25: the four scores. Clinical and admin rise and fall with the same events that move points, sorted by the ledger's tag.
    Patients is how they felt about the visit (their experience). Staff is morale. Each reads 0 to 100. */
@@ -846,10 +864,13 @@ function patientScore() {
 function scores() { return { patients: patientScore(), clinical: scoreOf('clinical'), admin: scoreOf('admin'), staff: Math.round(staffSat()) }; }
 /* Phase 6 (R5-03, the owner's decision): the attending is graded on the attending's own decisions. Clinical (own patients only),
    diagnoses called right, radio calls answered right, and legal safety (100 minus legal risk). The department's four scores still show,
-   as context. A part with nothing to grade yet (no diagnosis called, no radio call) is left out rather than counted as perfect. */
+   as context. A part with nothing to grade yet (no diagnosis called, no radio call) is left out rather than counted as perfect.
+   v0.36 (R5.13-08): Legal is 100 minus the highest the legal risk reached in the shift. The live risk still falls with clean time, and
+   still ends the shift at 75. */
+const litPeak = () => Math.max(G.lit || 0, G.litPeak || 0);   // legal risk at its highest this shift (a save from before v0.36 has only the live number)
 function mdScores() {
   const S = G.stats, M = S.md || {}, dn = (M.dxRight || 0) + (M.dxWrong || 0), B = S.boxC || {}, rn = (B.right || 0) + (B.wrong || 0) + (B.miss || 0);
-  return { clinical: M.seen ? scoreOf('clinical') : null, dx: dn ? Math.round(100 * (M.dxRight || 0) / dn) : null, radio: rn ? Math.round(100 * (B.right || 0) / rn) : null, legal: Math.max(0, Math.min(100, Math.round(100 - (G.lit || 0)))) };
+  return { clinical: M.seen ? scoreOf('clinical') : null, dx: dn ? Math.round(100 * (M.dxRight || 0) / dn) : null, radio: rn ? Math.round(100 * (B.right || 0) / rn) : null, legal: Math.max(0, Math.min(100, Math.round(100 - litPeak()))) };
 }
 const gradeParts = () => { if (G.mode === 'md') { const m = mdScores(); return [m.clinical, m.dx, m.radio, m.legal]; } const s = scores(); return [s.patients, s.clinical, s.admin, s.staff]; };
 function avgScore() { const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
@@ -870,7 +891,9 @@ function overallStars() {
   if (G.mode === 'md' && !G.train) return Math.min(baseStars(), seenStars((G.stats.md || {}).seen || 0));
   return baseStars();
 }
-function baseStars() { const v = gradeParts(); if (G.mode === 'md') { const w = v.filter(x => x != null); return w.length ? Math.round(w.reduce((n, x) => n + scoreStars(x), 0) / w.length) : 0; } return Math.round(v.reduce((n, x) => n + scoreStars(x == null ? 100 : x), 0) / 4); }
+// v0.36 (R5.13-06): the attending's stars are read off the averaged score, so a higher score never shows fewer stars (before the cap by
+// patients seen). The charge nurse's stay the mean of the four department scores' stars, each shown on its own card.
+function baseStars() { const v = gradeParts(); if (G.mode === 'md') return v.some(x => x != null) ? scoreStars(avgScore()) : 0; return Math.round(v.reduce((n, x) => n + scoreStars(x == null ? 100 : x), 0) / 4); }
 const scoreStars = v => (v == null ? 0 : v >= 85 ? 3 : v >= 70 ? 2 : v >= 55 ? 1 : 0);
 function care(n, tag, p) {
   if (G.pre) return;
@@ -1259,17 +1282,18 @@ function npo(p) {
 /* Gray-zone patients: a validated risk score, the usual right call, and calls that are also defensible. */
 // Phase 3 (R6-16): each score is the sum of parts this patient shows (age from their age; the case's vitals and exam), listed on the
 // card, so a score never contradicts the patient. Parts the card doesn't show (BUN, risk factors, diabetes) come from the dice.
+// v0.36 (F-138, R6.13-10): every part of the score is listed, the ones that score 0 too: a score is learned by seeing all of it.
 function grayScore(c, age) {
   age = age == null ? 50 : age;
-  const g = (tool, score, band, right, ok, parts) => ({ tool, short: { 'HEART score': 'HEART', 'Canadian Syncope Risk Score': 'CSRS', 'ABCD2 score': 'ABCD2', 'CURB-65': 'CURB-65' }[tool], score, band, right, ok: ok || [], parts: (parts || []).filter(Boolean) });
+  const g = (tool, score, band, right, ok, parts) => ({ tool, short: { 'HEART score': 'HEART', 'Canadian Syncope Risk Score': 'CSRS', 'ABCD2 score': 'ABCD2', 'CURB-65': 'CURB-65' }[tool], score, band, right, ok: ok || [], parts: (parts || []).filter(Boolean) });   // every entry is a string now; the filter only guards old data
   if (c.gray === 'pna') {   // CURB-65: confusion, BUN over 19, breathing 30 or more, low pressure, age 65 or more. This case: alert, RR 20, normal pressure
-    const bun = chance(0.3), a = age >= 65, s = (bun ? 1 : 0) + (a ? 1 : 0), parts = [bun && 'BUN 24 (1)', a && 'age 65 or more (1)'];
+    const bun = chance(0.3), a = age >= 65, s = (bun ? 1 : 0) + (a ? 1 : 0), parts = ['no confusion (0)', bun ? 'BUN 24 (1)' : 'BUN not raised (0)', 'breathing under 30 a minute (0)', 'blood pressure not low (0)', a ? 'age 65 or more (1)' : 'age under 65 (0)'];
     return s <= 1 ? g('CURB-65', s, 'low', 'home', [], parts) : g('CURB-65', s, 'moderate', 'obs', ['admit'], parts);
   }
   if (c.gray === 'chest') {   // HEART: history, ECG, age, risk factors, troponin (negative here)
     const ap = age >= 65 ? 2 : age >= 45 ? 1 : 0, mod = c.k === 'cpmod';
     const h = mod ? randi(1, 2) : 0, e = mod ? 1 : 0, r = mod ? 1 : (chance(0.4) ? 1 : 0), s = h + e + ap + r;
-    const parts = [h && `history ${h === 2 ? 'highly' : 'moderately'} suspicious (${h})`, e && 'ECG nonspecific changes (1)', ap && `age ${ap === 2 ? '65 or more' : '45 to 64'} (${ap})`, (mod ? 'risk factors: diabetes, high blood pressure (1)' : r && 'a risk factor (1)'), 'troponin normal (0)'];
+    const parts = [h ? `history ${h === 2 ? 'highly' : 'moderately'} suspicious (${h})` : 'history slightly suspicious (0)', e ? 'ECG nonspecific changes (1)' : 'ECG normal (0)', `age ${ap === 2 ? '65 or more' : ap ? '45 to 64' : 'under 45'} (${ap})`, (mod ? 'risk factors: diabetes, high blood pressure (1)' : r ? 'a risk factor (1)' : 'no risk factors (0)'), 'troponin normal (0)'];
     return s <= 3 ? g('HEART score', s, 'low', 'home', [], parts) : s <= 6 ? g('HEART score', s, 'moderate', 'obs', ['admit'], parts) : g('HEART score', s, 'high', 'admit', ['obs'], parts);
   }
   if (c.gray === 'syncope') {
@@ -1277,12 +1301,12 @@ function grayScore(c, age) {
     // standing point to a vasovagal faint (-1, and -2 as the ED diagnosis); a new bundle branch block is a QRS over 130 ms (+1); no warning
     // with that ECG points to the heart (+2). Heart disease and the QRS axis come from the dice; the pressure and troponin are normal here.
     const hd = chance(c.k === 'synchigh' ? 0.6 : 0.2);
-    if (c.k !== 'synchigh') { const s = -1 - 2 + (hd ? 1 : 0); return g('Canadian Syncope Risk Score', s, 'very low', 'home', [], ['trigger: long standing, a vasovagal setup (-1)', 'ED diagnosis: vasovagal syncope (-2)', hd && 'history of heart disease (1)', 'blood pressure and troponin normal (0)']); }   // R6.13-05: -3 and -2 are very low
-    const ax = chance(0.5), s = (hd ? 1 : 0) + 1 + (ax ? 1 : 0) + 2, parts = [hd && 'history of heart disease (1)', 'QRS 140 ms, a new bundle branch block (1)', ax && 'abnormal QRS axis (1)', 'ED diagnosis: cardiac syncope, no warning with that ECG (2)', 'blood pressure and troponin normal (0)'];
+    if (c.k !== 'synchigh') { const s = -1 - 2 + (hd ? 1 : 0); return g('Canadian Syncope Risk Score', s, 'very low', 'home', [], ['trigger: long standing, a vasovagal setup (-1)', hd ? 'history of heart disease (1)' : 'no heart disease (0)', 'blood pressure normal (0)', 'troponin normal (0)', 'QRS axis normal (0)', 'QRS 130 ms or under (0)', 'QTc 480 ms or under (0)', 'ED diagnosis: vasovagal syncope (-2)']); }   // R6.13-05: -3 and -2 are very low
+    const ax = chance(0.5), s = (hd ? 1 : 0) + 1 + (ax ? 1 : 0) + 2, parts = ['no vasovagal trigger (0)', hd ? 'history of heart disease (1)' : 'no heart disease (0)', 'blood pressure normal (0)', 'troponin normal (0)', ax ? 'abnormal QRS axis (1)' : 'QRS axis normal (0)', 'QRS 140 ms, a new bundle branch block (1)', 'QTc 480 ms or under (0)', 'ED diagnosis: cardiac syncope, no warning with that ECG (2)'];
     return s <= 3 ? g('Canadian Syncope Risk Score', s, 'medium', 'obs', ['admit'], parts) : g('Canadian Syncope Risk Score', s, 'high', 'obs', ['admit'], parts);
   }
   if (c.gray === 'tia') {   // ABCD2: age 60 or more, BP 140/90 or more (this case: 172/96), clinical (numbness only: 0), duration (20 minutes: 1), diabetes
-    const a = age >= 60, dm = chance(0.25), s = (a ? 1 : 0) + 1 + 0 + 1 + (dm ? 1 : 0), parts = [a && 'age 60 or more (1)', 'BP 140/90 or more (1)', 'numbness only (0)', 'lasted 20 minutes (1)', dm && 'diabetes (1)'];
+    const a = age >= 60, dm = chance(0.25), s = (a ? 1 : 0) + 1 + 0 + 1 + (dm ? 1 : 0), parts = [a ? 'age 60 or more (1)' : 'age under 60 (0)', 'BP 140/90 or more (1)', 'numbness only (0)', 'lasted 20 minutes (1)', dm ? 'diabetes (1)' : 'no diabetes (0)'];
     return s <= 3 ? g('ABCD2 score', s, 'low', 'home', ['obs'], parts) : s <= 5 ? g('ABCD2 score', s, 'moderate', 'obs', ['admit'], parts) : g('ABCD2 score', s, 'high', 'admit', ['obs'], parts);
   }
   return null;
@@ -3682,10 +3706,10 @@ function ecgScore(p, e, end) {
   if (e.done) return; e.done = true;
   if (end && !e.pick && G.t - e.t < 10) return;   // done in the last ten minutes: a sign-out, not a miss
   const S = G.stats.md, must = ecgStemi(p);
-  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -4, 'ecg', p); if (must) { litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src }); return; }
+  if (!e.pick) { S.ecgUnsigned = (S.ecgUnsigned || 0) + 1; care(must ? -20 : -4, 'ecg', p); if (must) { litAdd(8, 'never signed an ECG that showed a STEMI', p); mm(70, `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true); } (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: null, src: e.src, hr: e.hr || null }); return; }
   const right = must ? e.pick === 'stemi' : e.pick !== 'stemi';
   if (right) { S.ecgRight = (S.ecgRight || 0) + 1; care(2, 'ecg', p); if (e.tSign - e.t > 10) care(-2, 'ecg', p); return; }
-  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: e.pick, src: e.src });
+  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: e.read, pick: e.pick, src: e.src, hr: e.hr || null });
   if (must) { S.ecgMiss = (S.ecgMiss || 0) + 1; care(-20, 'ecg', p); litAdd(10, `signed a STEMI ECG as ${ECG_PICK[e.pick]}`, p); mm(70, `${p.name}'s ECG showed a STEMI: you signed ${ECG_PICK[e.pick]}`, 'A must-not-miss ECG', true); }
   else { S.ecgFalse = (S.ecgFalse || 0) + 1; care(-8, 'ecg', p); litAdd(2, 'activated the cath lab for an ECG with no STEMI', p); }
 }
@@ -3704,7 +3728,7 @@ function ecgStemiScore(p, end) {
   if (first) S.ecgMiss = (S.ecgMiss || 0) + 1; else S.ecgUnsigned = (S.ecgUnsigned || 0) + 1;
   care(-20, 'ecg', p); litAdd(5, first ? 'signed a STEMI ECG as No STEMI' : 'never signed an ECG that showed a STEMI', p);
   mm(70, first ? `${p.name}'s ECG showed a STEMI: you signed No STEMI` : `${p.name}'s ECG showed a STEMI and was never signed`, 'A must-not-miss ECG', true);
-  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: (first || p.ecgs[0]).read, pick: first ? first.pick : null, src: (first || p.ecgs[0]).src });
+  (S.ecgLog = S.ecgLog || []).push({ name: p.name, read: (first || p.ecgs[0]).read, pick: first ? first.pick : null, src: (first || p.ecgs[0]).src, hr: (first || p.ecgs[0]).hr || null });
 }
 const settleEcg = (p, end) => { if (!p || !p.ecgs) return; if (ecgStemi(p)) ecgStemiScore(p, end); else for (const e of p.ecgs) ecgScore(p, e, end); };
 function crash(p) {
@@ -4580,7 +4604,11 @@ function trainOutage(k, mins) {
    limb leads, the horizontal plane for V1 to V6), so the twelve leads agree with each other the way a real tracing does. The reading
    text (p.find.ecg) chooses the pattern: rate and rhythm, Q waves, bundle branch blocks, ST elevation or depression, LVH, peaked T,
    a wide QRS with a tall R in aVR. lintEcg() checks at load that every reading in the game has a pattern. Pure math, no dice: the
-   irregular rhythm of A-fib comes from a hash of the patient, so a tracing never changes when it is drawn again. */
+   irregular rhythm of A-fib comes from a hash of the patient, so a tracing never changes when it is drawn again.
+   v0.36 (round 14, R6): the QT is about 0.38 x the square root of the RR interval and the T wave falls faster than it rises, so the T
+   ends at the QT (a normal QTc); ST.pre adds a regional ST change to the chest leads over it (subendocardial ischemia is not one
+   dipole; the limb leads still come from one vector, so I + III = II holds); a high-voltage tracing is marked half standard (s.half:
+   the page draws 5 mm/mV with a 5 mm calibration pulse); the f waves of A-fib flip in aVR like any atrial activity. */
 const ECG_LEADS = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
 const PREC = { V1: [128, 1.35], V2: [108, 2.3], V3: [84, 2.3], V4: [62, 2.3], V5: [38, 1.6], V6: [12, 1.15] };
 function ecgProj(v, L) {
@@ -4606,26 +4634,30 @@ function ecgSpec(read, hr) {
   if (r) s.rate = +r[1]; else if (hr) s.rate = hr; else if (/^Sinus tach/.test(m)) s.rate = 112;   /* R6.14-05: no rate in the reading: the monitor's */
   if (/^Sinus rhythm \d+/.test(m)) { s.rate = +m.match(/^Sinus rhythm (\d+)/)[1]; s.known = true; }
   if (/^(Normal sinus rhythm|Sinus tachycardia|Sinus bradycardia|Sinus rhythm|Sinus tach)/.test(m)) s.known = true;
-  const qrs = m.match(/QRS (\d+) ms/); if (qrs) s.wide = +qrs[1] / 80; /* a normal QRS here measures about 80 ms */
+  const qrs = m.match(/QRS (\d+) ms/); if (qrs) s.wide = +qrs[1] / 83; /* a normal QRS here measures about 83 ms, first part to last at half a millimetre (R6.14-09) */
   if (/Irregularly irregular/.test(m)) { s.rhythm = 'af'; s.known = true; }
-  if (/P waves march through/.test(m)) { s.rhythm = 'chb'; s.atrial = 82; s.wide = 1.45; /* a ventricular escape: about 140 ms */ s.known = true; }
+  if (/P waves march through/.test(m)) {   // R6.14-09: a ventricular escape has a bundle-branch shape (here from the left side: a right-bundle look), about 140 ms
+    s.rhythm = 'chb'; s.atrial = 82; s.Q.push({ n: 'esc', c: 0.1, w: 0.017, a: 0.8, d: ecgN([-0.6, 0.05, 0.8]) }); C('late').a = 0.25; s.qEnd = 0.14; s.T.d = ecgN([0.75, 0.55, -0.1]); s.known = true; }
   if (/ST elevation V1–V4/.test(m)) { s.ST = { a: 0.3, d: ecgN([0.05, -0.35, 0.94]) }; s.T.a = 0.42; s.T.d = ecgN([0.25, 0.1, 0.96]); s.known = true; }
   if (/ST elevation II, III, aVF/.test(m)) { s.ST = { a: 0.26, d: ecgN([-0.25, 0.95, -0.3]) }; s.T.a = 0.42; s.T.d = ecgN([0.1, 0.95, 0]); s.known = true; }   // inferior: reciprocal ST depression in aVL and I
   if (/ST elevation I, aVL, V5–V6/.test(m)) { s.ST = { a: 0.24, d: ecgN([0.92, -0.38, -0.05]) }; s.T.a = 0.4; s.T.d = ecgN([0.92, -0.25, 0.1]); s.known = true; }   // lateral: reciprocal depression in III and aVF
   if (/Diffuse ST elevation with PR depression/.test(m)) { s.ST = { a: 0.13, d: ecgN([0.45, 0.82, 0.3]) }; s.PR = 0.07; s.known = true; }   // pericarditis: concave elevation nearly everywhere, PR down, aVR the opposite
-  if (/ST depression V4–V6/.test(m)) { s.ST = { a: 0.17, d: ecgN([-0.8, -0.3, -0.35]) }; s.T.a = 0.15; s.known = true; }
+  // R6.14-04: what the reading says, and no more: lateral depression, deepest in V5 and V6, little in V3, none in II, aVR under half a millimetre
+  if (/ST depression V4–V6/.test(m)) { s.ST = { a: 0.04, d: ecgN([-0.96, 0.28, 0]), pre: { V1: -0.035, V2: -0.03, V3: -0.03, V4: -0.105, V5: -0.13, V6: -0.12 } }; s.T.a = 0.15; s.known = true; }
   if (/Nonspecific ST changes/.test(m)) { s.ST = { a: 0.05, d: ecgN([-0.8, -0.4, -0.2]) }; s.T.a = 0.1; s.known = true; }
   if (/old Q waves/.test(m)) { s.Q.unshift({ n: 'qinf', c: 0.02, w: 0.012, a: 0.5, d: ecgN([0.3, -0.95, 0]) }); C('main').d = ecgN([0.85, 0.3, -0.25]); s.T.d = ecgN([0.8, 0.1, 0.5]); s.known = true; }
   if (/New bundle branch block/.test(m)) {   // left bundle branch block: no septal q, a broad notched leftward R, discordant ST-T
-    s.Q = [{ c: 0.045, w: 0.017, a: 1.3, d: ecgN([0.8, 0.2, -0.55]) }, { c: 0.092, w: 0.016, a: 1.15, d: ecgN([0.85, 0.05, -0.5]) }];
+    s.Q = [{ c: 0.045, w: 0.017, a: 1.2, d: ecgN([0.72, 0.2, -0.66]) }, { c: 0.092, w: 0.016, a: 1.06, d: ecgN([0.78, 0.05, -0.62]) }];   // R6.14-15: the transition sits past V4 (a QS there, not a flat line)
     s.T = { a: 0.35, w: 0.06, d: ecgN([-0.75, -0.15, 0.6]) }; s.ST = { a: 0.12, d: ecgN([-0.75, -0.15, 0.6]) }; s.wide = 1; s.qEnd = 0.13; s.known = true; }
   if (/right bundle branch block/.test(m)) { s.Q.push({ c: 0.098, w: 0.014, a: 0.75, d: ecgN([-0.6, 0.05, 0.8]) }); s.qEnd = 0.125; s.T.d = ecgN([0.75, 0.55, -0.1]); s.known = true; }
   if (/S wave in I, T inversion in III/.test(m)) { s.Q.unshift({ c: 0.012, w: 0.008, a: 0.35, d: ecgN([0.87, -0.5, 0]) }); s.Q.push({ c: 0.085, w: 0.01, a: 0.45, d: ecgN([-0.95, 0.15, 0.25]) }); s.T.d = ecgN([0.95, -0.05, 0.3]); s.known = true; }
-  if (/left ventricular hypertrophy/.test(m)) { C('main').a = 2.9; C('main').d = ecgN([0.7, 0.35, -0.55]); C('late').a = 0.9; s.T.d = ecgN([-0.8, -0.2, 0.3]); s.T.a = 0.25; s.ST = { a: 0.1, d: ecgN([-0.85, -0.25, 0.2]) }; s.known = true; }
-  if (/Peaked T waves/.test(m)) { s.T.a = 1.0; s.T.w = 0.03; s.P.a = 0.05; s.P.w = 0.03; s.known = true; }
-  if (/tall R wave in aVR/.test(m)) { s.Q.push({ n: 'tca', c: 0.062, w: 0.01, a: 1.1, d: ecgN([-0.85, -0.5, 0.1]) }); s.wide = 1.42; /* with the terminal R, about 140 ms */ s.known = true; }
+  if (/left ventricular hypertrophy/.test(m)) { C('main').a = 2.3; C('main').d = ecgN([0.7, 0.35, -0.55]); C('late').a = 0.9; s.T.d = ecgN([-0.8, -0.2, 0.3]); s.T.a = 0.25; s.ST = { a: 0.04, d: ecgN([-0.9, 0.2, 0.2]) }; s.half = true; /* R6.14-12: drawn at half standard; strain in the lateral leads, aVR quiet */ s.known = true; }
+  if (/Peaked T waves/.test(m)) { s.T.a = 1.0; s.T.w = 0.042; s.T.sym = true; s.T.at = 0.115; /* R6.14-10: tented, rising straight from the J point (no long flat ST) */ s.P.a = 0.05; s.P.w = 0.03; s.known = true; }
+  if (/tall R wave in aVR/.test(m)) { s.wide = 1.2; s.Q.push({ n: 'tca', c: 0.066, w: 0.0125, a: 0.95, d: ecgN([-0.85, -0.5, 0.1]) }, { n: 'slur', c: 0.094, w: 0.0125, a: 0.42, d: ecgN([-0.85, -0.5, 0.1]) }); s.qEnd = 0.145; /* R6.14-09: a slurred terminal part carries the QRS to 140 ms */ s.known = true; }
   return s;
 }
+// how large the f waves of A-fib show in each lead: best in V1 and the inferior leads, upside down in aVR (R6.14-15); I + III = II
+const FW_LEAD = { I: 0.1, II: 0.8, III: 0.7, aVR: -0.45, aVL: -0.3, aVF: 0.75, V1: 1.2, V2: 0.6, V3: 0.35, V4: 0.3, V5: 0.3, V6: 0.3 };
 /* One lead, `secs` long, sampled every dt. */
 function ecgTrace(read, seedStr, secs, dt, hr) {
   const s = ecgSpec(read, hr), R = ecgRng(ecgHash(seedStr || read)), rr0 = 60 / s.rate;
@@ -4635,27 +4667,54 @@ function ecgTrace(read, seedStr, secs, dt, hr) {
   const pT = []; if (s.rhythm === 'chb') { let u = -0.3 * R(); while (u < secs + 1) { pT.push(u); u += 60 / s.atrial; } }
   else if (s.rhythm === 'sinus') for (const b of beats) pT.push(b + s.P.c);
   const fw = s.rhythm === 'af' ? [0, 1, 2, 3].map(() => [4 + 3 * R(), 2 * Math.PI * R(), 0.02 + 0.03 * R()]) : [];
-  const qt = Math.min(0.46, 0.40 * Math.sqrt(rr0)) + (s.wide - 1) * 0.06, tc = qt - 0.075, qEnd = s.qEnd || 0.09 * s.wide;
+  // R6.14-10: QT about 0.38 x sqrt(RR). The T wave rises over T.w and falls over 0.6 of it (2.5 widths to the baseline), so it ends at the QT.
+  const qEnd = s.qEnd || 0.09 * s.wide, tw = s.T.w * Math.max(0.7, Math.min(1.1, Math.sqrt(rr0) / 0.894)), wUp = tw, wDn = s.T.sym ? tw : tw * 0.6;   // a faster heart has a shorter T
+  const tc = s.T.at ? qEnd + s.T.at : Math.min(0.44, 0.38 * Math.sqrt(rr0)) + Math.max(0, qEnd - 0.09) - 2.5 * wDn, qt = tc + 2.5 * wDn;   // a wide QRS carries the QT out with it
+  const pre = s.ST && s.ST.pre ? Object.entries(s.ST.pre) : null;
   const N = Math.round(secs / dt), out = {}; for (const L of ECG_LEADS) out[L] = new Array(N).fill(0);
   const vec = [0, 0, 0];
   for (let i = 0; i < N; i++) {
-    const tt = i * dt; vec[0] = vec[1] = vec[2] = 0;
+    const tt = i * dt; vec[0] = vec[1] = vec[2] = 0; let stK = 0;
     const add = (d, k) => { vec[0] += d[0] * k; vec[1] += d[1] * k; vec[2] += d[2] * k; };
     for (const b of beats) { const x = tt - b; if (x < -0.05 || x > 0.75) continue;
       for (const q of s.Q) add(q.d, q.a * ecgG(x, q.c * s.wide, q.w * s.wide));
-      add(s.T.d, s.T.a * ecgG(x, tc, s.T.w));
-      if (s.ST) add(s.ST.d, s.ST.a * ecgSig((x - qEnd + 0.01) / 0.008) * ecgSig((tc + 0.05 - x) / 0.03));
+      add(s.T.d, s.T.a * ecgG(x, tc, x < tc ? wUp : wDn));
+      if (s.ST) { const k = ecgSig((x - qEnd + 0.01) / 0.008) * ecgSig((tc + 0.05 - x) / 0.03); add(s.ST.d, s.ST.a * k); stK += k; }
     }
     for (const p of pT) { const x = tt - p; if (Math.abs(x) < 0.12) add(s.P.d, s.P.a * ecgG(x, 0, s.P.w)); if (s.PR && x > 0.02 && x < 0.1) add(s.P.d, -s.PR * ecgSig((x - 0.035) / 0.006) * ecgSig((0.09 - x) / 0.006)); }   // PR depression (pericarditis)
     for (const L of ECG_LEADS) out[L][i] = ecgProj(vec, L);
-    if (fw.length) { let f = 0; for (const [hz, ph, a] of fw) f += a * Math.sin(2 * Math.PI * hz * tt + ph); for (const L of ECG_LEADS) out[L][i] += f * (L === 'V1' ? 1.2 : L === 'II' || L === 'III' || L === 'aVF' ? 0.8 : 0.35); }
+    if (pre && stK) for (const [L, a] of pre) out[L][i] += a * stK;
+    if (fw.length) { let f = 0; for (const [hz, ph, a] of fw) f += a * Math.sin(2 * Math.PI * hz * tt + ph); for (const L of ECG_LEADS) out[L][i] += f * FW_LEAD[L]; }
   }
   return { s, beats, out, dt, qt, qEnd };
 }
+/* v0.36 (R5.14-07): one line of why for each reading, shown with an ECG signed wrong (or never signed) on the summary. The first
+   pattern that matches wins; every reading in the game has one (lintEcg). */
+const ECG_WHY = [
+  [/ST elevation V1–V4/, 'ST elevation in V1 to V4, neighbouring leads over the front wall, with ST depression in the bottom leads: an anterior STEMI. Cath lab.'],
+  [/ST elevation II, III, aVF/, 'ST elevation in II, III and aVF, the bottom wall, with the mirror image in aVL: an inferior STEMI. Cath lab.'],
+  [/ST elevation I, aVL, V5–V6/, 'ST elevation in I, aVL, V5 and V6, the side wall, with the mirror image in III: a lateral STEMI. Cath lab.'],
+  [/Diffuse ST elevation with PR depression/, 'ST elevation in nearly every lead, a PR segment that dips, and no mirror image except aVR: pericarditis. No one artery fits, so not a STEMI.'],
+  [/ST depression V4–V6/, 'ST depression, not elevation, in V4 to V6: the heart is short of blood, but it is not a STEMI. The troponin decides.'],
+  [/New bundle branch block/, 'A wide QRS with ST segments that point away from it: a bundle branch block. Not a STEMI by itself.'],
+  [/right bundle branch block/, 'A wide QRS with a second R wave in V1: a right bundle branch block. No ST elevation.'],
+  [/S wave in I, T inversion in III/, 'A fast rate, an S wave in I and an upside-down T in III: the right heart is straining. No ST elevation.'],
+  [/left ventricular hypertrophy/, 'Very tall QRS complexes (drawn at half size) with ST and T pointing away from them: a thick left ventricle. Not a STEMI.'],
+  [/Peaked T waves/, 'Tall, tented T waves, a wide QRS and a slow rate: high potassium. Not a STEMI.'],
+  [/tall R wave in aVR/, 'A fast rate, a wide QRS and a tall R wave at the end of aVR: a sodium channel poisoning. Not a STEMI.'],
+  [/Irregularly irregular/, 'An irregular rhythm with no P waves: atrial fibrillation. No ST elevation.'],
+  [/P waves march through/, 'The P waves and the QRS complexes each keep their own time: complete heart block. No ST elevation.'],
+  [/old Q waves/, 'Q waves from an old heart attack, and no ST elevation now. Not a STEMI.'],
+  [/Nonspecific ST changes/, 'Small ST and T changes that fit no one artery. Not a STEMI.'],
+  [/^(Normal sinus rhythm|Sinus tachycardia|Sinus bradycardia|Sinus rhythm|Sinus tach)/, 'A regular rhythm with no ST elevation in two neighbouring leads. Not a STEMI.'],
+];
+const ecgWhy = read => { const w = ECG_WHY.find(x => x[0].test(String(read || ''))); return w ? w[1] : ''; };
 function lintEcg() {
   const reads = new Set([NORMAL.ecg, 'Sinus tachycardia, rate 120', 'Sinus bradycardia, rate 50', 'Normal sinus rhythm, rate 80']);
   for (const c of CASES) if (c.find && c.find.ecg) reads.add(c.find.ecg);
   for (const r of reads) if (!ecgSpec(r).known) throw new Error(`ECG reading with no tracing pattern: "${r}"`);
+  for (const r of reads) if (!ecgWhy(r)) throw new Error(`ECG reading with no reason line: "${r}"`);
+  for (const c of CASES) if (STEMI_CASES.has(c.k) !== /STEMI\. Cath lab\.$/.test(ecgWhy(c.find && c.find.ecg))) throw new Error(`ECG reason line disagrees with the STEMI list: ${c.k}`);
 }
 /* ---------- end of shift ---------- */
 function avgWait() {
@@ -4726,7 +4785,7 @@ function endShift(reason) {
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
     expired: S.expired + deadHere.length,   // audit R5-02: the dead who haven't left yet count too, whenever they arrived (R6.8-01)
     noTeam: S.noTeam || 0, lyticLate: S.lyticLate || 0,
-    lit: Math.round(G.lit || 0), litStage: G.litStage || 0, acc: G.mode === 'md' ? accuracy() : null, dxRight: (S.md && S.md.dxRight) || 0, dxWrong: (S.md && S.md.dxWrong) || 0, dxLog: ((S.md && S.md.dxLog) || []).slice(), litLog: (S.litLog || []).slice(), lawCalls: S.lawCalls || 0, wrongDrug: (S.md && S.md.wrongDrug) || 0,
+    lit: Math.round(G.lit || 0), litPeak: Math.round(litPeak()), litStage: G.litStage || 0, acc: G.mode === 'md' ? accuracy() : null, dxRight: (S.md && S.md.dxRight) || 0, dxWrong: (S.md && S.md.dxWrong) || 0, dxLog: ((S.md && S.md.dxLog) || []).slice(), litLog: (S.litLog || []).slice(), lawCalls: S.lawCalls || 0, wrongDrug: (S.md && S.md.wrongDrug) || 0,
     returns: S.returns + S.returnsLate, returnList: (S.returnList || []).slice(), radioLog: (S.radioLog || []).slice(), ecgLog: G.mode === 'md' ? ((S.md || {}).ecgLog || []).slice() : [], ecg: G.mode === 'md' ? { signed: (S.md || {}).ecgSigned || 0, right: (S.md || {}).ecgRight || 0, miss: (S.md || {}).ecgMiss || 0, falseCath: (S.md || {}).ecgFalse || 0, unsigned: (S.md || {}).ecgUnsigned || 0 } : null, left: active().length,
     wallAvg: walls.length ? Math.round(walls.reduce((a, b) => a + b, 0) / walls.length) : 0,
     wallMax: walls.length ? Math.round(Math.max(...walls)) : 0, wallOver: walls.filter(w => w > 30).length,
@@ -5241,6 +5300,6 @@ const RADIO_BTN = {
   miemss: { 7: ['She may refuse', 'No: transport'], 8: ['He may refuse', 'No: transport'], 10: ['Cath lab hospital', 'Closest hospital'], 14: ['Closest ED', 'Cath lab hospital'] },
 };
 for (const k of Object.keys(RADIO_PLAIN)) (SCEN[k] || []).forEach((s, i) => { const x = RADIO_PLAIN[k][i]; if (x) { s.plain = x[0]; s.pwhy = x[1]; } const b = (RADIO_BTN[k] || {})[i]; if (b) s.btn = b; });
-Object.assign(OC, { WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, detResult, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
+Object.assign(OC, { dxWhy, ecgWhy, ECG_WHY, litPeak, WATCH_WHY, settleDx, noCall, seenStars, ecgTrace, ecgSpec, ECG_LEADS, ECG_PICK, ecgSign, ecgPending, settleEcg, ecgStemi, mdScores, ordWhy, detResult, missNow, provSpeed, EXAM, ORD_WHY, FIND_PLAIN, examOf: p => (p && p.rosc ? 'A pulse came back after CPR. Intubated and on the ventilator. Watch the pressure and the oxygen.' : (p && EXAM[p.ck]) || '') + (p && p.rehab && !p.rosc ? ' Lives alone and is unsteady on their feet: not safe to go home yet.' : ''), whyOf: p => (p && ((p.crash && (CRASH[p.ck] || {}).why) || ORD_WHY[p.ck])) || '' });
 if (typeof module !== 'undefined' && module.exports) module.exports = OC;
 })(typeof window !== 'undefined' ? window : globalThis);

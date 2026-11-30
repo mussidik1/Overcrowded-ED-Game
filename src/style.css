@@ -1165,6 +1165,9 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .lit-row .warn b { color: #9A5B00; }
 .lit-row .bad b { color: #B3261E; }
 .dxmiss { margin: 4px 0; padding-left: 18px; }
+.dxmiss li { margin: 6px 0; } .dxmiss .ol-w { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; }   /* v0.36: why, under each diagnosis to review */
+.ecg-rev { margin-top: 6px; max-width: 520px; border: 1px solid #e3b3b3; border-radius: 6px; overflow: hidden; }   /* v0.36: the tracing beside an ECG to review */
+.ecg-std { font-weight: 500; }
 .lsn-sys { margin-top: 10px; }
 
 /* v0.28.1: the evidence beside the diagnosis question; Sign stays in reach */

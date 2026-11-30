@@ -305,6 +305,12 @@ function focusMgr() {
     if (!U.focOpen) U.focRet = (open === 'modal' && U.focRet0) || (a && a !== document.body && !box.contains(a) ? a : null);
     if (open === 'sheet' && U.kbd && box && !box.contains(a)) { const f = focusables(box)[0]; if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* a nicety */ } }
   } else if (U.focRet && U.focRet.isConnected && !document.querySelector('#modalWrap:not([hidden]), #sheetWrap:not([hidden])')) { try { U.focRet.focus({ preventScroll: true }); } catch (e) { /* a nicety */ } U.focRet = null; }
+  else if (U.focOpen === 'modal' && U.scene === 'game' && !crashed && (!document.activeElement || document.activeElement === document.body) && !document.querySelector('#sheetWrap:not([hidden])')) {
+    // F-142 (R4.13-16): a card with no opener (the first-shift card, a decision card) closed: the keyboard's place goes to Next, or the menu button, not the page
+    const f = [$('#needBtn'), $('#btnPause')].find(x => x && !x.hidden && !x.disabled && x.getClientRects().length);
+    if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* a nicety */ }
+    U.focRet = null;
+  }
   U.focOpen = open;
 }
 function render() {
@@ -431,7 +437,7 @@ function renderObjs(G) {
   if (G.region.susp > t) it.push(`<span class="ob bad">Region: no capacity alerts · <span data-cd="${G.region.susp}"></span></span>`);
   if (G.mods.noReport > t) it.push(`<span class="ob bad">Floors not taking report · <span data-cd="${G.mods.noReport}"></span></span>`);
   if (G.obsUnit.filled >= G.obsUnit.cap) it.push('<span class="ob warn">Obs unit full</span>');
-  if (G.mode === 'md' && !G.train) { const L = Math.round(G.lit || 0); it.push(`<span class="ob ${L >= 50 ? 'bad' : L >= 25 ? 'warn' : 'acc'}">Legal risk ${L}%${L >= 50 ? ' · PIP' : L >= 40 ? ' · peer review' : ''}</span>`); }
+  if (G.mode === 'md' && !G.train) { const L = Math.round(G.lit || 0); const P = Math.round(Math.max(G.litPeak || 0, G.lit || 0)); it.push(`<span class="ob ${L >= 50 ? 'bad' : L >= 25 ? 'warn' : 'acc'}">Legal risk ${L}%${P > L ? ` (peak ${P}%)` : ''}${L >= 50 ? ' · PIP' : L >= 40 ? ' · peer review' : ''}</span>`); }
   if (G.beds) { const full = G.beds.icu.used >= E.UNITS.icu.cap, w = E.bedWait('icu'); it.push(`<button type="button" class="ob ${full ? 'warn' : 'beds'}" data-act="bedsOpen">Beds: ICU ${G.beds.icu.used}/${E.UNITS.icu.cap}${w ? ` · ${w} waiting` : ''}</button>`); }
   if (U.view === 'map' && E.active().some(p => p.iftLevel === 'air' && ((p.dsp === 'iftwait' && p.due - t <= 3 && !p.airAbort) || p.dsp === 'iftreport'))) it.push('<button type="button" class="ob heli" data-act="watchPad">Helicopter on the pad · watch</button>');
   if (G.wx && G.wx !== 'clear') it.push(`<span class="ob wx">${esc(E.WX[G.wx].name)}${E.wxGrounded() ? ' · no flights' : ''}</span>`);
@@ -610,11 +616,13 @@ function nextStep(p, r, G) {
   return { t: 'Wrapping up', c: 'n-wait', i: 'wait' };
 }
 function tagsHTML(p) {
-  const keys = p.wk.slice(); if (p.work.ecg && !keys.includes('ecg')) keys.unshift('ecg');
+  let keys = p.wk.slice(); if (p.work.ecg && !keys.includes('ecg')) keys.unshift('ecg');
+  const unwritten = MD() && p.ev !== 'done' && !p.arrest;   // F-140: before a doctor has written orders, the attending sees only the work that exists, not the case's workup (as on the card)
+  if (unwritten) keys = keys.filter(k => p.work[k]);
   const out = keys.map(k => { const w = p.work[k]; const s = !w ? 'pend' : w.st === 'todo' ? 'todo' : w.st === 'done' ? 'done' : 'run'; return `<i class="tg ${s}">${E.WORK[k].label}</i>`; });
   if (p.lang && p.loc === 'room') out.unshift(`<i class="tg ${p.interp === 'on' ? 'lgo' : p.interp === 'req' ? 'lgr' : 'lgx'}" title="${esc(E.LANGS[p.lang])}">${p.lang.toUpperCase()}</i>`);
   const grp = (pred, lbl) => {
-    const ks = p.tr.filter(pred); if (!ks.length) return;
+    const ks = p.tr.filter(pred).filter(k => !unwritten || p.treat[k]); if (!ks.length) return;
     const its = ks.map(k => p.treat[k]);
     const s = its.every(i => i && i.st === 'done') ? 'done' : its.some(i => i && i.st === 'verify') ? 'ver' : its.some(i => i && i.st !== 'wait') ? 'run' : 'pend';
     out.push(`<i class="tg ${s}">${lbl}</i>`);
@@ -988,7 +996,7 @@ function ptSheet(G, p) {
   else if (p.bleed === 'prbc' && (!MD() || p.treat.blood)) kv.push(['Blood', p.treat.blood && p.treat.blood.st === 'done' ? 'Transfusion given' : MD() ? 'Transfusion ordered' : 'Needs a transfusion']);   // the attending decides that for themselves
   if (p.ret) kv.push(['Return', 'Seen here earlier today and back sicker']);
   if (p.gray && p.ev === 'done' && p.dxK) {   // QA5-5: a troponin that wasn't drawn isn't shown as normal; a HEART score needs one
-    const trop = tropIn(p), heart = p.gray.short === 'HEART', parts = (p.gray.parts || []).map(x => (trop ? x : x.replace('blood pressure and troponin normal (0)', 'blood pressure normal; no troponin drawn, counted as not raised (0)').replace('troponin normal (0)', 'troponin not drawn yet')));
+    const trop = tropIn(p), heart = p.gray.short === 'HEART', parts = (p.gray.parts || []).map(x => (trop ? x : x.replace('troponin normal (0)', heart ? 'troponin not drawn yet' : 'no troponin drawn, counted as not raised (0)')));
     kv.push(['Risk', heart && !trop ? `${esc(p.gray.tool)}: needs a troponin<small> (${parts.map(esc).join(', ')})</small>` : `${esc(p.gray.tool)} ${p.gray.score} · ${esc(p.gray.band)} risk${parts.length ? `<small> (${parts.map(esc).join(', ')})</small>` : ''}`]);
   }   // the parts, so the number can be checked (Phase 3, R6-16)
   if (['room', 'waiting', 'wall', 'triage'].includes(p.loc)) { const px = Math.round(Math.max(0, Math.min(100, p.px))); kv.push(['Experience', `<span class="pxv ${px >= 70 ? 'ok' : px >= 45 ? 'warn' : 'bad'}">${px}%</span> · ${p.lastUpdate != null ? (G.t - p.lastUpdate < 1 ? 'updated just now' : `updated <span data-el="${p.lastUpdate}"></span> ago`) : 'no update yet'}${PLAIN() ? '<small class="dxp">how they feel about the visit; an update raises it</small>' : ''}`]); }
@@ -1146,21 +1154,24 @@ function openViewer(pid, d) {
   document.body.appendChild(v); U.viewer = { pid, d };
 }
 /* v0.34: the 12-lead, drawn on ECG paper. 25 mm/s and 10 mm/mV, four columns of three leads (2.5 s each), a lead II rhythm strip
-   (10 s), and a 1 mV calibration pulse at the start of each row. Units are millimetres; the SVG scales to the screen. */
+   (10 s), and a 1 mV calibration pulse (5 mm wide: 0.2 s) at the start of each row. Units are millimetres; the SVG scales to the screen.
+   v0.36 (R6.14-12): a high-voltage tracing (left ventricular hypertrophy) is drawn at half standard, 5 mm/mV, as a machine does, with
+   a 5 mm calibration pulse and the gain printed on the paper, so the deep S waves stay in their own rows. */
 const ECG_CACHE = new Map();
 function ecgSVG(read, seed, cls, hr) {
   const key = read + '|' + seed + '|' + (hr || '');
   let body = ECG_CACHE.get(key);
   if (!body) {
-    const T = E.ecgTrace(read, seed, 10, 0.004, hr), out = T.out, dt = T.dt, X0 = 7, rows = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']], Y = [22, 52, 82, 114];
-    const pts = (L, t0, t1, y) => { const a = []; for (let i = Math.round(t0 / dt); i < Math.round(t1 / dt); i++) a.push(`${(X0 + i * dt * 25).toFixed(1)},${(y - out[L][i] * 10).toFixed(2)}`); return a.join(' '); };
-    const cal = y => `M1,${y} h2 v-10 h4 v10 h0`;
+    const T = E.ecgTrace(read, seed, 10, 0.004, hr), out = T.out, dt = T.dt, X0 = 7, rows = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']], Y = [22, 52, 82, 114], mm = T.s.half ? 5 : 10;
+    const pts = (L, t0, t1, y) => { const a = []; for (let i = Math.round(t0 / dt); i < Math.round(t1 / dt); i++) a.push(`${(X0 + i * dt * 25).toFixed(1)},${(y - out[L][i] * mm).toFixed(2)}`); return a.join(' '); };
+    const cal = y => `M1,${y} h1 v-${mm} h5 v${mm}`;
     let g = '';
     rows.forEach((r, ri) => {
       g += `<path class="ecg-cal" d="${cal(Y[ri])}"/>`;
       r.forEach((L, ci) => { g += `<polyline class="ecg-l" points="${pts(L, ci * 2.5, ci * 2.5 + 2.5, Y[ri])}"/><text class="ecg-t" x="${X0 + ci * 62.5 + (ci ? 1.2 : 2.6)}" y="${Y[ri] - 9}">${L}</text>`; if (ci) g += `<path class="ecg-sep" d="M${X0 + ci * 62.5},${Y[ri] - 3} v6"/>`; });
     });
     g += `<path class="ecg-cal" d="${cal(Y[3])}"/><polyline class="ecg-l" points="${pts('II', 0, 10, Y[3])}"/><text class="ecg-t" x="${X0 + 2.6}" y="${Y[3] - 9}">II</text>`;
+    if (T.s.half) g += `<text class="ecg-t ecg-std" x="${X0 + 2.6}" y="126.4">5 mm/mV (half standard)</text>`;
     body = g; ECG_CACHE.set(key, body); if (ECG_CACHE.size > 40) ECG_CACHE.delete(ECG_CACHE.keys().next().value);
   }
   const pid = 'ecgg' + (ecgSVG.n = (ecgSVG.n || 0) + 1);
@@ -1188,7 +1199,7 @@ function openEcg(pid, i) {
   const sign = MD() && !(E.G && E.G.train), e = i >= 0 ? (p.ecgs || [])[i] : null, read = e ? e.read : p.find.ecg; if (!read) return;
   closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '12-lead ECG');
   const cap = sign ? (e && e.pick ? `Signed: ${esc(E.ECG_PICK[e.pick])}` : 'Requires Physician Signature') : esc(read);
-  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big', e ? e.hr : p.ecgHr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, 10 mm/mV</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big', e ? e.hr : p.ecgHr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, ${E.ecgSpec(read, e ? e.hr : p.ecgHr).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
   v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); const b = ev.target.closest('[data-act="ecgSign"]'); if (b) { ev.stopPropagation(); ACT.ecgSign(b.dataset.arg); closeViewer(); render(); } });
   document.body.appendChild(v); U.viewer = { pid, ecg: i }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0;
 }
@@ -1529,7 +1540,7 @@ const GLOSS = [
     ['Disposition', 'Where the patient goes next: home, observation, admitted, or transferred.'],
     ['Discharge', 'Sending the patient home.'],
     ['Consult', 'Calling a specialist to see the patient. About one consulted patient in five needs a second service: a broken hip in an older patient gets orthopedics and the hospitalist.'],
-    ['Clinical accuracy', 'The attending’s share of right calls: diagnoses named right and orders right, against everything called and ordered.'],
+    ['Orders and diagnoses right', 'The attending’s share of right calls: diagnoses named right and orders right, against everything called and ordered. It is not the Clinical score.'],
     ['Legal risk', 'How exposed you are after today’s misses. Harm and missed must-not-miss diagnoses count most. 25%: the administrator calls. 40%: peer review. 50%: a performance improvement plan, and lawyers call. 75%: the group lets you go.'],
     ['Peer review', 'Colleagues read a doctor’s charts and decide if the care met the standard.'],
     ['PIP', 'Performance improvement plan: closer review of your charts, with goals to meet.'],
@@ -1640,14 +1651,14 @@ function helpMD() {
 <li><b>Transfers.</b> Pick a hospital that has what they need, call it to accept, pick the transport, and give the crew report. No ICU bed here? An ICU patient can’t stay: transfer them.</li>
 <li><b>Help from upstairs.</b> Hard airway: anesthesia. Shock: critical care. Call them before the procedure, not after.</li>
 <li><b>Orders sit in menus.</b> Tap Labs, Imaging, Medications, Resuscitation drugs, and the rest to open them. Medications open into drug classes. Pick the drug: the wrong one doesn’t count and the patient stays untreated.</li>
-<li><b>You make the diagnosis.</b> When results are back, pick it from four. A miss costs <b>accuracy</b> and adds <b>legal risk</b>: 25% brings a call from the administrator, 40% peer review, 50% a PIP and lawyers calling (send them to risk management), 75% and you’re fired.</li>
+<li><b>You make the diagnosis.</b> When results are back, pick it from four. A miss counts in <b>Diagnoses</b> and adds <b>legal risk</b>: 25% brings a call from the administrator, 40% peer review, 50% a PIP and lawyers calling (send them to risk management), 75% and you’re fired.</li>
 <li><b>Radio orders.</b> Some crews ask for a dose or an order, not a yes or no. Pick the drug, dose, and route.</li>
 <li><b>Admit by phone.</b> For a straightforward medical admission, admit to the hospitalist by phone instead of waiting for them to come down. Some patients need a second consult; the card says so.</li>
 <li><b>Bedside tests.</b> A fingerstick glucose or urine dip reads in a minute and works when the lab is down. Check the sugar early on every stroke.</li>
-<li><b>Sign the ECGs.</b> Every ECG in the department comes to you as a tracing marked <b>Requires Physician Signature</b>. Read it and sign: <b>STEMI</b> (activates the cath lab), <b>No STEMI</b>, or for an ECG the ambulance sends ahead, <b>Repeat ECG on Arrival</b>. Whether you were right shows when the patient leaves.</li>
+<li><b>Sign the ECGs.</b> Every ECG in the department comes to you as a tracing marked <b>Requires Physician Signature</b>. Read it and sign within <b>10 minutes</b>: <b>STEMI</b> (activates the cath lab), <b>No STEMI</b>, or for an ECG the ambulance sends ahead, <b>Repeat ECG on Arrival</b>. A signature gets no verdict during the shift (cardiology stands down a cath lab called for no STEMI). The <b>shift summary</b> lists each ECG you got wrong, with the reading and why.</li>
 <li><b>Answer the radio.</b> Tap Answer, read the call, approve or deny. Only you can.</li>
 <li><b>Alerts.</b> Time goals: ECG in 10, CT in 25, needle in 60, balloon in 90.</li>
-<li><b>Your scores.</b> Your own calls: Clinical (your own patients), Diagnoses (called; how many were right shows at the end; one left uncalled is a miss), Radio (medical-direction calls answered right) and Legal (100 minus legal risk). The department's Patients, Admin and Staff show on your summary as context. <b>Seeing patients is the job:</b> the stars are capped by how many you saw (30, 24, 18 on a shift; 5, 4, 3 in the Rush). The meter counts patients waiting on a next step.</li>
+<li><b>Your scores.</b> Your own calls: Clinical (your own patients), Diagnoses (called; how many were right shows at the end; one left uncalled is a miss), Radio (medical-direction calls answered right) and Legal (100 minus the <b>highest</b> your legal risk reached: clean time lowers the risk, not the grade). Each mistake counts in one of them: the call in Diagnoses; orders, ECGs and the disposition in Clinical. The stars come from the <b>average</b> of the four. The department's Patients, Admin and Staff show on your summary as context. <b>Seeing patients is the job:</b> the stars are capped by how many you saw (30, 24, 18 on a shift; 5, 4, 3 in the Rush). The meter counts patients waiting on a next step.</li>
 </ol>`;
 }
 function renderSheet(G) {
@@ -2144,7 +2155,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.34.0'];   // v0.35.0 replaces v0.34.0 on the live site
+const PAST_V = ['0.35.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -3272,10 +3283,10 @@ function realTxt(R) {
 }
 function reportHTML(R, ledger, at) {
   const L = E.LEVELS[R.level], led = ledger || g().ledger;
-  const LED = { ecg: 'ECGs you signed', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
+  const LED = { ecg: 'ECGs you signed', dx: 'Diagnoses you called', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
   const rows = Object.entries(led).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${LED[k] || k}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${Math.round(v)}</td></tr>`).join('');
   const t = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' ? 'Attending shift summary' : 'Shift summary'}</h2>${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}. Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
+  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' ? 'Attending shift summary' : 'Shift summary'}</h2>${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
 <p class="rep-meta">${R.mode === 'md' ? 'Attending' : 'Charge nurse'} · ${esc(L.name)}${R.scen && R.scen !== 'none' ? ' · ' + esc(E.SCENS[R.scen].name) : ''} · ${new Date(at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · Name: <span class="rep-name">&nbsp;</span></p>${R.code || R.realSec ? `<p class="rep-meta rep-class">${R.code ? `Class code <b>${esc(R.code)}</b>` : ''}${R.code && R.realSec ? ' · ' : ''}${R.realSec ? esc(realTxt(R).replace(/^played/, 'Played')) : ''}${R.bedFirst ? ` · ${R.bedFirst} bedded before registration` : ''}</p>` : ''}
 <p class="rep-note">A teaching game, not clinical guidance. No licensed clinician has reviewed its clinical content yet.</p>
 ${cbSendHTML(R, at)}${mmHTML(R)}${mdReportHTML(R, t)}
@@ -3299,28 +3310,33 @@ const SC_TAGS = { clinical: ['md', 'ecg', 'orders', 'harm', 'dispo', 'gray', 'bl
 /* v0.28: the attending's accuracy, legal risk, and the diagnoses missed. */
 function litHTML(R) {
   if (R.mode !== 'md' || R.acc == null) return '';
-  const L = R.lit || 0, ST = ['No action', 'Call from administration', 'Peer review', 'Performance improvement plan'];
+  const L = R.litPeak != null ? Math.max(R.litPeak, R.lit || 0) : R.lit || 0, ST = ['No action', 'Call from administration', 'Peer review', 'Performance improvement plan'];   // v0.36: the graded number is the shift's peak
   // the stage the player reached in the shift, not the number: risk added at the end has no call (audit R5.9-03)
   const stage = R.fail === 'fired' ? 'Fired' : R.litStage != null ? ST[Math.min(3, R.litStage)] : L >= 75 ? 'Fired' : L >= 50 ? ST[3] : L >= 40 ? ST[2] : L >= 25 ? ST[1] : ST[0];
-  const miss = (R.dxLog || []).map(d => `<li><b>${esc(d.name)}</b>: ${d.said === 'no diagnosis called' ? 'no diagnosis called' : `you called ${esc(d.said)}`}. It was <b>${esc(d.dx)}</b>${d.must ? ' (must not miss)' : ''}.</li>`).join('');
-  return `<div class="litbox"><div class="lit-row"><div><b>${R.acc}%</b><small>Clinical accuracy</small></div><div><b>${R.dxRight} of ${R.dxRight + R.dxWrong}</b><small>Diagnoses right</small></div><div class="${L >= 50 ? 'bad' : L >= 25 ? 'warn' : ''}"><b>${L}%</b><small>Legal risk · ${stage}</small></div></div>${miss ? `<h4>Diagnoses to review</h4><ul class="dxmiss">${miss}</ul>` : ''}${(R.litLog || []).length ? `<details><summary>What raised your legal risk</summary><ul>${R.litLog.map(x => `<li>+${x.n}: ${esc(x.why)}</li>`).join('')}</ul></details>` : ''}${R.lawCalls ? `<p class="hint">Lawyers called ${R.lawCalls} time${R.lawCalls > 1 ? 's' : ''}.</p>` : ''}</div>`;
+  // v0.36 (R5.13-10): each one with the finding that made the diagnosis, and the diagnosis in plain words
+  const lc = t => (t && !/[A-Z]/.test(t.charAt(1)) ? t.charAt(0).toLowerCase() + t.slice(1) : t), dot = t => (/[.!?]$/.test(t) ? t : t + '.');
+  const dxWhy = d => (d.find ? `<span class="ol-w"><b>${esc(d.key || 'Finding')}:</b> ${esc(dot(d.find))}${PLAIN() && E.FIND_PLAIN[d.find] ? ` (${esc(E.FIND_PLAIN[d.find])}.)` : ''}${d.plain ? ` <b>${esc(d.dx)}:</b> ${esc(dot(lc(d.plain)))}` : ''}</span>` : '');
+  const miss = (R.dxLog || []).map(d => `<li><b>${esc(d.name)}</b>: ${d.said === 'no diagnosis called' ? 'no diagnosis called' : `you called ${esc(d.said)}`}. It was <b>${esc(d.dx)}</b>${d.must ? ' (must not miss)' : ''}.${dxWhy(d)}</li>`).join('');
+  return `<div class="litbox"><div class="lit-row"><div><b>${R.acc}%</b><small>Orders and diagnoses right</small></div><div><b>${R.dxRight} of ${R.dxRight + R.dxWrong}</b><small>Diagnoses right</small></div><div class="${L >= 50 ? 'bad' : L >= 25 ? 'warn' : ''}"><b>${L}%</b><small>Legal risk at its peak · ${stage}</small></div></div>${miss ? `<h4>Diagnoses to review</h4><ul class="dxmiss">${miss}</ul>` : ''}${(R.litLog || []).length ? `<details><summary>What raised your legal risk</summary><ul>${R.litLog.map(x => `<li>+${x.n}: ${esc(x.why)}</li>`).join('')}</ul></details>` : ''}${R.lawCalls ? `<p class="hint">Lawyers called ${R.lawCalls} time${R.lawCalls > 1 ? 's' : ''}.</p>` : ''}</div>`;
 }
 function scoreCardsHTML(R, led, LED) {
   if (!R.sc) return '';
   const st = v => '★'.repeat(E.scoreStars(v)) + '☆'.repeat(3 - E.scoreStars(v));
-  const why = (c, own) => { const e = Object.entries(led).filter(([k, v]) => SC_TAGS[c].includes(k) && !(own && ['box', 'boxn'].includes(k)) && Math.abs(v) >= 1); /* R4.13-03: the Box isn't in the attending's own Clinical */ const lo = e.filter(x => x[1] < 0).sort((a, b) => a[1] - b[1])[0], hi = e.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
-    return `${hi ? `<small>Best: ${(LED[hi[0]] || hi[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}${lo ? `<small class="neg">Hurt most: ${(LED[lo[0]] || lo[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}`; };
+  // F-139: "Best" shows only on a score that earned a star (an idle shift's goals the computer met are not the player's best work);
+  // a part that is not graded lists nothing (R5.13-09)
+  const why = (c, own, v) => { if (v == null) return ''; const e = Object.entries(led).filter(([k, v]) => SC_TAGS[c].includes(k) && !(own && ['box', 'boxn'].includes(k)) && Math.abs(v) >= 1); /* R4.13-03: the Box isn't in the attending's own Clinical */ const lo = e.filter(x => x[1] < 0).sort((a, b) => a[1] - b[1])[0], hi = e.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+    return `${hi && E.scoreStars(v) > 0 ? `<small>Best: ${(LED[hi[0]] || hi[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}${lo ? `<small class="neg">Hurt most: ${(LED[lo[0]] || lo[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}`; };
   const card = (name, v, extra) => `<div class="scard ${v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'}"><span>${name}</span><b>${v == null ? '—' : v + '%'}</b>${v == null ? '<i>not graded</i>' : `<i aria-label="${E.scoreStars(v)} of 3 stars">${st(v)}</i>`}${extra || ''}</div>`;
-  const dept = `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical'))}${card('Admin', R.sc.admin, why('admin'))}${card('Staff', R.sc.staff, '')}</div>`;
-  const sh = R.stars | 0, shift = `<p class="shift-stars"><b>This shift: <span aria-label="${sh} of 3 stars">${'★'.repeat(sh)}${'☆'.repeat(3 - sh)}</span></b> ${R.pace && R.pace.stars === sh && sh < 3 ? 'capped by your pace (below)' : R.seenCap && R.seenCap.stars === sh && sh < 3 ? 'capped by the patients you saw (below)' : R.mode === 'md' ? 'from your own scores below' : 'from the four scores below'}</p>`;   // R4.13-04
+  const dept = `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical', false, R.sc.clinical))}${card('Admin', R.sc.admin, why('admin', false, R.sc.admin))}${card('Staff', R.sc.staff, '')}</div>`;
+  const sh = R.stars | 0, shift = `<p class="shift-stars"><b>This shift: <span aria-label="${sh} of 3 stars">${'★'.repeat(sh)}${'☆'.repeat(3 - sh)}</span></b> ${R.pace && R.pace.stars === sh && sh < 3 ? 'capped by your pace (below)' : R.seenCap && R.seenCap.stars === sh && sh < 3 ? 'capped by the patients you saw (below)' : R.mode === 'md' ? `from the average of your own scores below (${R.avg | 0})` : 'from the four scores below'}</p>`;   // R4.13-04
   if (R.mode === 'md' && R.own) {   // Phase 6 (R5-03): the attending's stars come from the attending's own four; the department's are context
     const o = R.own, B = R.boxC || {};
     const sn = R.seenCap ? `<p class="hint pace"><b>Patients you saw:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';   // round 13: the workload cap
-    return shift + sn + `<div class="scards">${card('Clinical', o.clinical, `<small>Your own patients</small>${why('clinical', true)}`)}${card('Diagnoses', o.dx, `<small>${R.dxRight} of ${R.dxRight + R.dxWrong} right</small>`)}${card('Radio calls', o.radio, `<small>${B.right || 0} of ${(B.right || 0) + (B.wrong || 0) + (B.miss || 0)} right</small>`)}${card('Legal', o.legal, `<small>Legal risk ${R.lit}%</small>`)}</div>`
+    return shift + sn + `<div class="scards">${card('Clinical', o.clinical, o.clinical == null ? '' : `<small>Your orders, ECGs and dispositions</small>${why('clinical', true, o.clinical)}`)}${card('Diagnoses', o.dx, o.dx == null ? '' : `<small>${R.dxRight} of ${R.dxRight + R.dxWrong} right</small>`)}${card('Radio calls', o.radio, o.radio == null ? '' : `<small>${B.right || 0} of ${(B.right || 0) + (B.wrong || 0) + (B.miss || 0)} right</small>`)}${card('Legal', o.legal, `<small>Legal risk peaked at ${R.litPeak != null ? R.litPeak : R.lit}%</small>`)}</div>`
       + `<details class="dept"><summary>The department today (not your grade)</summary>${dept}</details>`;
   }
   const pace = R.pace ? `<p class="hint pace"><b>Rush pace:</b> ${R.pace.wait | 0} min from the door to a provider, on average. ★★★ needs ${R.pace.lim[0] | 0} or under, ★★ ${R.pace.lim[1] | 0}, ★ ${R.pace.lim[2] | 0}. In the Rush, the shift’s stars can’t beat your pace.</p>` : '';
-  return shift + pace + `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical'))}${card('Admin', R.sc.admin, why('admin'))}${card('Staff', R.sc.staff, `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`)}</div>`;
+  return shift + pace + `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical', false, R.sc.clinical))}${card('Admin', R.sc.admin, why('admin', false, R.sc.admin))}${card('Staff', R.sc.staff, `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`)}</div>`;
 }
 /* What each star takes, and how far the next one is. */
 /* Orders the attending missed or did not need, patient by patient, with the reason. */
@@ -3330,11 +3346,11 @@ function ordLogHTML(m) {
   return `<h4>Orders to review</h4><ul class="ordlog">${L.slice(0, Math.max(12, bad.length)).map(x => `<li><b>${esc(x.name)}</b> · ${esc(x.dx || '')}${x.miss.length ? `<span class="ol-m">Missed: ${esc(x.miss.join(', '))}</span>` : ''}${(x.unsafe || []).length ? `<span class="ol-m">Can hurt them: ${esc(x.unsafe.join('; '))}</span>` : ''}${x.extra.length ? `<span class="ol-x">Not needed: ${esc(x.extra.join(', '))}</span>` : ''}${x.fine && x.fine.length ? `<span class="ol-f">Also reasonable: ${esc(x.fine.join(', '))}</span>` : ''}${x.why ? `<span class="ol-w">${esc(x.why)}</span>` : ''}</li>`).join('')}</ul>${L.length > 12 ? `<p class="hint">And ${L.length - 12} more.</p>` : ''}`;
 }
 /* Radio calls the attending got wrong or let ring out, with the plain reason. */
-function ecgLogHTML(R) {   // v0.34: the ECGs signed wrong or never signed, with the reading, after the shift
+function ecgLogHTML(R) {   // v0.34: the ECGs signed wrong or never signed, with the reading, after the shift; v0.36 (R5.14-07): the tracing and one line of why
   const q = R.ecg; if (!q || !q.signed && !q.unsigned) return '';
   const L = (R.ecgLog || []).slice(0, 8);
   return `<h4>ECGs you signed</h4><p class="hint">${q.right | 0} of ${(q.signed | 0) + (q.unsigned | 0)} right${q.falseCath ? `; ${q.falseCath | 0} cath lab activation${q.falseCath === 1 ? '' : 's'} for no STEMI` : ''}${q.unsigned ? `; ${q.unsigned | 0} never signed` : ''}.</p>`
-    + (L.length ? `<ul class="ordlog">${L.map(x => `<li><b>${esc(x.name)}</b>: ${x.pick ? `you signed ${esc(E.ECG_PICK[x.pick])}` : 'never signed'}<span class="ol-w">The reading: ${esc(x.read)}</span></li>`).join('')}</ul>` : '');
+    + (L.length ? `<ul class="ordlog ecglog">${L.map((x, i) => `<li><b>${esc(x.name)}</b>: ${x.pick ? `you signed ${esc(E.ECG_PICK[x.pick])}` : 'never signed'}<span class="ol-w">The reading: ${esc(x.read)}.${E.ecgWhy(x.read) ? ' ' + esc(E.ecgWhy(x.read)) : ''}</span>${i < 4 ? `<span class="ecg-rev">${ecgSVG(x.read, 'rev|' + x.name, '', x.hr)}</span>` : ''}</li>`).join('')}</ul><p class="hint">Sign within 10 minutes: a right read signed later earns nothing.</p>` : '');
 }
 function radioLogHTML(R) {
   const L = (R.radioLog || []); if (!L.length) return '';
@@ -3362,15 +3378,29 @@ function metricsHTML(R, t) {
 ${R.mode === 'md' ? '' : `<h4>Patient experience</h4><table>${t('Experience score', R.px == null ? '—' : R.px + '%')}${t('Complaints', R.complaints)}${t('Updates you gave', R.updates)}${t('Minutes in hallway beds', R.hallMins)}</table>
 <h4>Judgment calls</h4><table>${t('Gray-zone calls (right / defensible / too cautious / too bold)', gn ? `${gr.right} / ${gr.ok} / ${gr.over} / ${gr.under}` : '—')}${t('Went to observation', R.obs)}${t('Under-triaged / caught before harm', `${R.underTriage} / ${R.underCaught}`)}${t('Missed diagnoses from long provider lines', R.missedDx)}${t('Attending co-signs', R.cosign)}${t('Intubations (without an RT)', `${R.intub} (${R.intubNoRT})`)}${t('Moves to chairs', R.chairMoves)}${t('Full-capacity protocol', R.fcp)}${t('Regional diversion suspensions', R.suspended)}</table>`}`;
 }
-/* Phase 6 (the owner's decision): a career rank per role, from the stars earned across shifts. On this device only. A full shift's star
-   counts 2 points, a Rush star 1 (it is a sixth as long). The thresholds are in points. */
+/* Phase 6 (the owner's decision): a career rank per role, from the stars earned across shifts. On this device only.
+   v0.36 (R5.13-07): the level weights the points. A star is worth 3 points on Quiet Tuesday, 6 on Manic Monday and 9 on Full Moon
+   Friday (x1, x2, x3). A Rush star is worth 1: the Rush is a sixth of a Manic Monday, so a minute of play earns the same on both.
+   A shift with no patients seen (the attending) or none who left through the player's work (the charge nurse) earns nothing.
+   The thresholds are in points: three times the v0.33 ones, and a stored v1 record is carried over at three times its points. */
 const RANKS = {
   rn: ['New grad', 'Staff nurse', 'Preceptor', 'Relief charge', 'Charge nurse', 'Nurse manager', 'Director of emergency nursing'],
   md: ['Intern', 'Resident', 'Senior resident', 'Chief resident', 'Attending', 'Associate director', 'Department chair'],
 };
-const RANK_AT = [0, 6, 16, 30, 50, 80, 120];
+const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
+const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9 };   // points per star
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
-function career() { try { const c = JSON.parse(store('oc-career') || 'null'); if (c && c.v === 1 && careerPart(c.rn) && careerPart(c.md) && Number.isFinite(c.last || 0)) return c; } catch (e) { /* a broken record starts again */ } return { v: 1, rn: { pts: 0, n: 0 }, md: { pts: 0, n: 0 }, last: 0 }; }
+function career() {
+  try {
+    const c = JSON.parse(store('oc-career') || 'null');
+    if (c && (c.v === 1 || c.v === 2) && careerPart(c.rn) && careerPart(c.md) && Number.isFinite(c.last || 0)) {
+      if (c.v === 1) { c.rn.pts *= 3; c.md.pts *= 3; c.v = 2; }   // the v0.33 scale: the same rank on the new one
+      return c;
+    }
+  } catch (e) { /* a broken record starts again */ }
+  return { v: 2, rn: { pts: 0, n: 0 }, md: { pts: 0, n: 0 }, last: 0 };
+}
+const careerWorked = R => (R.mode === 'md' ? !!(R.md && R.md.seen) : (R.dc | 0) + (R.adm | 0) + (R.proc | 0) + (R.tx | 0) + (R.pitDc | 0) > 0);
 function rankOf(mode, pts) {
   let i = 0; while (i + 1 < RANK_AT.length && pts >= RANK_AT[i + 1]) i++;
   const L = RANKS[mode === 'md' ? 'md' : 'rn'];
@@ -3380,10 +3410,10 @@ function rankOf(mode, pts) {
 function careerAdd(R, at) {
   if (!R || R.level === 'train' || !E.LEVELS[R.level]) return null;
   const c = career(), m = R.mode === 'md' ? 'md' : 'rn'; if (c.last && c.last >= at) return null;
-  const before = rankOf(m, c[m].pts), gain = (R.stars | 0) * (R.level === 'rush' ? 1 : 2);
+  const before = rankOf(m, c[m].pts), gain = careerWorked(R) ? (R.stars | 0) * (RANK_PTS[R.level] || 0) : 0;
   c[m].pts += gain; c[m].n++; c.last = at; store('oc-career', JSON.stringify(c));
   const after = rankOf(m, c[m].pts);
-  return { gain, rank: after, up: after.i > before.i };
+  return { gain, rank: after, up: after.i > before.i, idle: !careerWorked(R) };
 }
 function rankLine(mode) {
   const c = career(), m = mode === 'md' ? 'md' : 'rn', r = rankOf(m, c[m].pts);
@@ -3574,8 +3604,9 @@ function gate(go) {
       + `<p class="gate-msg${bad ? ' bad' : ''}" role="status">${esc(msg || '')}</p></div>`;
     const p = el.querySelector('#gateP'); try { p.focus(); } catch (e) { /* no focus on some phones */ }
     el.querySelector('#gateF').addEventListener('submit', ev => {
-      ev.preventDefault(); const v = p.value.trim(); if (!v) return;
-      el.querySelector('.gate-msg').textContent = 'Checking…';
+      ev.preventDefault(); const v = p.value.trim(), m = el.querySelector('.gate-msg');
+      if (!v) { m.textContent = 'Enter the password.'; m.classList.add('bad'); try { p.focus(); } catch (e) { /* no focus on some phones */ } return; }   // F-144: an empty try doesn't leave the last error showing
+      m.classList.remove('bad'); m.textContent = 'Checking…';
       cbFetch('/rest/v1/rpc/cb_gate_check', { p: v }).then(ok => { if (ok === true) { store('oc-gate', v); open(); } else form('That password isn’t right.', true); })
         .catch(() => form('Can’t reach the server. Check the connection and try again.', true));
     });
