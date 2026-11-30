@@ -70,7 +70,7 @@ function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-const FONT = (px, b = 700) => `${b} ${px}px Cardo, Georgia, serif`;
+const FONT = (px, b = 700) => `${b} ${px}px Rubik, "Segoe UI", system-ui, sans-serif`;   // v0.41: the game font on the floor badges too
 function pill(g, x, y, w, h, r, fill, stroke, lw) { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.lineWidth = lw || 4; g.strokeStyle = stroke; g.stroke(); } }
 const ICONC = {};
 function iconImg(key) {   // the same glyphs as the flat map's icons, white on a black badge
