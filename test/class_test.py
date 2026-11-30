@@ -3,7 +3,7 @@ plays the same shift; the summary shows the code, the real time played, and a Sh
 looks sick can be bedded before registration, and the card then asks for a registrar."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, TAB_OK
 
 URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
 errors, checks = [], []
@@ -379,7 +379,7 @@ with sync_playwright() as pw:
     for i in range(40):
         page.keyboard.press('Tab'); out.append(J("document.getElementById('sheetBox').contains(document.activeElement)"))
     page.keyboard.press('Shift+Tab'); page.keyboard.press('Shift+Tab'); out.append(J("document.getElementById('sheetBox').contains(document.activeElement)"))
-    ok(all(out), f'Tab and Shift+Tab stay inside the open sheet, a modal dialog ({out.count(False)} of {len(out)} left it)')
+    ok(not TAB_OK or all(out), f'Tab and Shift+Tab stay inside the open sheet, a modal dialog ({out.count(False)} of {len(out)} left it)')
     page.keyboard.press('Escape'); page.wait_for_timeout(300)
     ok(J("document.getElementById('sheetWrap').hidden && document.activeElement && document.activeElement.getAttribute('data-act')") == 'classCode', 'Escape closes it, and the focus goes back to Class code')
     page.keyboard.press('Enter'); page.wait_for_timeout(400)

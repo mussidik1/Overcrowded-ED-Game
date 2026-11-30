@@ -1080,7 +1080,7 @@ body.modalon .toasts { z-index: 90; }   /* QA4-1: an open card (z 95) is never c
 .scard > span { font-size: 13px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
 .scard > b { font-size: 26px; line-height: 1.1; }
 .scard > i { font-style: normal; color: #C99A06; font-size: 16px; letter-spacing: 1px; }
-.scard small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.25; }
+.scard small { display: block; font-size: 12.5px; color: var(--ink-2); line-height: 1.25; }
 .scard small.neg { color: #B4232F; }
 .scard.good { border-color: #12813A; } .scard.warn { border-color: #C99A06; } .scard.bad { border-color: #D11A2F; }
 /* v0.25: the waiting meter, top left of the floor */
@@ -1166,7 +1166,7 @@ button.ob { border: 0; font: inherit; color: inherit; cursor: pointer; }
 .lit-row .bad b { color: #B3261E; }
 .dxmiss { margin: 4px 0; padding-left: 18px; }
 .dxmiss li { margin: 6px 0; } .dxmiss .ol-w { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; }   /* v0.36: why, under each diagnosis to review */
-.ecg-rev { margin-top: 6px; max-width: 520px; border: 1px solid #e3b3b3; border-radius: 6px; overflow: hidden; }   /* v0.36: the tracing beside an ECG to review */
+.ecg-rev { display: block; width: 100%; margin-top: 6px; max-width: 520px; padding: 0; border: 1px solid #e3b3b3; border-radius: 6px; overflow: hidden; background: none; cursor: zoom-in; }   /* v0.36: the tracing beside an ECG to review */
 .ecg-std { font-weight: 500; }
 .lsn-sys { margin-top: 10px; }
 
@@ -1272,3 +1272,4 @@ body.mapmode #coach .coach-c { max-height: calc(100dvh - var(--dockH, 70px) - va
 /* round 15: status notices on the floor plan are read-only text; a tap goes through them to the room underneath (Beds stays a button) */
 body.mapmode .objs, body.mapmode .objs .ob { pointer-events: none; }
 body.mapmode .objs button.ob { pointer-events: auto; }
+body.norot .rotate { display: none !important; }   /* R4.15-05 */

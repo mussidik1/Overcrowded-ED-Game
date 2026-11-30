@@ -30,6 +30,11 @@ with sync_playwright() as pw:
     # a walk-in and an ambulance
     J("OC.trainPatient('uti', 'walk', { name: 'Maria L.', age: 34, sex: 'F' }); OCUI.render()"); page.wait_for_timeout(150)
     J("OC.trainPatient('hipfx', 'ems', { name: 'Walter K.', age: 82, sex: 'M', unit: 'Medic 7' }); OCUI.render()"); page.wait_for_timeout(250)
+    # R2.13-03: hold the ambulance's drive-in where it is, so a slow runner's wait for the pop-ups can't let it finish before the checks below
+    for _ in range(20):
+        if J(f"{AMB_ANIMS}.length") >= 1: break
+        page.wait_for_timeout(100)
+    J(f"{AMB_ANIMS}.forEach(a => a.pause())")
     txt = []   # a real arrival can land at the same moment; on a sideways phone they show one at a time, in turn (QA2-8)
     for _ in range(30):
         pops = page.locator('#arrivals .arr')

@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         for _ in range(40):
             if J("window.OCUI.U.scene") == 'report': break
             J("(() => { window.OC.G.card = null; window.OCUI.U.modal = null; })()"); page.wait_for_timeout(250)
-        return J("window.OC.G.report.stars"), json.loads(J("localStorage.getItem('oc-career')"))
+        return J("window.OC.G.report.stars"), json.loads(J("localStorage.getItem('oc-career2')"))
     # an idle Rush: nothing done, nothing earned
     stars0, c0 = finish('rush', False)
     ok(J("window.OCUI.U.scene") == 'report' and c0['v'] == 2 and c0['rn']['pts'] == 93 and c0['rn']['n'] == 10 and 'No rank points' in page.inner_text('#report'), f'a shift with no work done earns no rank points, whatever its stars ({stars0} stars, still {c0["rn"]["pts"]})')
@@ -39,7 +39,9 @@ with sync_playwright() as pw:
     ok(stars >= 1 and c['rn']['pts'] == 93 + stars and c['rn']['n'] == 11, f'the Rush adds one point a star, once ({stars} stars, now {c["rn"]["pts"]})')
     ok('rank point' in page.inner_text('#report') and 'Rank:' in page.inner_text('#report'), 'the report says what the shift added to the rank')
     J("(() => { window.OCUI.showTitle(); })()"); page.wait_for_timeout(300)
-    c2 = json.loads(J("localStorage.getItem('oc-career')"))
+    c2 = json.loads(J("localStorage.getItem('oc-career2')"))
+    v1 = json.loads(J("localStorage.getItem('oc-career')"))
+    ok(v1['v'] == 1 and v1['rn']['pts'] == c2['rn']['pts'] // 3, f'a v1 copy stays in oc-career, so a rollback to v0.35 keeps the rank (R3.15-03: {v1})')
     ok(c2['rn']['pts'] == c['rn']['pts'], 'going back to the menu doesn\'t count the shift again')
     page.wait_for_timeout(1100)
     starsM, c3 = finish('med', True)
