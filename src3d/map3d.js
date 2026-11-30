@@ -88,9 +88,13 @@ function setSprite(l, key, w, h, px, draw) {
   if (l.key !== key) { if (l.s.material.map) l.s.material.map.dispose(); l.s.material.map = canvasTex(w, h, draw); l.s.material.needsUpdate = true; l.key = key; l.aspect = w / h; }
   l.px = px;
 }
+// v0.40 (the owner's Path A): the floor is seen from straight above by default, with an orthographic camera. These two answer
+// "how many screen pixels is a metre on the floor" and "how big is a fixed-size label" for either camera.
+const TAN = () => Math.tan(38 * DEG / 2);
+const pxPerM = () => H / (2 * TAN() * view.dist);   // the same for both: dist sets the height of floor shown, as the angled view always did
 function sizeSprites() {
-  const f = 1 / Math.tan(CAM.fov * DEG / 2);
-  for (const l of LBL.values()) { const sc = l.px * 2 / (H * f); l.s.scale.set(sc * l.aspect, sc, 1); }
+  const f = 1 / TAN();
+  for (const l of LBL.values()) { const sc = CAM.isOrthographicCamera ? l.px / pxPerM() : l.px * 2 / (H * f); l.s.scale.set(sc * l.aspect, sc, 1); }
 }
 
 /* ---------- v0.26: the helipad, the helicopter, the weather ---------- */
@@ -462,7 +466,7 @@ function labels() {
   const near = view.dist < view.fit * 0.45;
   // a room's width on screen decides the label: the full one (number, icon, ESI, name) needs about 150 px;
   // below that, a compact badge that fits inside the room (icon, ESI dot, number). Names come back as you zoom in.
-  const roomPx = 3.8 * H / (2 * Math.tan(CAM.fov * DEG / 2) * view.dist);
+  const roomPx = 3.8 * pxPerM();
   fullLbl = fullLbl ? roomPx > 135 : roomPx > 150;
   if (snap) {
     for (const rm of snap.rooms) {
@@ -541,10 +545,17 @@ function compactLabel(l, rm, roomPx) {
 
 /* ---------- camera: the whole floor by default, drag to pan, pinch or wheel to zoom ---------- */
 const BOUNDS = { x0: -30.2, x1: 28.4, y0: -15.8, y1: 15.0 }, PAN_X0 = -48;   // v0.26: you can pan left to the helipad   // v0.24.1: the building and the ambulance stalls, nothing more
+let TOP = true;   // the owner's Path A: top-down by default; the angled view stays as a setting
 function camSet() {
   const t = new THREE.Vector3(view.tx, 0, -view.ty);
+  if (CAM.isOrthographicCamera) {   // straight down, north up the screen, as on the flat floor plan
+    const hh = view.dist * TAN(), hw = hh * (W && H ? W / H : 1);
+    CAM.left = -hw; CAM.right = hw; CAM.top = hh; CAM.bottom = -hh; CAM.updateProjectionMatrix();
+    CAM.up.set(0, 0, -1); CAM.position.set(t.x, 80, t.z); CAM.lookAt(t); return;
+  }
   CAM.position.set(t.x, Math.sin(view.tilt) * view.dist, t.z + Math.cos(view.tilt) * view.dist); CAM.lookAt(t);
 }
+function makeCam() { CAM = TOP ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400) : new THREE.PerspectiveCamera(38, W && H ? W / H : 1, 0.1, 400); }
 function fitDist() {
   let d = 20; const v = new THREE.Vector3(), save = { ...view };
   view.tx = (BOUNDS.x0 + BOUNDS.x1) / 2; view.ty = (BOUNDS.y0 + BOUNDS.y1) / 2;
@@ -648,7 +659,7 @@ function find(cx, cy) {
 function resize() {
   const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
   if (r.width === W && r.height === H) return true;
-  W = r.width; H = r.height; R.setSize(W, H, false); CAM.aspect = W / H; CAM.updateProjectionMatrix();
+  W = r.width; H = r.height; R.setSize(W, H, false); if (!CAM.isOrthographicCamera) { CAM.aspect = W / H; CAM.updateProjectionMatrix(); }
   const keep = view.fit && view.dist < view.fit * 0.99; const old = { ...view };
   view.fit = fitDist(); if (keep) { Object.assign(view, old, { fit: view.fit }); clampView(); camSet(); } else camReset();
   return true;
@@ -746,7 +757,7 @@ window.OC3D = {
     const sun = SUN = new THREE.DirectionalLight('#fff6ea', 2.0); sun.position.set(-20, 45, 25);
     Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 30, bottom: -30, near: 1, far: 120 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.target.position.set(2, 0, 0); S.add(sun, sun.target);
     setQuality(qStart());
-    CAM = new THREE.PerspectiveCamera(38, 1, 0.1, 400);
+    makeCam();
     bindInput(); build().catch(err => { failed = true; console.error('3D floor failed to load', err); if (api.fail) api.fail(err); });
     raf = requestAnimationFrame(frame); return true;
   },
@@ -774,6 +785,8 @@ window.OC3D = {
   fps(n) { capFps = n || 0; },
   hideSpots() { for (const sp of Object.values(SPOTS)) { sp.list = []; for (const d of sp.divs) d.hidden = true; } },
   quality(q) { if (q) { qWant = q; if (R) setQuality(qStart()); } return { want: qWant, now: qNow }; },
+  // v0.40: 'top' (straight down, the default) or 'angled'; switching keeps the place on the floor
+  camera(m) { if (m) { const want = m !== 'angled'; if (want !== TOP) { TOP = want; if (CAM) { const keep = { ...view }; makeCam(); W = 0; resize(); Object.assign(view, keep, { fit: view.fit }); clampView(); camSet(); } } } return TOP ? 'top' : 'angled'; },
   info: () => (R ? { calls: R.info.render.calls, tris: R.info.render.triangles, dpr, q: qNow } : null),
   _view: view, _cam(o) { Object.assign(view, o); clampView(); camSet(); }, _amb: () => AMB, _ambK(k) { ambK = k; }, _ambStep(s) { stepAmb(s, 1); }, ambParked(id) { const o = AMB.get(id); return !!(o && !o.path && !o.leaving && o.meta && o.meta.mode === 'bay'); }, find: (x, y) => find(x, y), _scene: () => S, _ent: () => ENT,
 };

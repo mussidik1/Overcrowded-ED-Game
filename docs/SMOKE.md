@@ -61,3 +61,4 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Attending: the full-screen ECG stops the clock; Escape (or Back) closes it and the patient card stays.
 - [ ] End of an attending shift with an ECG signed wrong: its tracing on the summary opens full screen with the reading.
 - [ ] Lessons > ECG on an upright phone: no "Turn your phone sideways" card.
+- [ ] 3D floor (served, not file://): it opens top-down; Settings > 3D view switches to angled and back; taps on a room work in both.
