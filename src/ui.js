@@ -1148,11 +1148,11 @@ function openViewer(pid, d) {
 /* v0.34: the 12-lead, drawn on ECG paper. 25 mm/s and 10 mm/mV, four columns of three leads (2.5 s each), a lead II rhythm strip
    (10 s), and a 1 mV calibration pulse at the start of each row. Units are millimetres; the SVG scales to the screen. */
 const ECG_CACHE = new Map();
-function ecgSVG(read, seed, cls) {
-  const key = read + '|' + seed;
+function ecgSVG(read, seed, cls, hr) {
+  const key = read + '|' + seed + '|' + (hr || '');
   let body = ECG_CACHE.get(key);
   if (!body) {
-    const T = E.ecgTrace(read, seed, 10, 0.004), out = T.out, dt = T.dt, X0 = 7, rows = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']], Y = [22, 52, 82, 114];
+    const T = E.ecgTrace(read, seed, 10, 0.004, hr), out = T.out, dt = T.dt, X0 = 7, rows = [['I', 'aVR', 'V1', 'V4'], ['II', 'aVL', 'V2', 'V5'], ['III', 'aVF', 'V3', 'V6']], Y = [22, 52, 82, 114];
     const pts = (L, t0, t1, y) => { const a = []; for (let i = Math.round(t0 / dt); i < Math.round(t1 / dt); i++) a.push(`${(X0 + i * dt * 25).toFixed(1)},${(y - out[L][i] * 10).toFixed(2)}`); return a.join(' '); };
     const cal = y => `M1,${y} h2 v-10 h4 v10 h0`;
     let g = '';
@@ -1175,12 +1175,12 @@ function ecgBlock(p) {
     const e = pend || list[list.length - 1], i = list.indexOf(e);
     const src = e.src === 'ems' ? `sent ahead by ${esc(p.unit || 'the ambulance crew')}` : 'done here';
     return `<div class="ecgbox${pend ? ' need' : ''}"><div class="ecg-h"><b>12-lead ECG</b> · ${src}${pend ? ' · <span class="ecg-sig">Requires Physician Signature</span>' : ` · Signed: <b>${esc(E.ECG_PICK[e.pick])}</b>`}</div>`
-      + `<button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|${i}" aria-label="Open the ECG full screen">${ecgSVG(e.read, ecgSeed(p, e))}</button>`
+      + `<button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|${i}" aria-label="Open the ECG full screen">${ecgSVG(e.read, ecgSeed(p, e), '', e.hr)}</button>`
       + (pend ? `<div class="ecg-btns">${ecgBtns(p, e)}</div><p class="hint" style="margin:0">Your read is your signature. STEMI activates the cath lab.</p>` : '')
       + `</div>`;
   }
   const w = p.work && p.work.ecg;
-  if (!sign && w && w.st === 'done' && p.find.ecg) return `<div class="ecgbox"><div class="ecg-h"><b>12-lead ECG</b> · ${esc(p.find.ecg)}</div><button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|-1" aria-label="Open the ECG full screen">${ecgSVG(p.find.ecg, ecgSeed(p, null))}</button></div>`;
+  if (!sign && w && w.st === 'done' && p.find.ecg) return `<div class="ecgbox"><div class="ecg-h"><b>12-lead ECG</b> · ${esc(p.find.ecg)}</div><button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|-1" aria-label="Open the ECG full screen">${ecgSVG(p.find.ecg, ecgSeed(p, null), '', p.ecgHr)}</button></div>`;
   return '';
 }
 function openEcg(pid, i) {
@@ -1188,7 +1188,7 @@ function openEcg(pid, i) {
   const sign = MD() && !(E.G && E.G.train), e = i >= 0 ? (p.ecgs || [])[i] : null, read = e ? e.read : p.find.ecg; if (!read) return;
   closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', '12-lead ECG');
   const cap = sign ? (e && e.pick ? `Signed: ${esc(E.ECG_PICK[e.pick])}` : 'Requires Physician Signature') : esc(read);
-  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big')}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, 10 mm/mV</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.innerHTML = `<div class="vw-img">${ecgSVG(read, ecgSeed(p, e), 'big', e ? e.hr : p.ecgHr)}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · ${esc(p.name)} · 25 mm/s, 10 mm/mV</div><div class="vw-f">${cap}</div>${sign && e && !e.pick ? `<div class="ecg-btns">${ecgBtns(p, e)}</div>` : ''}<button type="button" class="big" data-vw="x">Close</button></div>`;
   v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); const b = ev.target.closest('[data-act="ecgSign"]'); if (b) { ev.stopPropagation(); ACT.ecgSign(b.dataset.arg); closeViewer(); render(); } });
   document.body.appendChild(v); U.viewer = { pid, ecg: i }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0;
 }
@@ -2009,6 +2009,16 @@ const LESSONS = {
     { id: 'ca4', next: true, title: 'Children and injuries', text: `**Children** get doses **by weight**: epinephrine **0.01 mg/kg**, shocks **2, then 4 J/kg**. Most child arrests start with **breathing**.\n**Injury:** fix the causes **all at once**: stop the bleeding, give **blood**, secure the airway, **decompress the chest**.` },
     { id: 'ca5', final: true, title: 'Cardiac arrest: the short version', text: `Your patient loses their pulse? Tap **Run the code**. Each **rhythm check** is a card, about two minutes apart.\nRight calls and a fast start raise the odds of **ROSC** (a pulse coming back). Nobody runs it for 20 minutes, and they die.` },
   ] },
+  ecgread: { name: 'ECG: is it a STEMI?', sys: 'cardio', blurb: 'Read the 12-lead, then sign it: STEMI or not.', steps: [
+    { id: 'eg0', next: true, title: 'The 12-lead', ecg: 'Normal sinus rhythm, rate 75', text: `Twelve views of the heart's electricity. Each **small box** is 0.04 seconds wide and **1 mm** (0.1 mV) tall; a **big box** is five small ones.\nThis one is **normal**: upright waves in I and II, a small r growing into a tall R across V1 to V6.` },
+    { id: 'eg1', next: true, title: 'ST elevation', ecg: 'ST elevation V1–V4', text: `Find where the QRS ends (the **J point**) and compare it with the flat line before the QRS.\nA **STEMI**: new ST elevation of **1 mm or more** in **two leads that look at the same wall**, and 2 mm in V2 and V3. Here: **V1 to V4**, the front wall.` },
+    { id: 'eg2', next: true, title: 'The walls and the mirror', ecg: 'ST elevation II, III, aVF', text: `The groups: **II, III, aVF** (bottom), **V1 to V4** (front), **I, aVL, V5, V6** (side).\nA real STEMI often shows a **mirror image**: here the bottom leads are up and **aVL** is down. Before nitroglycerin in a bottom-wall STEMI, check the pressure: the right ventricle may be in trouble.` },
+    { id: 'eg3', next: true, title: 'Not every elevation is a STEMI', ecg: 'Diffuse ST elevation with PR depression', text: `**Pericarditis**: ST up in nearly **every** lead, the flat line before the QRS pushed **down** (PR depression), and **no mirror** except aVR. Pain is sharp and better leaning forward.\nA **left bundle branch block** or a **thick heart muscle** (LVH) can raise the ST too.` },
+    { id: 'eg4', next: true, quiz: 'stemi', title: 'Practice: sign it', ecg: 'ST elevation I, aVL, V5–V6', text: `A walk-in with chest pain. The triage ECG **requires your signature**.`, why: 'STEMI: ST elevation in I, aVL, V5 and V6 (the side wall), with the mirror in III and aVF. This one walked in: your signature activates the cath lab.' },
+    { id: 'eg5', next: true, quiz: 'no', title: 'Practice: sign it', ecg: 'New bundle branch block', text: `Fainted while sitting. The ECG **requires your signature**.`, why: 'No STEMI: a left bundle branch block. Wide QRS, ST and T opposite the QRS. By itself it is not a STEMI; look for ST change in the same direction as the QRS (Sgarbossa).' },
+    { id: 'eg6', next: true, quiz: 'no', title: 'Practice: sign it', ecg: 'Diffuse ST elevation with PR depression', text: `An EMS **STEMI alert**: 34-year-old, sharp pain after a cold. The ECG **requires your signature**.`, why: 'No STEMI: pericarditis. Elevation everywhere, PR depression, no mirror. Sign No STEMI and the cath lab stands down.' },
+    { id: 'eg7', final: true, title: 'Signing on a shift', text: `As the attending, **every ECG** comes to you marked **Requires Physician Signature**: **STEMI**, **No STEMI**, or for one the ambulance sends ahead, **Repeat ECG on Arrival**.\nSign within **10 minutes**. An EMS alert can be wrong: read the tracing, not the label.` },
+  ] },
   tachy: { name: 'A fast heart that’s crashing', sys: 'cardio', blurb: 'A-fib: stable or unstable. Slow it, or shock it in time.', steps: [
     { id: 'ta0', next: true, title: 'A fast heart', text: `**A-fib** (atrial fibrillation) is a fast, irregular rhythm. Most patients are **stable**: the pressure holds.\nStable: **slow the rate** with **diltiazem** or **metoprolol**, and think about a **blood thinner**.` },
     { id: 'ta1', next: true, title: 'Unstable', text: `**Unstable** means the rhythm is hurting them: **low pressure**, **chest pain**, **confusion**, **short of breath**.\nNow the drugs that slow the heart can drop the pressure further: **don’t give them**.` },
@@ -2134,7 +2144,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.33.0'];   // v0.34.0 replaces v0.33.0 on the live site
+const PAST_V = ['0.34.0'];   // v0.35.0 replaces v0.34.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -2415,10 +2425,10 @@ function copyText(t) {
   try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => old()); } catch (e) { /* no clipboard */ }
   return Promise.resolve(old());
 }
-const LSN_KIND = k => (k.startsWith('c_') ? 'Case cards' : ['arrest', 'tachy'].includes(k) ? 'Read-through' : 'On a patient');   // QA2-5: each lesson says what kind it is
+const LSN_KIND = k => (k.startsWith('c_') ? 'Case cards' : ['arrest', 'tachy'].includes(k) ? 'Read-through' : k === 'ecgread' ? 'Practice' : 'On a patient');   // QA2-5: each lesson says what kind it is
 function lessonsHTML() {
   const n = LESSON_KEYS.filter(lessonDone).length;
-  return head('Lessons', `Nine of the first lessons put you on a patient as the doctor, about two minutes each; cardiac arrest and fast heart rhythms are read-through cards (the rhythm-check cards themselves come up on a shift). The case cards (five short cards) teach one must-not-miss condition: how it looks, what to order, what to give and what not to. A teaching game, not clinical guidance. Written with AI: <b>no licensed clinician has reviewed them yet</b>.${n ? ` ${n} of ${LESSON_KEYS.length} done.` : ''}`)
+  return head('Lessons', `Nine lessons put you on a patient as the doctor, about two minutes each; cardiac arrest and fast heart rhythms are read-through cards (the rhythm-check cards themselves come up on a shift); “ECG: is it a STEMI?” is practice: read the tracing and sign it. The case cards (five short cards) teach one must-not-miss condition: how it looks, what to order, what to give and what not to. A teaching game, not clinical guidance. Written with AI: <b>no licensed clinician has reviewed them yet</b>.${n ? ` ${n} of ${LESSON_KEYS.length} done.` : ''}`)
     + LESSON_SYS.filter(([sy]) => LESSON_KEYS.some(k => LESSONS[k].sys === sy)).map(([sy, nm]) => `<div class="o-sec lsn-sys">${esc(nm)}</div><div class="cgrid lsn">${LESSON_KEYS.filter(k => LESSONS[k].sys === sy).map(k => `<button type="button" class="cbtn" data-act="lesson" data-arg="${k}"><b>${esc(LESSONS[k].name)}${lessonDone(k) ? ' <i class="lsn-ok">✓</i>' : ''}</b><small><i class="lsn-kind">${LSN_KIND(k)}</i> · ${esc(LESSONS[k].blurb)}</small></button>`).join('')}</div>`).join('');
 }
 const STEPS_NOW = () => { const k = lessonKey(); return k ? LESSONS[k].steps : (g() && g().mode === 'md' ? STEPS_MD : STEPS); };
@@ -2490,7 +2500,10 @@ function coachHTML(where) {
     : s.next || t.held === t.step ? '<button type="button" class="skip" data-act="coachExit">Exit</button>' + W + '<button type="button" class="go" data-act="coachNext">Got it</button>'
     : s.wait ? '<span class="cff">Fast-forwarding…</span>' + W + '<button type="button" class="skip" data-act="coachSkip">Skip ahead</button>'
     : '<button type="button" class="skip" data-act="coachExit">Exit</button>' + W + '<button type="button" class="skip" data-act="coachSkip">Do it for me</button>';
-  return `<div class="coach-c ${where}"><div class="ck">${lk ? `${esc(LESSONS[lk].name)} · ${t.step + 1} of ${n}` : `${C.k + 1}. ${esc(C.name)} · ${t.step - C.at + 1} of ${C.n}`}</div><h4>${esc(title)}</h4><p>${fmt(text)}</p><div class="cb">${btns}</div></div>`;
+  const ans = s.quiz ? (U.quiz || {})[s.id] : null;   // v0.35: a practice signature (STEMI or No STEMI), then the answer and why
+  const qz = s.quiz ? (ans ? `<p class="${ans === s.quiz ? 'q-ok' : 'q-no'}"><b>${ans === s.quiz ? 'Right.' : 'Not this time.'}</b> ${fmt(s.why || '')}</p>` : `<div class="ecg-btns"><button type="button" class="big bad" data-act="coachQuiz" data-arg="${s.id}|stemi">STEMI</button><button type="button" class="big" data-act="coachQuiz" data-arg="${s.id}|no">No STEMI</button></div>`) : '';
+  const btns2 = s.quiz && !ans ? '<button type="button" class="skip" data-act="coachExit">Exit</button>' + W : btns;
+  return `<div class="coach-c ${where}"><div class="ck">${lk ? `${esc(LESSONS[lk].name)} · ${t.step + 1} of ${n}` : `${C.k + 1}. ${esc(C.name)} · ${t.step - C.at + 1} of ${C.n}`}</div><h4>${esc(title)}</h4><p>${fmt(text)}</p>${s.ecg ? `<div class="ecg-thumb">${ecgSVG(s.ecg, 'lesson-' + s.id)}</div>` : ''}${qz}<div class="cb">${btns2}</div></div>`;
 }
 /* On a phone held sideways a card is a drawer on the right, and it is too short to hold the preceptor as well:
    what to tap would end up below the fold. So the preceptor stays outside it, on the left, and the card opens at its top. */
@@ -2789,6 +2802,7 @@ const ACT = {
   coachSkip: () => coachSkip(),
   coachExit: () => { const t = TR(); if (t && t.brk != null) { store('oc-save', null); showTitle(); } else { save(true); showTitle(); } },   // between chapters there is nothing to resume: the next one is on the menu
   coachDone: () => { const k = lessonKey(); if (!k) { const C = chOf(TR().step); if (C) store(chKey(chMode(), C.k), '1'); } store(k ? 'oc-lesson-' + k : trainedKey(g().mode), '1'); store('oc-save', null); showTitle(); },
+  coachQuiz: a => { const [id, k] = a.split('|'); U.quiz = U.quiz || {}; U.quiz[id] = k; },
   coachEasy: () => { const t = TR(), s = coachStep(); if (!t || (t.brk == null && s && s.final)) store(trainedKey(g().mode), '1'); U.mode = g().mode || 'rn'; start('easy'); },
   lessons: () => { U.sheet = { type: 'lessons' }; },
   classCode: () => {   // a fresh look each time: no key left showing or typed, no results opened with a key this device wasn't asked to keep
@@ -3599,5 +3613,5 @@ function boot2(data) {
 /*MAP*/
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
-window.OCUI = { U, render, save: f => save(f), ecgSVG: (r, s) => ecgSVG(r, s), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
+window.OCUI = { U, render, save: f => save(f), ecgSVG: (r, s, h) => ecgSVG(r, s, '', h), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
 })();

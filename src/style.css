@@ -1205,3 +1205,6 @@ svg.ecg { display: block; width: 100%; height: auto; }
 #viewer.vw-ecg { background: #2a2f36; } #viewer.vw-ecg .vw-img { display: block; overflow: auto; }   /* R5.14-05: starts at lead I and scrolls; never centred past the left edge */
 #viewer.vw-ecg svg.ecg.big { width: max(100%, 1100px); max-width: none; }
 #viewer.vw-ecg .vw-cap .big { margin-top: 8px; min-height: 44px; }
+/* v0.35: the ECG lesson's practice answers */
+.coach-c .ecg-thumb { margin: 6px 0; cursor: default; }
+.coach-c .q-ok { color: var(--good, #1d7a3a); } .coach-c .q-no { color: var(--bad, #A51D2F); }

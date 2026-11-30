@@ -75,7 +75,7 @@ G.train = null;
 { OC.newGame('med', 52, { mode: 'md' }); let t = 0, q = 0;
   while (!OC.G.over) { OC.step(0.1); t += 0.1; if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); if (t >= 2) { t = 0; OC.mdPlay({ budget: 2, acc: 1, line: 1 }); } }
   const R = OC.G.report; q = R.ecg;
-  assert(q && q.signed >= 10 && q.right === q.signed && !q.miss && !q.falseCath, `a perfect attending signs every ECG right (${q && q.signed} signed)`); }
+  assert(q && q.signed >= 10 && q.right >= 10 && !q.miss && !q.falseCath && !q.unsigned, `a perfect attending signs every ECG right (${q && q.signed} signed, ${q && q.right} scored right: a STEMI patient's ECGs count as one decision)`); }
 { OC.newGame('med', 53, {}); for (let i = 0; i < 1500; i++) OC.step(0.1);
   assert(Object.values(OC.G.pts).every(p => !p.ecgs || !p.ecgs.length), 'the charge nurse signs no ECGs (the reading shows instead)'); }
 // R5.14-06: a STEMI patient's ECGs are one decision; Repeat ECG on Arrival and then STEMI is right (late), not a miss
@@ -87,3 +87,29 @@ OC.newGame('med', 54, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;
 { const p = CAP('stemi'); p.ecgs = [{ src: 'ed', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }]; OC.ecgSign(p.id, 'no');
   const lit0 = G.lit || 0; OC.settleEcg(p);
   assert((G.lit || 0) - lit0 === 5, `a STEMI signed No STEMI adds 5 legal risk, like a missed must-not-miss diagnosis (${(G.lit || 0) - lit0})`); }
+
+// v0.35 (the owner, Nov 30, 2026): STEMI is read from the tracing, not the label
+{ const T2 = r => OC.ecgTrace(r, 'test', 10, DT, 80);
+  const inf = T2('ST elevation II, III, aVF'), i = k => beat(inf, k);
+  assert(['II', 'III', 'aVF'].every(k => i(k).ST >= 0.1) && i('III').ST > i('II').ST && i('aVL').ST < -0.05 && ['V1', 'V2', 'V3'].every(k => i(k).ST < 0.1), 'inferior STEMI: ST elevation in II, III, aVF (III over II), the mirror in aVL, nothing anterior');
+  const lat = T2('ST elevation I, aVL, V5–V6'), l2 = k => beat(lat, k);
+  assert(['I', 'aVL', 'V5', 'V6'].every(k => l2(k).ST >= 0.1) && l2('III').ST < -0.05, 'lateral STEMI: ST elevation in I, aVL, V5, V6 with the mirror in III');
+  const per = T2('Diffuse ST elevation with PR depression'), pc = k => beat(per, k);
+  const up = ['I', 'II', 'aVF', 'V3', 'V4', 'V5', 'V6'].filter(k => pc(k).ST >= 0.08).length;
+  assert(up >= 6 && pc('aVR').ST < 0 && per.s.PR > 0, `pericarditis: ST up in nearly every lead (${up} of 7), down in aVR, with PR depression`);
+  const n80 = T2('ST elevation V1–V4');
+  assert(Math.abs(60 / (n80.beats[4] - n80.beats[3]) - 80) < 4, 'a reading with no rate is drawn at the monitor\'s rate (R6.14-05)'); }
+OC.newGame('med', 55, { mode: 'md' }); G = OC.G; G.card = null; G.train = null;
+{ const p = CAP('stemilat'); p.ecgs = [{ src: 'ed', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
+  assert(OC.ecgStemi(p) && p.alert == null && p.consult.st === 'none', 'a lateral STEMI walks in with no alert and no team called');
+  OC.ecgSign(p.id, 'stemi');
+  assert(p.consult.st === 'req' && p.consult.spec === 'cards', 'your STEMI signature on a walk-in activates the cath lab team'); }
+{ const p = CAP('pericard'); p.alertOn = true; p.consult = { st: 'req', spec: 'cards', due: G.t + 10, auto: true }; p.ecgs = [{ src: 'ems', read: p.find.ecg, t: G.t, pick: null, tSign: null, done: false }];
+  assert(!OC.ecgStemi(p) && !('d2b90' in p.goals), 'an EMS STEMI alert can be pericarditis, with no door-to-balloon goal');
+  OC.ecgSign(p.id, 'no');
+  assert(p.consult.st === 'none', 'No STEMI on an EMS activation stands the cath lab down'); OC.settleEcg(p);
+  assert((G.stats.md.ecgRight || 0) >= 1, 'and it is the right read'); }
+{ let alerts = 0, mimic = 0, walk = 0;
+  for (const sd of [1, 2, 3, 4, 5, 6]) { OC.newGame('hard', 900 + sd, { mode: 'md' }); while (!OC.G.over) { OC.step(0.5); if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); }
+    for (const p of Object.values(OC.G.pts)) { if (p.alert === 'stemi') { alerts++; if (!OC.ecgStemi(p)) mimic++; } if (OC.ecgStemi(p) && !p.alert) walk++; } }
+  assert(mimic > 0 && mimic < alerts && walk > 0, `over six shifts the STEMI tag no longer gives the answer: ${mimic} of ${alerts} STEMI alerts were not STEMIs, and ${walk} STEMIs walked in`); }
