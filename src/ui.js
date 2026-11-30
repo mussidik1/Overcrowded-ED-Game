@@ -1974,7 +1974,7 @@ const STEPS_MD = [
   { id: 'b2', wait: true, title: 'In the room', text: `His lower right belly hurts to press. That’s where the **appendix** is.`, done: () => tid('sam').ord === 'need' },
   { id: 'b3', title: 'A thin workup', text: `Let’s see what a missing test does.\nOrder only a **CBC**, a **BMP**, and **morphine** for pain (Medications, Pain), then **Sign**.`, ...ordStep('sam', [['t', 'lab'], ['r', 'meds']]) },
   { id: 'b4', wait: true, title: 'Waiting on labs', text: `The labs come back.`, done: () => tid('sam').ord === 'more' || !!tid('sam').dxK },
-  { id: 'b5', title: 'Something is missing', text: `His **WBC** (white count) is 15.8, high with infection. But blood tests can’t say which organ. A **CT** scan can.\nTap **his room**, add **CT abdomen and pelvis**, then **Sign**. Gaps like this cost time.`, ...ordStep('sam', [['t', 'ct']]) },
+  { id: 'b5', title: 'Something is missing', text: `His **WBC** (white count) is 15.8, high with infection. But blood tests can’t say which organ. A **CT** scan can. He also needs an **antibiotic** that covers gut bacteria.\nTap **his room**, add **CT abdomen and pelvis** and **Piperacillin-tazobactam** (Antibiotics), then **Sign**. Gaps like this cost time.`, ...ordStep('sam', [['t', 'ct'], ['r', 'abx']]) },
   { id: 'b6', wait: true, title: 'CT', text: `The CT shows **appendicitis**.`, done: () => tid('sam').dsp === 'mddecide' || !!tid('sam').mdPick },
   { id: 'b7', title: 'Call surgery', text: `That gets fixed in the **OR**.\nTap **his room**, **Admit: call a consult**, then **General Surgery**.\nCall before results are back and they get grumpy and slow.`, ...callStep('sam', 'consult', 'surg') },
 
@@ -1989,7 +1989,7 @@ const STEPS_MD = [
   { id: 's2', title: 'Time is brain', text: () => `Brain dies every minute it’s blocked. A **thrombolytic** can dissolve the clot, but only in the first hours.\nTap **${E.roomName(tid('stroke').room || 'R1')}**, then **See this patient**.`, ...seeStep('stroke') },
   { id: 's3', wait: true, title: 'In the room', text: () => `Right side weak, speech slurred.\n**Last known well: ${E.clock(tid('stroke').lkwT)}**, the last time anyone saw him normal. It decides what treatments are still possible.`, done: () => tid('stroke').ord === 'need' },
   { id: 's4a', next: true, title: 'CT first', text: `The clot drug is dangerous if it’s a **bleed**, so **CT comes first**. The nurse gives it once CT is clear and neurology agrees.`},
-  { id: 's4', title: 'Stroke orders', text: `His BP is under **185/110**, the drug’s limit. Over that, you’d add **blood pressure control** first.\nTap **his room**, **CT head**, **BMP**, then **Tenecteplase** (Medications, Clots), and **Sign**.`, ...ordStep('stroke', [['t', 'ct'], ['t', 'lab'], ['r', 'tnk']]) },
+  { id: 's4', title: 'Stroke orders', text: `His BP is under **185/110**, the drug’s limit. Over that, you’d add **blood pressure control** first.\nTap **his room**, **CT head**, **CT angiogram**, **Fingerstick glucose**, then **Tenecteplase** (Medications, Clots), and **Sign**.`, ...ordStep('stroke', [['t', 'ct'], ['t', 'poc'], ['r', 'tnk']]) },
   { id: 's5', wait: true, title: 'Door to needle', text: `Two goals: **CT within 25 minutes**, drug **within 60** (**door to needle**). Both are on his card.`, done: () => { const p = tid('stroke'); return (p.treat.tnk && p.treat.tnk.st === 'done') || p.loc === 'gone'; } },
   { id: 's6', wait: true, title: 'To the ICU', text: `Neurology admits him to the **ICU** to watch for bleeding.`, done: () => E.isBoarder(tid('stroke')) || tid('stroke').loc === 'gone' },
 
@@ -2040,7 +2040,7 @@ const LESSONS = {
     { id: 'k3', wait: true, title: 'In the room', text: () => `Right side weak, speech slurred.\n**Last known well: ${E.clock(LP().lkwT)}**. The clot drug must go in within **4½ hours** of that (later needs perfusion imaging, which this game doesn’t model).`, done: lExamined },
     { id: 'k4', next: true, title: 'Clot or bleed', text: `A **CT** shows if it’s a **clot** or a **bleed**.\nA **thrombolytic** dissolves clots, but it makes a bleed worse. So **CT first**.`},
     { id: 'k5', next: true, title: 'Her pressure is too high', text: () => `Her BP is **${lBP()}**. The clot drug’s limit is **185/110**.\nAbove that, the brain can bleed. Add **blood pressure control**. The nurse waits until it’s down.`},
-    { id: 'k6', title: 'Stroke orders', text: `Tap **her room**. Then **CT head**, **BMP**, **Labetalol** (Medications, Heart and blood pressure), **Tenecteplase** (Clots), **Sign**.\nThe BMP checks sugar. Low sugar can look just like a stroke.`, ...ordStep('pt', [['t', 'ct'], ['t', 'lab'], ['r', 'bp'], ['r', 'tnk']]) },
+    { id: 'k6', title: 'Stroke orders', text: `Tap **her room**. Then **CT head**, **CT angiogram**, **Fingerstick glucose**, **Labetalol** (Medications, Heart and blood pressure), **Tenecteplase** (Clots), **Sign**.\nLow sugar can look just like a stroke. The **CT angiogram** looks for a big blocked artery.`, ...ordStep('pt', [['t', 'ct'], ['t', 'poc'], ['r', 'bp'], ['r', 'tnk']]) },
     { id: 'k7', wait: true, title: 'Two clocks', text: `**Door to CT: 25 minutes.**\n**Door to needle: 60 minutes.**\nThe drug goes in once CT shows no bleed, neurology agrees, and BP is under 185/110.`,
       done: () => { const p = LP(); return !!(p.treat.tnk && p.treat.tnk.st === 'done') || p.loc === 'gone'; } },
     { id: 'k8', wait: true, title: 'After the drug', text: `Neurology admits her to the **ICU** to watch for bleeding.`, done: lLeft },
@@ -2116,7 +2116,7 @@ const LESSONS = {
     { id: 'b4', next: true, keep: true, title: 'Two numbers', text: () => { const v = E.vitalsOf(LP()); return `**SpO2** (oxygen): **${v.spo2}%**. Normal is 95+.\n**RR** (breaths a minute): **${v.rr}**. Normal is 12–20.\nHe’s **tiring**. That’s what worries me.`; }, spot: () => ['#sheet .ph-cc'] },
     { id: 'b5', keep: true, title: 'Breathing orders', text: `**A nebulizer**: medicine mist to open airways.\n**BiPAP**: a tight mask that helps each breath.\n**Chest X-ray** and **Blood gas** check for pneumonia and CO2.\nA **steroid** calms the airways; an **antibiotic** treats the flare.\nTap **Chest X-ray**, **Blood gas**, **Ipratropium-albuterol neb** (Medications, Breathing), **Methylprednisolone** (Allergy and steroids), **Azithromycin** (Antibiotics by mouth), **BiPAP** (Airway and breathing), **Sign**.`, ...ordStep('pt', [['t', 'xr'], ['t', 'lab'], ['r', 'nebs'], ['r', 'meds'], ['r', 'abx'], ['r', 'bipap']]) },
     { id: 'b6', wait: true, title: 'Watch him settle', text: `**RT** fits the mask. His oxygen rises and his breathing slows.`, done: lResulted },
-    { id: 'b7', title: 'Admit him', text: `He needs the mask for hours, so he stays. The **hospitalist** cares for admitted patients.\nTap **his room**, **Admit: call a consult**, then **Hospitalist**.`, ...callStep('pt', 'consult', 'hosp') },
+    { id: 'b7', title: 'Admit him', text: `He needs the mask for hours and he’s **drowsy** (CO2 building up), so he goes to the **ICU**.\nTap **his room**, **Admit: call a consult**, then **Critical care**.`, ...callStep('pt', 'consult', 'icu') },
     { id: 'b8', final: true, title: 'Trouble breathing: the short version', text: `**Wheezing**: nebulizer. BiPAP if tiring.\n**Wet lungs**: BiPAP and medications.\n**Fever and cough**: X-ray, labs, oxygen, **Antibiotics** (not Medications).\n**Charge nurse**: ESI 2. Room now.` },
   ] },
   od: { name: 'Overdose', sys: 'tox', blurb: 'Slow breathing, pinpoint pupils. Naloxone wears off first.', steps: [
@@ -2124,7 +2124,7 @@ const LESSONS = {
     { id: 'o1', title: 'Found unresponsive', text: `**Room 9**: [[Kevin]], 31, found unresponsive. Paramedics gave **naloxone** and he woke.\nTap **his room**, then **See this patient**.`,
       setup: () => ({ pt: E.trainPatient('od', 'room', { room: '9', name: 'Kevin S.', age: 31, sex: 'M' }) }), ...seeStep('pt') },
     { id: 'o2', wait: true, title: 'In the room', text: () => `He’s drowsy again, breathing **${E.vitalsOf(LP()).rr} times a minute** (normal 12–20).\nThe catch: naloxone **wears off before the opioid does**.`, done: lExamined },
-    { id: 'o3', title: 'Overdose orders', text: `More **naloxone**, and a **tox screen** for other drugs.\nTap **his room**, **Tox screen**, **Naloxone** (Medications, Antidotes), **Sign**.`, ...ordStep('pt', [['t', 'lab'], ['r', 'nalox']]) },
+    { id: 'o3', title: 'Overdose orders', text: `More **naloxone**, and a **fingerstick glucose**: low sugar also looks like this.\nTap **his room**, **Fingerstick glucose**, **Naloxone** (Medications, Antidotes), **Sign**.`, ...ordStep('pt', [['t', 'poc'], ['r', 'nalox']]) },
     { id: 'o4', wait: true, title: 'Watch him', text: `His breathing picks up. Now we **watch** him until he stays awake on his own.`, done: lResulted },
     { id: 'o5', title: 'Your call', text: `He’s awake, walking, breathing fine.\nTap **his room**, then **Discharge home**.`, ...callStep('pt', 'home') },
     { id: 'o6', final: true, title: 'Overdose: the short version', text: `**Looks like**: hard to wake, slow breathing, pinpoint pupils.\n**Order**: naloxone, labs. Oxygen if low.\n**Watch**: naloxone wears off first.\n**Charge nurse**: ESI 1 (breathing too slow), a room his nurse can see. Home with a **naloxone kit**.` },
@@ -2190,7 +2190,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.37.0'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.38.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */

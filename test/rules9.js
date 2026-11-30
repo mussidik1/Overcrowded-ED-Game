@@ -10,7 +10,7 @@ OC.newGame('easy', 901, { mode: 'md' }); const G = OC.G;
 assert(Object.values(OC.DRUGS).every(d => d.n && d.c && d.tx.every(t => OC.TREAT[t])), 'every drug has a name, a class, and gives a real treatment');
 assert(Object.values(OC.DRUGS).filter(d => d.c === 'resus').length >= 8, 'the resuscitation set has its own drugs');
 for (const [k, T] of Object.entries(OC.RXOK)) for (const [tx, L] of Object.entries(T)) assert(L.every(id => OC.DRUGS[id] && OC.DRUGS[id].tx.includes(tx)), `right drugs for ${k} (${tx}) exist and give that treatment`);
-assert(OC.CASES.every(c => (c.tr || []).every(t => ['meds', 'abx', 'nebs', 'epi', 'pressor', 'reverse', 'pace'].includes(t) ? !!OC.drugFor({ ck: c.k }, t) : true)), 'every drug treatment a case needs has a right drug to pick');
+assert(OC.CASES.every(c => (c.tr || []).every(t => ['meds', 'abx', 'nebs', 'epi', 'pressor', 'reverse', 'pace'].includes(t) ? (!!OC.drugFor({ ck: c.k }, t) || Object.values(OC.PROC).some(x => x.tx === t)) : true)), 'every drug treatment a case needs has a right drug (or, for pacing in complete heart block, a procedure) to pick');
 let p = mine('strep');
 let r = OC.signOrders(p.id, ['strep'], ['dilt']);
 assert(r.ok && !p.tr.includes('meds') && G.stats.md.wrongDrug === 1, 'strep throat: diltiazem is the wrong drug and does not count');

@@ -35,7 +35,7 @@ assert(j.loc === 'gone' && j.outcome === 'dc', 'their nurse discharges them');
 
 // 3. A thin workup: the diagnosis waits for the missing test
 const s = seen(room('appy', '9'));
-OC.signOrders(s.id, ['lab'], ['meds']);
+OC.signOrders(s.id, ['lab'], ['meds', 'piptazo']);
 assert(G.stats.md.ordMiss === 1 && G.stats.md.clean === 1, 'leaving out the CT is a miss, and the set is not clean');
 run(120, () => s.ord === 'more');
 assert(s.ord === 'more' && G.stats.md.gaps === 1 && !s.dxK, 'labs back, no diagnosis: the workup needs more');
@@ -135,8 +135,8 @@ assert(new Set(names).size === names.length, `no repeated patient names (${names
 OC.newGame('train', 19, { mode: 'md' }); G = OC.G;
 const ap = seen(room('appy', '3'));
 let a0 = G.care;
-r = OC.signOrders(ap.id, ['cbc', 'bmp', 'ctap', 'lip'], ['meds']);
-assert(r.ok && G.care - a0 === 1 + 1 + 2 + 3 + 10 && G.stats.md.clean === 1, `appendicitis: CBC, BMP, CT abdomen and pelvis (+1 +1 +2), lipase is reasonable (0), meds +3, clean +10 (${G.care - a0})`);
+r = OC.signOrders(ap.id, ['cbc', 'bmp', 'ctap', 'lip'], ['meds', 'piptazo']);
+assert(r.ok && G.care - a0 === 1 + 1 + 2 + 3 + 3 + 10 && G.stats.md.clean === 1, `appendicitis: CBC, BMP, CT abdomen and pelvis (+1 +1 +2), lipase is reasonable (0), meds +3, antibiotics (pip-tazo) +3, clean +10 (${G.care - a0})`);
 assert(ap.wk.includes('lab') && ap.wk.includes('ct') && ap.dres.ctap[0] === 'Appendix 11 mm across, fat stranding around it' && ap.dres.ctap[1] === 'ct_appy', 'the CT result names the finding and its picture');
 const ap2 = seen(room('appy', '4')); a0 = G.care;
 OC.signOrders(ap2.id, ['cbc', 'bmp', 'cthead'], ['meds']);

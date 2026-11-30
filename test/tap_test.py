@@ -50,7 +50,9 @@ MEASURE = r"""(() => {
     let ox = (r.left + r.right) / 2, oy = (r.top + r.bottom) / 2;
     // a wrapper around other controls, or something covered, is not itself a target
     if (!mine(at(ox, oy))) { let f = null; for (const [fx, fy] of [[0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75], [0.1, 0.5], [0.9, 0.5], [0.5, 0.1], [0.5, 0.9]]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; if (mine(at(x, y))) { f = [x, y]; break; } } if (!f) continue; [ox, oy] = f; }
-    const ext = (dx, dy) => { let n = 0; while (n < 30 && mine(at(ox + dx * (n + 1), oy + dy * (n + 1)))) n++; return n; };
+    // the owner (Nov 30, 2026): a finger on another target's own drawing picks that target, so that space counts as covered, not lost
+    const onOther = (x, y, L) => L.length === 1 && !mine(L) && (() => { const t = document.elementFromPoint(x, y), o = t && t.closest('[data-act]'); return !!o && o === L[0]; })();
+    const ext = (dx, dy) => { let n = 0; while (n < 30) { const x = ox + dx * (n + 1), y = oy + dy * (n + 1), L = at(x, y); if (!(mine(L) || (flat() && map.contains(el) && onOther(x, y, L)))) break; n++; } return n; };
     const ew = ext(-1, 0) + ext(1, 0) + 1, eh = ext(0, -1) + ext(0, 1) + 1;
     const what = (el.id ? '#' + el.id.replace(/[-_]?[0-9].*$/, '*') : el.tagName.toLowerCase()) + (el.getAttribute('class') ? '.' + String(el.getAttribute('class')).trim().split(/\s+/).slice(0, 2).join('.') : '') + (el.dataset.act ? `[${el.dataset.act}${el.dataset.arg && !/[0-9]/.test(el.dataset.arg) ? '=' + el.dataset.arg : ''}]` : '');
     out.push({ sign: el.classList.contains('msign'), in: { coach: !!el.closest('#coach') }, what, w: Math.round(r.width), h: Math.round(r.height), ew, eh, ok: ew >= 44 && eh >= 44, x: Math.round(ox), y: Math.round(oy), text: (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 28) });
@@ -187,9 +189,11 @@ def run(pw, W, H):
             bx = J("(() => { const r = document.getElementById('mBox').getBoundingClientRect(); const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2; const lab = L => L.map(e => e.getAttribute('aria-label')); return { w: r.width, h: r.height, on: lab(OCUI.hitAt(cx, cy)), beside: lab(OCUI.hitAt(cx, cy - 18)), mouse: lab(OCUI.hitAt(cx, cy - 18, true)) }; })()")
             ok(bx['w'] < 44 and bx['on'][:1] == ['The Box'] and 'The Box' in bx['beside'] and 'The Box' not in bx['mouse'], f"the Box is drawn small ({bx['w']:.0f}x{bx['h']:.0f}) and a fingertip 18 px off it still reaches it (with whoever sits beside it, the floor asks which); a mouse is exact ({bx})")
             two = J("""(() => { const c = [...document.querySelectorAll('#mPeople .mp[data-act]')].filter(n => n.style.pointerEvents !== 'none').map(n => { const r = n.getBoundingClientRect(); return { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, name: n.getAttribute('aria-label') }; });
-              for (const a of c) for (const b of c) if (a !== b && Math.abs(a.y - b.y) < 2 && Math.abs(a.x - b.x) > 14 && Math.abs(a.x - b.x) < 30) return { x: (a.x + b.x) / 2, y: a.y, a: a.name, b: b.name };
+              for (const a of c) for (const b of c) if (a !== b && Math.abs(a.y - b.y) < 2 && Math.abs(a.x - b.x) > 14 && Math.abs(a.x - b.x) < 30) {
+                for (const dy of [0, -14, 14, -18, 18]) { const x = (a.x + b.x) / 2, y = a.y + dy, L = OCUI.hitAt(x, y).map(e => e.getAttribute('aria-label')); if (L.length >= 2 && L.includes(a.name) && L.includes(b.name)) return { x, y, a: a.name, b: b.name, centre: OCUI.hitAt(a.x, a.y).map(e => e.getAttribute('aria-label')) }; } }
               return null; })()""")
             if two:
+                ok(two['centre'] == [two['a']], f"a tap on the middle of one person picks that person alone, with no question (the owner, Nov 30, 2026: {two['centre']})")
                 page.touchscreen.tap(two['x'], two['y']); page.wait_for_timeout(450)
                 rows = J("[...document.querySelectorAll('#sheet [data-act=\"pickGo\"]')].map(b => ({ t: b.innerText.replace(/\\s+/g, ' '), h: b.getBoundingClientRect().height }))")
                 ok(J("OCUI.U.sheet && OCUI.U.sheet.type") == 'pick' and len(rows) >= 2 and all(r['h'] >= 44 for r in rows) and any(r['t'].startswith(two['a'].split(',')[0]) for r in rows) and any(r['t'].startswith(two['b'].split(',')[0]) for r in rows) and 'Which one?' in page.inner_text('#sheet'), f"a tap between two people at the station asks which one, in rows of 44 px or more ({[r['t'] for r in rows][:4]})")

@@ -40,7 +40,7 @@ with sync_playwright() as pw:
             errors.append(f'could not tap the {k} order: {info}'); raise
         page.wait_for_timeout(150)
     for k in ['cbc', 'bmp', 'ctap']: otap('t', k)
-    otap('r', 'morph')
+    otap('r', 'morph'); otap('r', 'piptazo')   # v0.39: appendicitis needs an antibiotic covering gut bacteria
     page.locator(f'#sheet [data-act="sign"]').tap(); page.wait_for_timeout(400)
     ok(J(f"OC.pt('{pid}').det.join()") == 'cbc,bmp,ctap' and J(f"OC.G.stats.md.clean") >= 1, 'tapping CBC, BMP, CT abdomen and pelvis and Sign orders exactly those, and it is a clean set')
     J(f"(() => {{ const p = OC.pt('{pid}'); for (let i = 0; i < 6000 && !(p.work.ct && p.work.ct.st === 'done' && p.work.lab && p.work.lab.st === 'done'); i++) OC.step(0.1); OCUI.U.sheet = {{ type: 'pt', pid: p.id }}; OCUI.render(); }})()")

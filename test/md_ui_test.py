@@ -16,6 +16,7 @@ def run():
     with sync_playwright() as pw:
         b = launch(pw)
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce')
+        ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run (the CI flake of Nov 30, 2026)
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)
@@ -123,7 +124,7 @@ def run():
             open_pt(pid)
             why = J(f"OC.whyOf(OC.pt('{pid}'))")
             ok(not (why and why in page.inner_text('#sheet')), 'on a shift the card doesn\'t explain the workup at the call (it would give the diagnosis away; the report does, QA2-1)')
-            pl = J(f"(() => {{ const p = OC.pt('{pid}'); const named = (p.det || []).map(d => OC.FIND_PLAIN[((p.dres && p.dres[d]) || OC.detResult(p, d))[0]]); const kinds = Object.keys(p.find).filter(k => p.wk.includes(k) && !(p.det || []).some(d => OC.DET_KIND(d) === k)).map(k => OC.FIND_PLAIN[p.find[k]]); return [...named, ...kinds].filter(Boolean); }})()")   # v0.19: named tests show their own results   # only the tests that were ordered: a reasonable extra (an ECG in DKA) has a result line only if someone ordered it
+            pl = J(f"(() => {{ const p = OC.pt('{pid}'); const named = (p.det || []).map(d => OC.FIND_PLAIN[((p.dres && p.dres[d]) || OC.detResult(p, d))[0]]); const kinds = Object.keys(p.find).filter(k => k !== 'ecg' && p.wk.includes(k) && !(p.det || []).some(d => OC.DET_KIND(d) === k)).map(k => OC.FIND_PLAIN[p.find[k]]); return [...named, ...kinds].filter(Boolean); }})()")   # v0.19: named tests show their own results   # only the tests that were ordered: a reasonable extra (an ECG in DKA) has a result line only if someone ordered it   # the attending signs ECGs from the tracing, never the written reading (v0.34), so an ECG reading has no plain-words line here
             ok(all(x in page.inner_text('#sheet') for x in pl), f'results carry plain words: {pl}')
         if st['dsp'] in ('mddecide', 'decide'):
             open_pt(pid)

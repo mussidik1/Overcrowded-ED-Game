@@ -220,15 +220,15 @@ const NEED = {
   hipfx: { n: ['cbc', 'bmp', 'ts', 'hipxr'], ok: ['coag', 'ck', 'ua', 'pelxr', 'cxr'] }, pna: { n: ['cbc', 'bmp', 'cxr'], ok: ['lact', 'bcx', 'resp', 'vbg'] }, pnalow: { n: ['cbc', 'bmp', 'cxr'], ok: ['resp'] }, flu: { n: ['resp'], ok: ['cbc', 'bmp'] },
   copd: { n: ['vbg', 'cxr'], ok: ['cbc', 'bmp', 'bnp', 'resp', 'trop'] }, chf: { n: ['bnp', 'bmp', 'cxr', 'trop'], ok: ['cbc'] },
   stone: { n: ['ua', 'bmp', 'ctap'], ok: ['cbc', 'hcg'] }, dvt: { n: ['bmp', 'duplex'], ok: ['cbc', 'coag'] }, tb: { n: ['cbc', 'cxr'], ok: ['bmp', 'resp'] },
-  bh: { n: [], ok: ['tox', 'cbc', 'bmp', 'hcg', 'ua', 'ck', 'gluc'] }, etoh: { n: ['tox', 'bmp'], ok: ['cbc'] }, od: { n: ['tox'], ok: ['bmp', 'cbc', 'vbg', 'ck'] },
+  bh: { n: [], ok: ['tox', 'cbc', 'bmp', 'hcg', 'ua', 'ck', 'gluc'] }, etoh: { n: ['tox', 'bmp'], ok: ['cbc'] }, od: { n: ['gluc'], ok: ['tox', 'bmp', 'cbc', 'vbg', 'ck'] },
   cell: { n: ['cbc'], ok: ['bmp', 'lact', 'bcx'] }, syncope: { n: [], ok: ['cbc', 'bmp', 'trop', 'hcg'] }, synchigh: { n: ['cbc', 'bmp', 'trop'], ok: ['bnp', 'hcg'] },
   tia: { n: ['cbc', 'bmp', 'cthead'], ok: ['coag', 'trop', 'cta', 'mrib'] }, dehyd: { n: ['bmp'], ok: ['cbc', 'ua'] },
   cpmod: { n: ['trop', 'cbc', 'bmp', 'cxr'], ok: ['bnp', 'coag', 'lip'] }, cwp: { n: ['trop', 'cxr'], ok: ['cbc', 'bmp', 'ddim'] },
   nstemi: { n: ['trop', 'cbc', 'bmp'], ok: ['coag', 'bnp', 'cxr'] }, afib: { n: ['bmp', 'trop'], ok: ['cbc', 'bnp', 'coag', 'cxr'] },
   chb: { n: ['bmp', 'trop'], ok: ['cbc', 'cxr'] }, gib: { n: ['cbc', 'ts', 'coag'], ok: ['bmp', 'lft', 'lact'] },
   dka: { n: ['bmp', 'vbg'], ok: ['cbc', 'ua', 'lact', 'hcg', 'bcx'] }, sepsisw: { n: ['lact', 'bcx', 'ua', 'cbc'], ok: ['bmp', 'lft', 'cxr'] },
-  strokew: { n: ['bmp', 'cthead'], ok: ['cbc', 'coag', 'trop', 'cta'] }, stroke: { n: ['bmp', 'cthead'], ok: ['cbc', 'coag', 'trop', 'cta'] },
-  lvo: { n: ['bmp', 'cthead', 'cta'], ok: ['cbc', 'coag'] }, stemi: { n: ['trop'], ok: ['cbc', 'bmp', 'coag', 'ts'] },
+  strokew: { n: ['gluc', 'cthead'], ok: ['bmp', 'cbc', 'coag', 'trop', 'cta'] }, stroke: { n: ['gluc', 'cthead', 'cta'], ok: ['bmp', 'cbc', 'coag', 'trop'] },   // the owner (Nov 30, 2026): the fingerstick is the required sugar; an EMS stroke alert needs the CT angiogram
+  lvo: { n: ['gluc', 'cthead', 'cta'], ok: ['bmp', 'cbc', 'coag'] }, stemi: { n: ['trop'], ok: ['cbc', 'bmp', 'coag', 'ts'] },
   mvc: { n: ['cbc', 'ts', 'cxr', 'fast', 'pelxr'], ok: ['coag', 'lact'] }, tfall: { n: ['coag', 'cbc', 'cthead', 'ctcs'], ok: ['bmp', 'ts'] },
   moto: { n: ['cbc', 'ts', 'extxr', 'fast', 'cxr', 'pelxr'], ok: ['bmp', 'coag', 'lact'] }, shock: { n: ['lact', 'bcx', 'cbc', 'bmp'], ok: ['ua', 'lft', 'vbg', 'coag', 'cxr'] },
   rsv: { n: ['vbg'], ok: ['resp', 'cxr'] }, burn: { n: ['vbg'], ok: ['cbc', 'bmp', 'ck', 'lact', 'cxr'] },
@@ -248,7 +248,7 @@ const RES = {
   dehyd: { bmp: 'Na 146, K 4.2, bicarb 24, BUN 34, creatinine 1.4, glucose 118' }, cpmod: { trop: 'First troponin below the cutoff; repeat in 3 hours' }, nstemi: { trop: 'Troponin elevated: 0.84' },
   afib: { bmp: 'K 3.9, Mg 1.9, creatinine 1.0' }, chb: { bmp: 'K 4.4, creatinine 1.2' }, gib: { cbc: 'WBC 10.2, Hgb 6.8, platelets 190', coag: 'INR 1.3' },
   dka: { bmp: 'Glucose 540, Na 131, K 4.8, bicarb 8, anion gap 26', vbg: 'pH 7.08, pCO2 22' }, sepsisw: { lact: 'Lactate 3.1', ua: 'Nitrite positive, many white cells', cbc: 'WBC 19.6, Hgb 12.4, platelets 160' },
-  strokew: { bmp: 'Glucose 118' }, stroke: { bmp: 'Glucose 132' }, lvo: { bmp: 'Glucose 141', cta: ['Left M1 occlusion', 'cta_m1'] }, stemi: { trop: 'Pending (don’t wait for it)' },
+  strokew: { bmp: 'Glucose 141' }, stroke: { bmp: 'Glucose 148' }, lvo: { bmp: 'Glucose 141', cta: ['Left M1 occlusion', 'cta_m1'] }, stemi: { trop: 'Pending (don’t wait for it)' },
   mvc: { cbc: 'WBC 13.0, Hgb 8.1, platelets 180', lact: 'Lactate 6.8', fast: ['Blood in the belly (positive FAST)', 'fast_positive'], cxr: ['No pneumothorax', 'cxr_normal'], ctap: ['Grade IV splenic laceration', null] },
   tfall: { coag: 'INR 2.9', cthead: ['A crescent of fresh blood over the left brain, 8 mm, slight shift', 'ct_sdh'] }, moto: { cbc: 'Hgb 9.4', extxr: ['Open femur fracture', 'xr_femur'], fast: ['No free fluid', 'fast_negative'], lact: 'Lactate 3.4' },
   shock: { lact: 'Lactate 5.4', cbc: 'WBC 22.1, Hgb 11.9, platelets 98', bmp: 'Creatinine 2.1, bicarb 15', vbg: 'pH 7.24, pCO2 30' }, rsv: { vbg: 'pH 7.27, pCO2 61', resp: 'RSV positive' }, burn: { vbg: 'Carboxyhemoglobin 6%' },
@@ -256,9 +256,9 @@ const RES = {
   mcimin: { ctcs: ['No fracture', 'ctcs_normal'] }, mciwr: { extxr: ['Distal radius fracture', 'xr_wrist'] },
 };
 /* Each named test has a result: [text, picture or null]. */
-const POC_RES = { gluc: { dka: 'Glucose HI (over 500)', strokew: 'Glucose 141', stroke: 'Glucose 148', lvo: 'Glucose 141', od: 'Glucose 96', etoh: 'Glucose 72', syncope: 'Glucose 98', synchigh: 'Glucose 110', tia: 'Glucose 122' },
+const POC_RES = { gluc: { dka: 'Glucose HI (over 500)', strokew: 'Glucose 141', stroke: 'Glucose 148', lvo: 'Glucose 141', od: 'Glucose 96', etoh: 'Glucose 74', syncope: 'Glucose 98', synchigh: 'Glucose 110', tia: 'Glucose 122' },
   udip: { uti: 'Leukocytes and nitrites positive', stone: 'Blood 3+, no infection', appy: 'Trace white cells', dehyd: 'Ketones 2+, concentrated' } };
-for (const [ks, t] of [[['stroke', 'strokew', 'lvo', 'dka', 'syncope', 'synchigh', 'od', 'etoh', 'tia', 'tfall'], 'gluc'], [['uti', 'stone', 'appy', 'dehyd', 'pnalow'], 'udip']]) for (const k of ks) if (NEED[k]) NEED[k].ok = (NEED[k].ok || []).concat(t);
+for (const [ks, t] of [[['stroke', 'strokew', 'lvo', 'dka', 'syncope', 'synchigh', 'od', 'etoh', 'tia', 'tfall'], 'gluc'], [['uti', 'stone', 'appy', 'dehyd', 'pnalow'], 'udip']]) for (const k of ks) if (NEED[k] && !NEED[k].n.includes(t) && !(NEED[k].ok || []).includes(t)) NEED[k].ok = (NEED[k].ok || []).concat(t);
 function detResult(p, id) {
   if (POC_RES[id] && POC_RES[id][p.ck]) return [POC_RES[id][p.ck], null];
   const r = (RES[p.ck] || {})[id];
@@ -301,7 +301,7 @@ const TREAT = {
   o2:      { label: 'Oxygen', by: 'rn', dur: 1 },
   bp:      { label: 'Blood pressure control', by: 'rn', dur: 3, rx: true },
   pressor: { label: 'Vasopressor', by: 'rn', dur: 3, rx: true },
-  pace:    { label: 'Atropine and pacing', by: 'rn', dur: 4 },
+  pace:    { label: 'Pacing', by: 'rn', dur: 4 },
   reverse: { label: 'Reversal agent', by: 'rn', dur: 4, rx: true },
   cardiovert: { label: 'Synchronized cardioversion', by: 'prov', dur: 3 },   // audit phase 1 (R6-06)
 };
@@ -416,14 +416,14 @@ const RXOK = {
   sepsisw: { abx: ['ctx', 'piptazo', 'cefepime'] }, stemi: { meds: ['asa', 'heparin'] }, burn: { meds: ['fent', 'morph', 'ketamine'] },
   mciyel: { meds: ['fent', 'morph', 'hydro'] }, mcimin: { meds: ['ibu', 'apap'] }, mciwr: { meds: ['ibu', 'apap', 'ketor'] },
   moto: { meds: ['fent', 'morph', 'hydro', 'ketamine'], abx: ['cefaz', 'ctx'] }, shock: { abx: ['piptazo', 'vanc', 'ctx', 'cefepime'], pressor: ['norepi'] },
-  tfall: { reverse: ['pcc', 'vitk'] }, chb: { pace: ['atropine'] }, vip: { meds: ['mecliz'] }, dka: { meds: ['kcl'] },
+  tfall: { reverse: ['pcc', 'vitk'] }, chb: { pace: [] },   /* the owner (Nov 30, 2026): no atropine in complete heart block with a wide escape; pacing (tcp) fills it */ vip: { meds: ['mecliz'] }, dka: { meds: ['kcl'] },
 };
 // The drug a preceptor or a bot picks for a treatment: the case's first right drug, or the usual one.
 // v0.28.1: drugs that can hurt this patient. Ordering one is harm, not just an extra.
 const CONTRA = { gib: ['@bleed'], tfall: ['@bleed'], mvc: ['@bleed'], mcired: ['@bleed'], moto: ['@bleed'],
   cpmod: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], nstemi: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'], stemi: ['ntg', 'morph', 'fent', 'hydro', 'metop', 'ibu', 'ketor'],
   cwp: ['ibu', 'ketor', 'ntg'], afib: ['dilt', 'metop'],
-  stroke: ['heparin', 'enox', 'tnk'], strokew: ['heparin', 'enox', 'tnk'], lvo: ['heparin', 'enox', 'tnk'], anaph: ['epiarr'], asthma: ['metop'], copd: ['metop'], dka: ['d50'], chb: ['metop', 'dilt'], od: ['loraz'], shock: ['labet', 'nicard', 'metop', 'furo'], sepsisw: ['furo', 'labet'] };
+  stroke: ['heparin', 'enox', 'tnk'], strokew: ['heparin', 'enox', 'tnk'], lvo: ['heparin', 'enox', 'tnk'], anaph: ['epiarr'], asthma: ['metop'], copd: ['metop'], dka: ['d50'], chb: ['metop', 'dilt', 'atropine'], od: ['loraz'], shock: ['labet', 'nicard', 'metop', 'furo'], sepsisw: ['furo', 'labet'] };
 // v0.29.1: CONTRA_IF[case][drug] says when a listed drug is contraindicated. Tenecteplase in PE: only when the pressure holds (SBP 90
 // or more). A clot that drops the pressure is massive PE, and the clot buster is the treatment. Unknown vitals count as contraindicated.
 const CONTRA_IF = { pe: { tnk: p => { const v = p.id && G ? vRaw(p, G.t).v : null; return !(v && v.sbp < 90); } } };   // the underlying pressure, not the five-minute wobble; unknown counts as contraindicated
@@ -451,7 +451,7 @@ const DRUG_DEF = { fluids: 'ns', nebs: 'albut', epi: 'epiim', nalox: 'nalox', in
 // v0.29.1: some treatments need more than one drug (aspirin AND heparin). RXREQ[case][tx] lists groups: one drug from every group.
 // ALSO[case]: standard add-ons that are fine to give (albuterol in hyperkalemia), never counted as extra or wrong.
 const RXREQ = { stemi: { meds: [['asa'], ['heparin', 'enox']] }, nstemi: { meds: [['asa'], ['heparin', 'enox']] }, tfall: { reverse: [['pcc'], ['vitk']] },
-  pna: { abx: [['ctx'], ['azith', 'doxy']] }, shock: { abx: [['piptazo', 'ctx', 'cefepime'], ['vanc']] } };   // Phase 3 (R6-14): IDSA/ATS 2019 CAP inpatient; SSC 2021 shock with an unknown source
+  pna: { abx: [['ctx'], ['azith', 'doxy']] }, appy: { abx: [['piptazo', 'ctx'], ['piptazo', 'metro']] }, flu: { meds: [['osel', 'apap', 'ibu']] }, shock: { abx: [['piptazo', 'ctx', 'cefepime'], ['vanc']] } };   // Phase 3 (R6-14): IDSA/ATS 2019 CAP inpatient; SSC 2021 shock with an unknown source
 const ALSO = { arrest: ['epiarr', 'amio', 'calc', 'bicarb', 'ns', 'lr'], afib: ['heparin', 'enox', 'apixa', 'midaz', 'ketamine', 'fent', 'propofol', 'etomidate'],   // R6.2-16: anticoagulation; R6.3-01: sedation for a cardioversion (not an intubation)   // v0.29.1: potassium in DKA (K 4.8) is reasonable, not required
   // Audit phase 1 (R6-08): in suspected ACS, nitroglycerin for ongoing pain is standard care (ACC/AHA NSTE-ACS, Class I). Morphine and a
   // beta-blocker are judgment calls (morphine IIb; IV beta-blockade harms patients at risk of shock): neutral, pending clinician review.
@@ -488,7 +488,7 @@ const CONTRA_WHY = {
   afib: { dilt: 'it slows a heart that is already holding no pressure', metop: 'it slows a heart that is already holding no pressure' },
   sbo: { reglan: 'it speeds up a gut that may not be able to move things on' }, anaph: { epiarr: '1 mg IV is the cardiac arrest dose: with a pulse it can cause a heart attack' },
   asthma: { metop: 'beta-blockers tighten the airways' }, copd: { metop: 'beta-blockers tighten the airways' }, dka: { d50: 'the sugar is already high' },
-  chb: { metop: 'it slows a heart that is already too slow', dilt: 'it slows a heart that is already too slow' }, od: { loraz: 'a sedative can stop the breathing of a patient who is already this drowsy' },
+  chb: { metop: 'it slows a heart that is already too slow', dilt: 'it slows a heart that is already too slow', atropine: 'a wide, slow escape beat means the block is below the AV node: atropine won’t speed it and only delays pacing' }, od: { loraz: 'a sedative can stop the breathing of a patient who is already this drowsy' },
   shock: { labet: 'the pressure is already too low', nicard: 'the pressure is already too low', metop: 'the pressure is already too low', furo: 'it drains volume from a patient in shock' },
   sepsisw: { furo: 'it drains fluid from a patient whose pressure is falling', labet: 'it lowers a pressure that is already falling' },
   salod: { asa: 'more aspirin, on top of what they already took' }, apapod: { apap: 'more acetaminophen, on top of what they already took' },
@@ -507,11 +507,11 @@ function contraWhy(p, k) {
 // Drugs that make bleeding worse, as one class for the harm lists.
 const BLEED_RISK = ['heparin', 'enox', 'apixa', 'tnk', 'asa', 'ketor', 'ibu'];
 // v0.29.1: REQ_AGE adds a required drug by age: ampicillin (Listeria) in meningitis over 50.
-const REQ_AGE = { mening: { abx: { over: 50, add: ['ampi'] } } };
+const REQ_AGE = { mening: { abx: { over: 50, add: ['ampi'] } }, flu: { meds: { over: 64, add: ['osel'] } } };   // the owner (Nov 30, 2026): oseltamivir for flu at 65 or older
 const reqOf = (p, tx) => { const g = (RXREQ[p.ck] || {})[tx], a = ((REQ_AGE[p.ck] || {})[tx]); return g && a && p.age > a.over ? g.concat([a.add]) : g; };
 const reqLeft = (p, tx) => { const g = reqOf(p, tx); if (!g) return null; const got = ((p.rxg || {})[tx]) || []; return g.filter((x, i) => !got.includes(i)); };
-const drugsFor = (p, tx) => { const left = reqLeft(p, tx); return left ? left.map(g => g[0]) : [drugFor(p, tx)].filter(Boolean); };
-const drugFor = (p, tx) => { const g = reqOf(p, tx); return g ? g[0][0] : ((RXOK[p.ck] || {})[tx] || [])[0] || DRUG_DEF[tx] || null; };
+const drugsFor = (p, tx) => { const left = reqLeft(p, tx); return left ? [...new Set(left.map(g => g[0]))] : [drugFor(p, tx)].filter(Boolean); };
+const drugFor = (p, tx) => { const g = reqOf(p, tx); if (g) return g[0][0]; const L = (RXOK[p.ck] || {})[tx]; return L ? L[0] || null : DRUG_DEF[tx] || null; };   // an empty list: only a procedure fills it (pacing in complete heart block)
 const rxOk = (p, tx, id) => { const g = reqOf(p, tx); if (g && g.some(x => x.includes(id))) return true; const L = (RXOK[p.ck] || {})[tx]; return L ? L.includes(id) : !g && DRUGS[id].tx.includes(tx); };
 // Not drugs: the order sheet's other menus. Each is an engine treatment.
 const ORDER_MENUS = [
@@ -701,13 +701,13 @@ const CASES = [
   { k: 'lac', cc: 'Cut hand', dx: 'Simple laceration', esi: 4, src: 'b', age: [16, 70], wt: 4, wk: [], tr: ['repair'], dispo: 'home' },
   { k: 'uti', cc: 'Burning with urination', dx: 'Urinary tract infection', esi: 4, src: 'w', age: [18, 70], sex: 'F', wt: 4, wk: ['lab'], tr: ['meds'], dispo: 'home', find: { lab: 'Urine: nitrite positive' } },
   { k: 'gastro', cc: 'Belly pain, vomiting', dx: 'Gastroenteritis', esi: 3, src: 'b', age: [18, 60], wt: 5, wk: ['lab'], tr: ['fluids', 'meds'], dispo: 'home', find: { lab: 'Mild dehydration' } },
-  { k: 'appy', cc: 'Belly pain', dx: 'Appendicitis', esi: 3, src: 'w', age: [12, 45], wt: 3, wk: ['lab', 'ct'], tr: ['meds'], con: 'surg', pre: ['lab', 'ct'], dispo: 'or', find: { lab: 'WBC 15.8', ct: 'Appendix 11 mm across, fat stranding around it' }, ok: ['abx'] },
+  { k: 'appy', cc: 'Belly pain', dx: 'Appendicitis', esi: 3, src: 'w', age: [12, 45], wt: 3, wk: ['lab', 'ct'], tr: ['meds', 'abx'], con: 'surg', pre: ['lab', 'ct'], dispo: 'or', find: { lab: 'WBC 15.8', ct: 'Appendix 11 mm across, fat stranding around it' } },
   { k: 'chole', cc: 'Belly pain after meals', dx: 'Cholecystitis', esi: 3, src: 'b', age: [30, 70], sex: 'F', wt: 3, wk: ['lab', 'us'], tr: ['meds'], con: 'surg', pre: ['lab', 'us'], dispo: 'admit', find: { lab: 'WBC 13.1, liver tests up', us: 'Gallstones, thick gallbladder wall' }, ok: ['abx'] },
   { k: 'hipfx', con2: 'hosp', cc: 'Fell, hip pain', dx: 'Hip fracture', esi: 3, src: 'e', age: [70, 95], wt: 5, wk: ['xr', 'lab'], tr: ['meds'], con: 'ortho', pre: ['xr'], dispo: 'admit', find: { xr: 'Femoral neck fracture', lab: 'Hgb 11.9' }, ok: ['ecg'] },
   { k: 'flu', cc: 'Fever, cough, body aches', dx: 'Influenza', esi: 4, src: 'w', age: [18, 75], wt: 2, wk: ['lab'], tr: ['meds'], dispo: 'home', iso: 'drop', find: { lab: 'Flu A positive' } },
   { k: 'pnalow', cc: 'Cough and fever for three days', dx: 'Pneumonia, low risk', esi: 3, src: 'w', age: [25, 64], wt: 2, wk: ['lab', 'xr'], tr: ['abx'], dispo: 'home', gray: 'pna', find: { lab: 'WBC 13.1', xr: 'Small right lower lobe infiltrate' } },
   { k: 'pna', cc: 'Cough and fever', dx: 'Pneumonia', esi: 3, src: 'b', age: [50, 90], wt: 4, wk: ['lab', 'xr'], tr: ['o2', 'abx'], con: 'hosp', pre: ['lab', 'xr'], dispo: 'admit', find: { lab: 'WBC 17.2', xr: 'Right lower lobe infiltrate' } },
-  { k: 'copd', cc: 'Short of breath', dx: 'COPD flare', esi: 1, anyRoom: true, src: 'e', age: [55, 85], wt: 4, wk: ['xr', 'lab'], tr: ['nebs', 'meds', 'abx', 'bipap'], con: 'hosp', pre: ['lab', 'xr'], dispo: 'admit', vit: 'SpO2 90%, RR 24, wheezing', find: { xr: 'Hyperinflated, no pneumonia', lab: 'VBG pCO2 58' }, ok: ['meds'] },
+  { k: 'copd', cc: 'Short of breath', dx: 'COPD flare', esi: 1, anyRoom: true, src: 'e', age: [55, 85], wt: 4, wk: ['xr', 'lab'], tr: ['nebs', 'meds', 'abx', 'bipap'], con: 'icu', pre: ['lab', 'xr'], dispo: 'icu', vit: 'SpO2 90%, RR 24, wheezing', find: { xr: 'Hyperinflated, no pneumonia', lab: 'VBG pCO2 58' }, ok: ['meds'] },
   { k: 'chf', cc: "Short of breath, can't lie flat", dx: 'Heart failure flare', esi: 2, src: 'e', age: [60, 90], wt: 3, wk: ['ecg', 'xr', 'lab'], tr: ['bipap', 'meds'], con: 'hosp', pre: ['lab', 'xr'], dispo: 'admit', vit: 'SpO2 91%, BP 178/102', find: { ecg: 'Sinus tach, old Q waves', xr: 'Pulmonary edema', lab: 'BNP 2,400' } },
   { k: 'stone', cc: 'Flank pain', dx: 'Kidney stone', esi: 3, src: 'w', age: [25, 60], wt: 4, wk: ['lab', 'ct'], tr: ['meds', 'fluids'], dispo: 'home', find: { lab: 'Blood in urine, no infection', ct: '4 mm ureteral stone' } },
   { k: 'dvt', cc: 'Swollen leg', dx: 'Deep vein thrombosis', esi: 3, src: 'w', age: [30, 80], wt: 3, wk: ['us', 'lab'], tr: ['meds'], dispo: 'home', find: { us: 'Femoral vein clot', lab: 'Kidney function normal' } },
@@ -715,7 +715,7 @@ const CASES = [
   { k: 'tb', cc: 'Cough, night sweats', dx: 'Suspected tuberculosis', esi: 3, src: 'w', age: [25, 70], wt: 1.2, wk: ['xr', 'lab'], tr: [], con: 'hosp', pre: ['xr', 'lab'], dispo: 'admit', iso: 'air', find: { xr: 'Cavity in the upper lobe', lab: 'WBC 11.4' } },
   { k: 'bh', cc: 'Behavioral health crisis', dx: 'Behavioral health emergency', esi: 2, src: 'b', age: [16, 60], wt: 2.5, wk: [], tr: [], con: 'psych', pre: [], dispo: 'bh', sitter: true, find: { lab: 'Labs normal' } },
   { k: 'etoh', cc: 'Intoxicated, found on a bench', dx: 'Alcohol intoxication', esi: 3, src: 'e', age: [25, 65], sex: 'M', wt: 3, wk: ['lab'], tr: [], ok: ['fluids'], dispo: 'home', ama: 2, find: { lab: 'Ethanol 280, glucose normal' } },
-  { k: 'od', cc: 'Found unresponsive, pinpoint pupils', dx: 'Opioid overdose', esi: 1, src: 'e', age: [18, 55], wt: 2, wk: ['lab'], tr: ['nalox'], dispo: 'home', ama: 4, vit: 'RR 10, SpO2 91%, drowsy after naloxone in the field', find: { lab: 'Fentanyl positive' }, watch: 120, anyRoom: true },
+  { k: 'od', cc: 'Found unresponsive, pinpoint pupils', dx: 'Opioid overdose', esi: 1, src: 'e', age: [18, 55], wt: 2, wk: ['poc'], tr: ['nalox'], dispo: 'home', ama: 4, vit: 'RR 10, SpO2 91%, drowsy after naloxone in the field', find: { lab: 'Fentanyl positive' }, watch: 120, anyRoom: true },
   { k: 'cell', cc: 'Red, hot leg', dx: 'Cellulitis', esi: 3, src: 'w', age: [30, 80], wt: 3, wk: ['lab'], tr: ['abx'], con: 'hosp', pre: ['lab'], dispo: 'admit', find: { lab: 'WBC 14.0' } },
   { k: 'syncope', cc: 'Passed out', dx: 'Syncope', esi: 3, src: 'b', age: [16, 70], wt: 3, wk: ['ecg'], tr: [], dispo: 'home', gray: 'syncope', find: { ecg: 'Normal sinus rhythm', lab: 'Normal' } },
   { k: 'synchigh', cc: 'Passed out sitting down', dx: 'Syncope', esi: 2, src: 'b', age: [60, 90], wt: 1.5, wk: ['ecg', 'lab'], tr: [], dispo: 'obs', gray: 'syncope', find: { ecg: 'New bundle branch block', lab: 'Normal' } },
@@ -731,11 +731,11 @@ const CASES = [
   { k: 'asthma', cc: 'Wheezing', dx: 'Asthma attack', esi: 2, src: 'w', age: [5, 30], wt: 3, wk: [], tr: ['o2', 'nebs', 'meds'], dispo: 'home', vit: 'SpO2 91%, can speak 3 words', watch: 60 },
   { k: 'anaph', cc: 'Throat tight after eating shrimp', dx: 'Anaphylaxis', esi: 1, anyRoom: true, src: 'b', age: [12, 60], wt: 1.5, wk: [], tr: ['epi'], dispo: 'home', vit: 'Hives, wheeze, BP 96/60', watch: 240 },
   { k: 'sepsisw', cc: 'Fever and confusion', dx: 'Sepsis (urinary source)', esi: 2, src: 'w', age: [65, 92], wt: 1.2, wk: ['lab'], tr: ['fluids', 'abx'], con: 'hosp', pre: ['lab'], need: ['lab'], dispo: 'admit', alert: 'sepsis', vit: 'Temp 102.9, HR 118, BP 98/60', find: { lab: 'Lactate 3.1, urine positive' }, ok: ['xr'] },
-  { k: 'strokew', cc: 'Face droop, slurred speech', dx: 'Acute ischemic stroke', esi: 2, src: 'w', age: [55, 88], wt: 1, wk: ['ct', 'lab'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], dispo: 'icu', alert: 'stroke', find: { ct: 'No bleed', lab: 'Glucose 118' }, ok: ['ecg'] },
+  { k: 'strokew', cc: 'Face droop, slurred speech', dx: 'Acute ischemic stroke', esi: 2, src: 'w', age: [55, 88], wt: 1, wk: ['ct', 'poc'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], dispo: 'icu', alert: 'stroke', find: { ct: 'No bleed', lab: 'Glucose 118' }, ok: ['ecg'] },
   // EMS alerts: they ring the Box first
   { k: 'stemi', cc: 'Crushing chest pain', dx: 'Anterior STEMI', esi: 1, src: 'a', age: [45, 80], wt: 3, wk: ['ecg', 'lab'], tr: ['meds'], con: 'cards', pre: ['ecg'], need: ['ecg'], dispo: 'cath', alert: 'stemi', ecg10: true, vit: 'HR 98, BP 142/88, sweating', find: { ecg: 'ST elevation V1–V4', lab: 'Troponin pending' } },
-  { k: 'stroke', cc: "Can't move right side", dx: 'Acute ischemic stroke', esi: 2, src: 'a', age: [55, 90], wt: 2, wk: ['ct', 'lab'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], dispo: 'icu', alert: 'stroke', find: { ct: 'No bleed', lab: 'Glucose 132' }, ok: ['ecg'] },
-  { k: 'lvo', cc: "Can't speak, eyes deviated", dx: 'Large vessel occlusion stroke', esi: 1, src: 'a', age: [55, 90], wt: 1.2, wk: ['ct', 'lab'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], ift: 'cct', dispo: 'transfer', alert: 'stroke', txTo: 'the comprehensive stroke center', find: { ct: 'No bleed; CTA shows M1 occlusion', lab: 'Glucose 141' }, ok: ['ecg'] },
+  { k: 'stroke', cc: "Can't move right side", dx: 'Acute ischemic stroke', esi: 2, src: 'a', age: [55, 90], wt: 2, wk: ['ct', 'poc'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], dispo: 'icu', alert: 'stroke', find: { ct: 'No bleed', lab: 'Glucose 132' }, ok: ['ecg'] },
+  { k: 'lvo', cc: "Can't speak, eyes deviated", dx: 'Large vessel occlusion stroke', esi: 1, src: 'a', age: [55, 90], wt: 1.2, wk: ['ct', 'poc'], tr: ['tnk'], con: 'neuro', pre: ['ct'], need: ['ct'], ift: 'cct', dispo: 'transfer', alert: 'stroke', txTo: 'the comprehensive stroke center', find: { ct: 'No bleed; CTA shows M1 occlusion', lab: 'Glucose 141' }, ok: ['ecg'] },
   { k: 'mvc', cc: 'Rollover crash, no seat belt', dx: 'Splenic laceration, hemorrhagic shock', esi: 1, src: 'a', age: [17, 45], wt: 2.2, wk: ['xr', 'lab'], tr: ['mtp'], con: 'trauma', pre: [], need: ['xr'], dispo: 'or', alert: 'trauma', bleed: 'mtp', vit: 'HR 134, BP 78/40, pale', find: { xr: 'No pneumothorax, FAST positive', lab: 'Hemoglobin 8.1', ct: 'Grade IV splenic laceration' } },
   { k: 'tfall', cc: 'Fell down stairs, on a blood thinner', dx: 'Subdural hematoma', esi: 1, src: 'a', age: [70, 95], wt: 2, wk: ['ct', 'lab'], tr: ['reverse'], con: 'nsurg', pre: [], need: ['ct'], dispo: 'or', alert: 'trauma', vit: 'GCS 12, BP 168/92', find: { ct: 'A crescent of fresh blood over the left brain, 8 mm, slight shift', lab: 'INR 2.9' } },
   { k: 'moto', cc: 'Motorcycle crash, leg deformity', dx: 'Open femur fracture', esi: 1, src: 'a', age: [18, 55], wt: 1.2, wk: ['xr', 'lab'], tr: ['abx', 'blood'], con: 'trauma', pre: [], need: ['xr'], dispo: 'or', alert: 'trauma', bleed: 'prbc', vit: 'HR 118, BP 102/64', find: { xr: 'Open femur fracture', lab: 'Hemoglobin 9.4' }, ok: ['meds'] },
@@ -1788,13 +1788,13 @@ const ORD_WHY = {
   lac: 'No tests. Clean it and stitch it.',
   uti: 'A urine test confirms it. Then an antibiotic. No scan without flank pain or fever.',
   gastro: 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.',
-  appy: 'Labs and a CT find the appendix. Pain control, then General Surgery. Antibiotics are reasonable.',
+  appy: 'Labs and a CT find the appendix. Pain control and antibiotics that cover gut bacteria (piperacillin-tazobactam, or ceftriaxone plus metronidazole), then General Surgery.',
   chole: 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.',
   hipfx: 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.',
   pna: 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.',
   flu: 'A respiratory swab confirms flu. Fever medicine and fluids at home; oseltamivir for anyone 65 or older or at high risk. Mask and an isolation room while they are here.',
   pnalow: 'Chest X-ray finds it. The BUN from the labs feeds the CURB-65 score. Antibiotics; most go home on pills.',
-  copd: 'X-ray rules out pneumonia. A blood gas shows CO2 building up. Breathing treatments, a steroid, an antibiotic for a flare, and BiPAP.',
+  copd: 'X-ray rules out pneumonia. A blood gas shows CO2 building up. Breathing treatments, a steroid, an antibiotic for a flare, and BiPAP. Drowsy on BiPAP: the ICU.',
   chf: 'ECG and troponin look for a heart attack as the cause. X-ray shows the fluid. Labs check the heart and kidneys. BiPAP, nitroglycerin, and a water pill.',
   stone: 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.',
   dvt: 'Ultrasound finds the clot. Labs check the kidneys. Then a blood thinner.',
@@ -1802,7 +1802,7 @@ const ORD_WHY = {
   tb: 'Chest X-ray and labs. Isolate first. Treatment starts upstairs.',
   bh: 'A normal exam and vital signs: no routine labs. Test only what the history or exam points to. A sitter for safety, then Psychiatry.',
   etoh: 'Labs check the alcohol level and the sugar. Watch until sober; fluids only if dry, thiamine is fine. A CT only with a head injury.',
-  od: 'Naloxone first. Labs after. Then watch: naloxone wears off before the opioid does.',
+  od: 'Naloxone first, and a fingerstick glucose: a low sugar looks like this too. Then watch: naloxone wears off before the opioid does. Home with a naloxone kit.',
   cell: 'Labs show how sick. Pills failed, so antibiotics by vein: cefazolin, adding vancomycin if MRSA is likely. No scan without a pus pocket.',
   syncope: 'Every faint gets an ECG. A clear faint with a warning, a normal exam and a normal ECG needs no routine labs: home.',
   synchigh: 'Every faint gets an ECG. Labs look for another cause. A new block with no warning is the heart until proven otherwise: observe.',
@@ -1818,9 +1818,9 @@ const ORD_WHY = {
   asthma: 'No tests. Oxygen to 93 to 95%, breathing treatments and a steroid. Home only if the oxygen stays 94% or more on room air an hour after the last treatment.',
   anaph: 'No tests. Epinephrine first, and a fluid bolus for a low pressure. Then an antihistamine and a steroid. Then watch: the reaction can come back. Home with an epinephrine auto-injector.',
   sepsisw: 'Labs with a lactate. Fluids and antibiotics inside the hour.',
-  strokew: 'CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.',
-  stroke: 'CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.',
-  lvo: 'CT rules out a bleed. A CT angiogram finds the blocked artery. Glucose rules out a mimic. Clot drug, then transfer to a center that pulls clots.',
+  strokew: 'CT rules out a bleed. A fingerstick glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.',
+  stroke: 'CT rules out a bleed; a CT angiogram looks for a blocked large artery that can be pulled out. A fingerstick glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.',
+  lvo: 'CT rules out a bleed. A CT angiogram finds the blocked artery. A fingerstick glucose rules out a mimic. Clot drug, then transfer to a center that pulls clots.',
   stemi: 'The ECG is the diagnosis. Labs go, but don’t wait for the troponin. Aspirin and heparin. Cardiology and the cath lab.',
   mvc: 'X-ray and bedside ultrasound look for blood in the chest and belly. Labs and a blood type. Massive transfusion. CT only if the pressure comes up. If not, the OR.',
   tfall: 'Head CT finds the bleed, and CT of the neck too: over 65 after a fall down stairs. Labs with an INR show the blood thinner. Reverse it. A large pupil means the brain is being pushed: hypertonic saline or mannitol while Neurosurgery comes. Airway if the GCS falls to 8.',
@@ -1956,7 +1956,7 @@ function awaitOrders(p) {
 }
 /* What the right order set still lacks, by the names on the order sheet. Medications names its drug. */
 const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-const trName = (p, k) => { const left = reqLeft(p, k); if (left && left.length) return `${k === 'meds' ? 'Medications' : TREAT[k].label} (${andList(left.map(g => DRUGS[g[0]].n.toLowerCase()))})`; return k === 'meds' ? `Medications (${rxName(p)})` : TREAT[k].label; };
+const trName = (p, k) => { const left = reqLeft(p, k); if (left && left.length) return `${k === 'meds' ? 'Medications' : TREAT[k].label} (${andList([...new Set(left.map(g => g[0]))].map(d => DRUGS[d].n.toLowerCase()))})`; return k === 'meds' ? `Medications (${rxName(p)})` : TREAT[k].label; };
 /* Named tests still missing (the ECG counts as one). Old saves without named tests fall back to kinds. */
 const detMiss = p => { const R = p.right; if (!R) return []; if (!R.det) return R.wk.filter(k => !p.wk.includes(k)); return (R.wk.includes('ecg') && !p.wk.includes('ecg') ? ['ecg'] : []).concat(R.det.filter(d => !(p.det || []).includes(d))); };
 function missNow(p, testsOnly) { const R = p.right; return R ? detMiss(p).map(DET_NAME).concat(testsOnly ? [] : R.tr.filter(k => !p.tr.includes(k)).map(k => trName(p, k))) : []; }
@@ -1977,7 +1977,7 @@ const STROKE_NO_LYTIC = {
 function ordWhy(p) {
   if (p && STROKE_CASES.includes(p.ck) && p.strokeKind && p.strokeKind !== 'in') {
     const w = STROKE_NO_LYTIC[p.strokeKind] || 'not a candidate for the clot-busting drug';
-    return p.ck === 'lvo' ? `CT rules out a bleed. A CT angiogram finds the blocked artery. Glucose rules out a mimic. This patient ${w}. Transfer to a center that pulls clots: the pressure under 185/110 for it.`
+    return p.ck === 'lvo' ? `CT rules out a bleed. A CT angiogram finds the blocked artery. A fingerstick glucose rules out a mimic. This patient ${w}. Transfer to a center that pulls clots: the pressure under 185/110 for it.`
       : `CT rules out a bleed. Glucose rules out a mimic. This patient ${w}. Let the pressure run up to 220/120. Neurology. An ECG is reasonable.`;
   }
   return (p && ORD_WHY[p.ck]) || '';
@@ -2020,7 +2020,7 @@ function signOrders(pid, tests, treats) {
     if (contraOf(p).includes(k)) { contraX.push(k); continue; }   // v0.29.1: harm, counted once (not also a wrong drug and an extra)
     const D = DRUGS[k];
     { const t = D.tx.find(t => reqOf(p, t) && R.tr.includes(t) && reqOf(p, t).some(g => g.includes(k)));   // one part of a combination
-      if (t) { const g = reqOf(p, t), i = g.findIndex(x => x.includes(k)); p.rxg = p.rxg || {}; const got = p.rxg[t] = p.rxg[t] || []; if (!got.includes(i)) got.push(i);
+      if (t) { const g = reqOf(p, t); p.rxg = p.rxg || {}; const got = p.rxg[t] = p.rxg[t] || []; g.forEach((x, i) => { if (x.includes(k) && !got.includes(i)) got.push(i); });   // one drug fills every group it is in (pip-tazo alone covers both halves of appendicitis antibiotics)
         if (got.length >= g.length && !p.tr.includes(t) && !tk.includes(t)) tk.push(t); else partOk.push(D.n); continue; } }   // a required drug, not "also reasonable": the rest of its combination shows as missed (audit R6.9-01)
     const need = D.tx.find(t => R.tr.includes(t) && !p.tr.includes(t) && !tk.includes(t) && rxOk(p, t, k));
     if (need) { tk.push(need); continue; }   // a needed drug fills its need first, even when it is also an add-on (IV fluids in anaphylactic shock; round 12)
@@ -5268,7 +5268,7 @@ function lintCases() {
     for (const [tx, L] of Object.entries(RXOK[c.k] || {})) for (const d of L) { drug(d, w); if (DRUGS[d] && !DRUGS[d].tx.includes(tx)) bad.push(`${w}: ${d} doesn't give ${tx}`); }
     for (const [tx, G2] of Object.entries(RXREQ[c.k] || {})) for (const g of G2) for (const d of g) { drug(d, w); if (DRUGS[d] && !DRUGS[d].tx.includes(tx)) bad.push(`${w}: ${d} doesn't give ${tx}`); }
     for (const d of (CONTRA[c.k] || []).concat(ALSO[c.k] || [])) drug(d, w);
-    for (const t of c.tr || []) if (DRUG_DEF[t] && !drugFor({ ck: c.k }, t)) bad.push(`${w}: no drug gives ${t}`);
+    for (const t of c.tr || []) if (DRUG_DEF[t] && !drugFor({ ck: c.k }, t) && !Object.values(PROC).some(x => x.tx === t)) bad.push(`${w}: no drug or procedure gives ${t}`);
     for (const [tx, L] of Object.entries(RXOK[c.k] || {})) if (L.some(d => (CONTRA[c.k] || []).includes(d) && !(CONTRA_IF[c.k] || {})[d])) bad.push(`${w}: a right drug for ${tx} is also contraindicated`);
   }
   for (const [k, T] of Object.entries(CONTRA_IF)) for (const d of Object.keys(T)) if (!(CONTRA[k] || []).includes(d)) bad.push(`CONTRA_IF ${k}: ${d} isn't in CONTRA`);

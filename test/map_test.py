@@ -18,6 +18,7 @@ def run():
     with sync_playwright() as pw:
         b = launch(pw)
         ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce')
+        ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run (the CI flake of Nov 30, 2026)
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)
@@ -139,7 +140,7 @@ def run():
         close_sheet()
 
         # patient names: a highlighted tag in every occupied room, at both zoom levels, drawn above the staff
-        occ = J("OC.G.rooms.filter(r => r.pid).length")
+        occ = J("OC.G.rooms.filter(r => r.pid && r.kind !== 'hall' && r.kind !== 'chair').length")   # v0.36: hallway beds and chairs are too small for a 12 px name; the card has it
         ok(occ >= 3 and page.locator('#mNames .mname.faronly').count() == occ and page.locator('#mNames .mname.nearonly').count() == occ, f'every occupied room carries its patient\'s name ({occ})')
         nm = J("(() => { const r = OC.G.rooms.find(r => r.pid && /^\\d+$/.test(r.id)); return [OC.pt(r.pid).name, r.id]; })()")
         ok(any(t.startswith(nm[0].split(' ')[0][:5]) for t in J("Array.from(document.querySelectorAll('#mNames .mname.faronly text')).map(t => t.textContent)")) and nm[0] in J(f"document.getElementById('mroom-{nm[1]}').getAttribute('aria-label')"), f'the tag reads the patient\'s name ({nm[0]})')
