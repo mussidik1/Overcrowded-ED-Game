@@ -41,7 +41,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(200)
     rep = page.inner_text('#report')
     ok(J("OCUI.U.scene") == 'report' and J("OC.G.report.stars") == 0, 'an idle charge-nurse shift ends on its summary with no stars')
-    ok('Best:' not in rep and 'Hurt most:' in rep, 'it lists what hurt most and no "Best": a score with no star earned has no best work to name')
+    nobest = J("[...document.querySelectorAll('#report .scard')].every(c => !/Best:/.test(c.textContent) || /★/.test((c.querySelector('i') || {}).textContent || ''))")
+    ok(nobest and 'Hurt most:' in rep, 'it lists what hurt most and no "Best": a score with no star earned has no best work to name')
     ok('No rank points' in rep or '+0 rank points' in rep, 'and it earns no rank points')
 
     # ---- the attending's summary

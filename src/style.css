@@ -847,9 +847,12 @@ body.mapmode:not(.rails) .map { margin-right: env(safe-area-inset-right); margin
   @page { margin: 14mm 14mm 16mm; }
 }
 .scn-for { font-style: normal; }
-.scn-sel, .wx-sel { display: none; min-width: 0; height: 36px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fff); color: var(--ink); font: 700 15px/1 var(--ui); }
+.scn-sel, .wx-sel, .pk-sel { display: none; min-width: 0; height: 36px; padding: 0 8px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper, #fff); color: var(--ink); font: 700 15px/1 var(--ui); }
 @media (max-height: 520px) and (orientation: landscape) {
-  #title .packs.scn, #title .packs.wxp { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; margin-top: 6px; }
+  #title .packs.pkp { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; margin-top: 2px; }
+  #title .packs.pkp .segs, #title .packs.pkp small { display: none; }
+  #title .pk-sel { display: block; }
+  #title .packs.scn, #title .packs.wxp { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; margin-top: 2px; }
   #title .packs.scn small, #title .packs.wxp small { grid-column: 1 / -1; }
   #title .packs.scn .segs, #title .packs.wxp .segs { display: none; }
   #title .packs.scn .scn-for { display: none; }
@@ -1218,7 +1221,7 @@ svg.ecg { display: block; width: 100%; height: auto; }
    or in the one-line bar over the floor), .hit44-style ::after boxes carry the tap out to 44 px without changing the drawing; each
    is used only where the space it grows into holds no other control (test/tap_test.py sweeps every screen for overlaps). */
 .seg, .segs.s5 .seg { min-height: 44px; min-width: 44px; }
-.scn-sel, .wx-sel { height: 44px; }
+.scn-sel, .wx-sel, .pk-sel { height: 44px; }
 .zc { min-width: 44px; height: 44px; }
 .lane-h { min-height: 44px; align-items: center; }
 .zh { min-height: 44px; align-items: center; }

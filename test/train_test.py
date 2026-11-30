@@ -26,8 +26,8 @@ with sync_playwright() as pw:
     J = page.evaluate
     MODE = os.environ.get('MODE', 'rn'); LESSON = os.environ.get('LESSON')   # LESSON=stroke|heart|sepsis|bleed|breath|od plays one lesson, started from either role
     page.goto(URL); page.evaluate(f"() => {{ localStorage.setItem('oc-view', '{VIEW}'); if ({'true' if THREE else 'false'}) localStorage.setItem('oc-3dq', 'low'); }}"); page.goto(URL); page.wait_for_timeout(1200)
-    page.locator(f'[data-act="mode"][data-arg="{MODE}"]').tap(); page.wait_for_timeout(300)
     page.locator('[data-act="tmenu"][data-arg="learn"]').tap(); page.wait_for_timeout(300)
+    page.locator(f'[data-act="mode"][data-arg="{MODE}"]').tap(); page.wait_for_timeout(300)   # v0.42: Orientation's two parts are picked in Learn
     if LESSON:
         page.locator('#title [data-act="lessons"]').tap(); page.wait_for_timeout(400)
         if page.locator('#sheet [data-act="lesson"]').count() != 36: errors.append("the Lessons list does not show all 36 lessons")
@@ -38,8 +38,8 @@ with sync_playwright() as pw:
         # CHAPTER=2 starts at the second chapter, from the chapter list a returning player sees
         ch = int(os.environ['CHAPTER']) - 1
         J(f"localStorage.setItem('oc-ch-{MODE}-0', '1')"); page.goto(URL); page.wait_for_timeout(1000)
-        page.locator(f'[data-act="mode"][data-arg="{MODE}"]').tap(); page.wait_for_timeout(300)
         page.locator('[data-act="tmenu"][data-arg="learn"]').tap(); page.wait_for_timeout(300)
+        page.locator(f'[data-act="mode"][data-arg="{MODE}"]').tap(); page.wait_for_timeout(300)
         page.locator('#title [data-act="chapters"]').tap(); page.wait_for_timeout(400)
         want = 3 if MODE == 'md' else 4
         if page.locator('#sheet [data-act="chapter"]').count() != want: errors.append(f'the chapter list does not show {want} chapters')

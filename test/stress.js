@@ -3,7 +3,8 @@ const OC = require('../src/engine.js');
 OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
 // v0.10: the five-minute shift, and every scenario, get the same treatment; vitals must always be numbers.
 const RUNS = [['rn', 'easy'], ['rn', 'med'], ['rn', 'hard'], ['md', 'med'], ['md', 'hard'], ['rn', 'rush'], ['md', 'rush'],
-  ['rn', 'med', 'ct'], ['rn', 'med', 'mci'], ['rn', 'med', 'board'], ['rn', 'med', 'short'], ['rn', 'rush', 'mci'], ['md', 'med', 'board']];
+  ['rn', 'med', 'ct'], ['rn', 'med', 'mci'], ['rn', 'med', 'board'], ['rn', 'med', 'short'], ['rn', 'rush', 'mci'], ['md', 'med', 'board'],
+  ['solo', 'easy'], ['solo', 'med'], ['solo', 'hard'], ['solo', 'rush'], ['solo', 'med', 'mci']];   // v0.42: the one-mode game: the board and the calls together
 let badVitals = 0;
 const vitalsOK = () => {
   for (const p of Object.values(OC.G.pts)) {
@@ -16,12 +17,12 @@ const vitalsOK = () => {
 for (const [mode, level, scen] of RUNS) {
   const res = [];
   for (let seed = 1; seed <= (scen ? 8 : 20); seed++) {
-    OC.newGame(level, seed * 104729, { mode, scen });
+    OC.newGame(level, seed * 104729, mode === 'solo' ? { solo: true, scen } : { mode, scen });
     let since = 0, n = 0;
     while (!OC.G.over && n++ < 16000) {
       OC.step(0.1); since += 0.1;
       if (OC.G.card) OC.botStep({ budget: 0 });
-      if (since >= 1.5) { since = 0; if (mode === 'md') OC.mdPlay({ budget: 1, acc: 0.6, line: 1 }); else OC.botStep({ budget: 2, acc: 0.6 }); }
+      if (since >= 1.5) { since = 0; if (mode === 'md') OC.mdPlay({ budget: 1, acc: 0.6, line: 1 }); else if (mode === 'solo') { OC.botStep({ budget: 2, acc: 0.6 }); OC.mdPlay({ budget: 1, acc: 0.6, line: 1 }); } else OC.botStep({ budget: 2, acc: 0.6 }); }
       if (n % 400 === 0) vitalsOK();
     }
     const R = OC.G.report; res.push({ seed, dc: R.dc, done: R.dc + R.adm + R.proc + R.tx, care: R.care, sat: R.sat, left: R.left, fail: R.fail });

@@ -1343,7 +1343,8 @@ const regQuick = p => ['quick', 'fq', 'fdoing', 'done'].includes(p.reg);
 const BOARD_ST = ['board', 'callrep', 'reporting', 'bedready', 'xportq', 'obsq'];
 const isBoarder = p => BOARD_ST.includes(p.dsp);
 // own: the attending player's responsibility. In physician mode, M&M only lists those.
-function mm(sev, what, why, own) { if (G.pre || (G.mode === 'md' && !own)) return; G.stats.mm.push({ sev, t: G.t, what, why }); }
+function mm(sev, what, why, own) { if (G.pre || (G.mode === 'md' && !G.solo && !own)) return;   // v0.42: the one-mode player answers for the whole department
+  G.stats.mm.push({ sev, t: G.t, what, why }); }
 function unitName() { return (chance(0.85) ? 'Medic ' : 'Ambulance ') + randi(2, 49); }
 function onArrive(p) {
   if (!G.pre) { G.stats.arrived++; if (p.lang) G.stats.lep++; hooks.arrive(p); }
@@ -3604,7 +3605,7 @@ function leave(p, outcome) {
 const WATCH_WHY = { od: 'naloxone wears off before the opioid does', asthma: 'wheezing can come back as the treatment wears off', anaph: 'the reaction can come back hours later' };
 /* ---------- 72-hour returns ---------- */
 function bounceRoll(p, outcome, wasLoc) {
-  if (p.ret || G.train || (G.mode === 'md' && !p.mine)) return;
+  if (p.ret || G.train || (G.mode === 'md' && !G.solo && !p.mine)) return;
   let c = outcome === 'ama' ? 0.35 : outcome === 'lwbs' ? 0.12 : 0.02;
   let why = outcome === 'ama' ? 'Left against medical advice' : outcome === 'lwbs' ? 'Left without being seen' : 'Discharged; sometimes it just happens';
   if (outcome === 'dc') {

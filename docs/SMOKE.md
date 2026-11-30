@@ -63,3 +63,8 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Lessons > ECG on an upright phone: no "Turn your phone sideways" card.
 - [ ] 3D floor (served, not file://): it opens top-down; Settings > 3D view switches to angled and back; taps on a room work in both.
 - [ ] Numbers, timers, buttons and chips are in the bold game font (Rubik); titles and card text stay in Cardo; nothing wraps or overflows on an upright phone; cards and sheets slide in.
+- [ ] One mode (v0.42): the main menu has no role picker; a shift starts with "Night shift hands you the whole ED"; you room patients and assign providers yourself, and nothing does it for you.
+- [ ] Tap a new patient, then **Direct their care** (top of the card); give them a provider; after the exam the order sheet is yours; name the diagnosis; make the call.
+- [ ] The Box: Find a doctor, then the medic's call opens for you to answer. An alert report: Take report.
+- [ ] The summary shows seven scores (Patients, Flow, Staff, Clinical, Diagnoses, Radio, Legal) and "Patients whose care you directed"; the menu shows one rank.
+- [ ] Learn: Orientation offers "1. The board" and "2. The patients", and both play through.
