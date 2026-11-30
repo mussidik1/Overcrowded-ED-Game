@@ -1,3 +1,19 @@
+# Release v0.36.1: round 15 fixes
+
+- **Version:** 0.36.1 (class codes from v0.36.0 read as stale). **Replaces:** v0.36.0 (`15cd66a`). **Database:** no change.
+- **Release notes:** the v0.36.1 paragraph in `README.md`.
+- **Review:** round 15, six reviewers on v0.33.0..v0.36.0 (`docs/audit/round15/`), Critical and High checked by a second agent
+  (`verification.md`). Seven confirmed Highs fixed here; one (R4.15-02, "Which one?" on centre taps) rated Medium and left open.
+
+---
+
+# Release v0.36.0: the framework, finished before more cases
+
+- **Version:** 0.36.0 (class codes from v0.35.0 read as stale). **Replaces:** v0.35.0 (`6589ee5`). **Main:** `15cd66a`, Deploy green.
+- **Release notes:** the v0.36.0 paragraph in `README.md`. F-137 to F-142 and F-144 closed; the open Mediums of rounds 13 and 14 done.
+
+---
+
 # Release v0.35.0: read the tracing, not the label
 
 - **Version:** 0.35.0 (class codes from v0.34.0 read as stale). **Replaces:** v0.34.0 (`2b4a2fc`). **Database:** no change.

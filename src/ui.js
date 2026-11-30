@@ -1196,6 +1196,14 @@ function ecgBlock(p) {
   if (!sign && w && w.st === 'done' && p.find.ecg) return `<div class="ecgbox"><div class="ecg-h"><b>12-lead ECG</b> · ${esc(p.find.ecg)}</div><button type="button" class="ecg-thumb" data-act="ecgView" data-arg="${p.id}|-1" aria-label="Open the ECG full screen">${ecgSVG(p.find.ecg, ecgSeed(p, null), '', p.ecgHr)}</button></div>`;
   return '';
 }
+// R4.15-04: a lesson's practice tracing opens full screen, with its reading only after the practice answer is in
+function openEcgLesson(sid) {
+  const s = TR() && STEPS_NOW().find(x => x.id === sid); if (!s || !s.ecg) return;
+  closeViewer(); const v = document.createElement('div'); v.id = 'viewer'; v.className = 'vw-ecg'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '12-lead ECG');
+  v.innerHTML = `<div class="vw-img">${ecgSVG(s.ecg, 'lesson-' + s.id, 'big')}</div><div class="vw-cap"><div class="vw-h"><b>12-lead ECG</b> · practice · 25 mm/s, ${E.ecgSpec(s.ecg).half ? '5 mm/mV (half standard)' : '10 mm/mV'}</div><button type="button" class="big" data-vw="x">Close</button></div>`;
+  v.addEventListener('click', ev => { if (ev.target.closest('[data-vw="x"]')) closeViewer(); });
+  document.body.appendChild(v); U.viewer = { lesson: sid }; const im = v.querySelector('.vw-img'); if (im) im.scrollLeft = 0; const c = v.querySelector('[data-vw="x"]'); if (c) c.focus();
+}
 function openEcg(pid, i) {
   const p = E.pt(pid); if (!p) return;
   const sign = MD() && !(E.G && E.G.train), e = i >= 0 ? (p.ecgs || [])[i] : null, read = e ? e.read : p.find.ecg; if (!read) return;
@@ -2159,7 +2167,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.35.0'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.36.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -2518,7 +2526,7 @@ function coachHTML(where) {
   const ans = s.quiz ? (U.quiz || {})[s.id] : null;   // v0.35: a practice signature (STEMI or No STEMI), then the answer and why
   const qz = s.quiz ? (ans ? `<p class="${ans === s.quiz ? 'q-ok' : 'q-no'}"><b>${ans === s.quiz ? 'Right.' : 'Not this time.'}</b> ${fmt(s.why || '')}</p>` : `<div class="ecg-btns"><button type="button" class="big bad" data-act="coachQuiz" data-arg="${s.id}|stemi">STEMI</button><button type="button" class="big" data-act="coachQuiz" data-arg="${s.id}|no">No STEMI</button></div>`) : '';
   const btns2 = s.quiz && !ans ? '<button type="button" class="skip" data-act="coachExit">Exit</button>' + W : btns;
-  return `<div class="coach-c ${where}"><div class="ck">${lk ? `${esc(LESSONS[lk].name)} · ${t.step + 1} of ${n}` : `${C.k + 1}. ${esc(C.name)} · ${t.step - C.at + 1} of ${C.n}`}</div><h4>${esc(title)}</h4><p>${fmt(text)}</p>${s.ecg ? `<div class="ecg-thumb">${ecgSVG(s.ecg, 'lesson-' + s.id)}</div>` : ''}${qz}<div class="cb">${btns2}</div></div>`;
+  return `<div class="coach-c ${where}"><div class="ck">${lk ? `${esc(LESSONS[lk].name)} · ${t.step + 1} of ${n}` : `${C.k + 1}. ${esc(C.name)} · ${t.step - C.at + 1} of ${C.n}`}</div><h4>${esc(title)}</h4><p>${fmt(text)}</p>${s.ecg ? `<button type="button" class="ecg-thumb" data-act="ecgLesson" data-arg="${esc(s.id)}" aria-label="Open the ECG full screen">${ecgSVG(s.ecg, 'lesson-' + s.id)}</button><p class="hint" style="margin:2px 0 0">Tap the tracing to open it full size.</p>` : ''}${qz}<div class="cb">${btns2}</div></div>`;
 }
 /* On a phone held sideways a card is a drawer on the right, and it is too short to hold the preceptor as well:
    what to tap would end up below the fold. So the preceptor stays outside it, on the left, and the card opens at its top. */
@@ -2825,6 +2833,7 @@ const ACT = {
   tmenu: a => { if (a && a !== 'main' && U.scene === 'title') backTrap(); U.tm = a || 'main'; if (U.scene === 'title') { setH($('#title'), titleHTML()); $('#title').scrollTop = 0; if (U.kbd) { const f = $('#title .t-back') || focusables($('#title'))[0]; if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* a nicety */ } } } },   // QA2-4: the focus follows a menu change
   img: a => { const [pid, d] = a.split('|'); openViewer(pid, d); },
   ecgView: a => { const [pid, i] = a.split('|'); openEcg(pid, +i); },
+  ecgLesson: a => openEcgLesson(a),
   ecgSign: a => { const [pid, k] = a.split('|'); res(E.ecgSign(pid, k)); },
   q3d: () => { const o = ['low', 'med', 'high', 'auto']; U.q3d = o[(o.indexOf(U.q3d) + 1) % o.length]; store('oc-3dq', U.q3d); if (window.OC3D && OC3D.quality) OC3D.quality(U.q3d); if (U.scene === 'title') setH($('#title'), titleHTML()); },
   three: () => { U.three = !U.three; store('oc-3d', U.three ? '1' : '0'); if (U.scene === 'title') setH($('#title'), titleHTML()); },
@@ -3354,7 +3363,7 @@ function scoreCardsHTML(R, led, LED) {
     return `${hi && E.scoreStars(v) > 0 ? `<small>Best: ${(LED[hi[0]] || hi[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}${lo ? `<small class="neg">Hurt most: ${(LED[lo[0]] || lo[0]).replace(/<small>.*<\/small>/, '').trim()}</small>` : ''}`; };
   const card = (name, v, extra) => `<div class="scard ${v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'}"><span>${name}</span><b>${v == null ? '—' : v + '%'}</b>${v == null ? '<i>not graded</i>' : `<i aria-label="${E.scoreStars(v)} of 3 stars">${st(v)}</i>`}${extra || ''}</div>`;
   const dept = `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical', false, R.sc.clinical))}${card('Admin', R.sc.admin, why('admin', false, R.sc.admin))}${card('Staff', R.sc.staff, '')}</div>`;
-  const sh = R.stars | 0, shift = `<p class="shift-stars"><b>This shift: <span aria-label="${sh} of 3 stars">${'★'.repeat(sh)}${'☆'.repeat(3 - sh)}</span></b> ${R.pace && R.pace.stars === sh && sh < 3 ? 'capped by your pace (below)' : R.seenCap && R.seenCap.stars === sh && sh < 3 ? 'capped by the patients you saw (below)' : R.mode === 'md' ? `from the average of your own scores below (${R.avg | 0})` : 'from the four scores below'}</p>`;   // R4.13-04
+  const sh = R.stars | 0, shift = `<p class="shift-stars"><b>This shift: <span aria-label="${sh} of 3 stars">${'★'.repeat(sh)}${'☆'.repeat(3 - sh)}</span></b> ${R.pace && R.pace.stars === sh && sh < 3 ? 'capped by your pace (below)' : R.mustCap && sh <= 2 && (R.avg | 0) >= 85 ? `capped at two: ${esc(R.mustCap)}` : R.seenCap && R.seenCap.stars === sh && sh < 3 ? 'capped by the patients you saw (below)' : R.mode === 'md' ? `from the average of your own scores below (${R.avg | 0})` : 'from the four scores below'}</p>`;   // R4.13-04
   if (R.mode === 'md' && R.own) {   // Phase 6 (R5-03): the attending's stars come from the attending's own four; the department's are context
     const o = R.own, B = R.boxC || {};
     const sn = R.seenCap ? `<p class="hint pace"><b>Patients you saw:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';   // round 13: the workload cap

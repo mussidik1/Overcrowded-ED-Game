@@ -31,7 +31,7 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Attending: the report's four scores are your own (Clinical, Diagnoses, Radio, Legal). During the shift a diagnosis card keeps your call with no right or wrong, and a wrong consultant doesn't name the right one.
 - [ ] With a shift saved, start a different one: it asks before replacing the saved shift; "Keep my shift" goes back.
 - [ ] In a shift, the phone's back button closes an open card, or opens the pause menu.
-- [ ] Sideways: the top strip buttons are easy to tap (about 44 px). Known exception (R4.13-06/07): floor-plan labels and the list board's pod chips are still small.
+- [ ] Sideways: the top strip buttons are easy to tap (about 44 px). On the flat floor plan, labels read at 12 px or more and a tap near a small target still reaches it.
 - [ ] Sideways on the list board: the top block scrolls away with the rooms, and Menu stays in the corner.
 - [ ] Attending, Manic Monday: a message says the charge nurse put a patient on your list; the card has See this patient and Next says "On your list: see them". Leave one: after 45 minutes it looks worse, and after an hour it goes to another doctor.
 - [ ] Attending, any shift: an ECG card says Requires Physician Signature and shows a 12-lead with no reading; STEMI / No STEMI (and Repeat ECG on Arrival for an ambulance ECG) sign it; tapping the tracing opens it full screen and it can be read sideways.
@@ -56,3 +56,5 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Turn the phone sideways and back; the layout follows.
 - [ ] Airplane mode, then reload: the game still opens (offline).
 - [ ] Reduced motion on (phone setting): figures stop walking, nothing blinks.
+- [ ] Attending: open an ECG full screen on a phone. It starts at lead I. Sign it with a mouse on a laptop: one click takes.
+- [ ] ECG lesson, sideways: the card stays on screen and scrolls; tapping a practice tracing opens it full size.
