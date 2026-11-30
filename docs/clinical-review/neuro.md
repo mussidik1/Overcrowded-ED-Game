@@ -10,7 +10,7 @@
   - cthead: Bright blood in the basal cisterns and sylvian fissures
   - coag: INR 1.0
   - bmp: Na 138, K 3.9, glucose 128
-  - cta: Arteries open
+  - cta: A 7 mm aneurysm at the anterior communicating artery
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - ts: O positive, antibody screen negative
 - **Treatments the key requires:** bp, meds
@@ -34,7 +34,7 @@
 
 ### Status epilepticus `status`
 
-- **Presents as:** Seizing for 10 minutes. Age 18 to 70. ESI 1. Arrives e.
+- **Presents as:** Seizing for 10 minutes. Age 18 to 70. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 146, BP 183/101, RR 12, SpO2 91%, Still seizing, jaw clenched
 - **Exam:** Rhythmic jerking of all four limbs. Eyes open, not responding.
 - **Workup the key requires:** gluc, bmp. **Allowed, not required:** cbc, tox, cthead, ck
@@ -109,7 +109,7 @@
 - **Disposition:** admission. **Consult:** Neurosurgery
 - **Diagnosis choices shown:** Spinal epidural abscess (right) · Muscle strain · Pyelonephritis · Cauda equina syndrome
 - **Must not miss:** yes
-- **Why (shown after the call):** Fever, back pain and a risk factor: MRI of the whole spine, cultures, then vancomycin and ceftriaxone. Neurosurgery admits.
+- **Why (shown after the call):** Fever, back pain and a risk factor: MRI of the whole spine, cultures, then vancomycin plus ceftriaxone, or cefepime when Pseudomonas is a risk (IV drug use). Weak legs: neurosurgery decides on surgery now.
 - **Lesson pearl:** Back pain with fever and a risk (IV drugs, diabetes, a recent procedure): MRI the spine.
 - **Lesson pitfall:** Weakness comes late. A high ESR/CRP with back pain should push you to the MRI before it does.
 

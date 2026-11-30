@@ -19,7 +19,7 @@
   - ECG (written reading; the attending sees only the tracing): Normal sinus rhythm
 - **Treatments the key requires:** meds
 - **Right drugs for meds (any fills the slot):** N-acetylcysteine (nac)
-- **Fine add-ons:** Ondansetron (ondan), Activated charcoal (charcoal)
+- **Fine add-ons:** Ondansetron (ondan)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Acetaminophen (apap): more acetaminophen, on top of what they already took
 - **Disposition:** admission. **Consult:** Hospitalist
@@ -37,7 +37,7 @@
 
 ### Salicylate overdose `salod`
 
-- **Presents as:** Confused, breathing fast. Age 18 to 60. ESI 1. Arrives e.
+- **Presents as:** Confused, breathing fast. Age 18 to 60. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 127, BP 89/49, RR 36, SpO2 94%, Temp 100.8°F
 - **Exam:** Breathing deep and fast. Sweaty and confused. Ears ringing. An empty bottle of aspirin.
 - **Workup the key requires:** sal, vbg, bmp, hcg. **Allowed, not required:** apaplev, tox, gluc, coag
@@ -71,26 +71,25 @@
 
 ### Tricyclic antidepressant overdose `tcaod`
 
-- **Presents as:** Drowsy after an overdose, heart racing. Age 18 to 60. ESI 1. Arrives e.
+- **Presents as:** Drowsy after an overdose, heart racing. Age 18 to 60. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 140, BP 91/52, RR 26, SpO2 94%
 - **Exam:** Drowsy, dry skin, big pupils, no bowel sounds.
-- **Workup the key requires:** tox, bmp, hcg, ecg. **Allowed, not required:** apaplev, sal, vbg, gluc
+- **Workup the key requires:** bmp, hcg, ecg. **Allowed, not required:** tox, apaplev, sal, vbg, gluc
 - **Results:**
-  - tox: Ethanol 40; screen sent
   - bmp: Na 138, K 3.9, creatinine 1.0
   - hcg: Not pregnant
+  - tox: Ethanol 40; screen sent
   - apaplev: Acetaminophen not detected
   - sal: Salicylate not detected
-  - vbg: pH 7.39, pCO2 42
+  - vbg: pH 7.31, pCO2 38
   - gluc: Glucose 104
   - ECG (written reading; the attending sees only the tracing): Sinus tachycardia 128, QRS 140 ms, tall R wave in aVR
 - **Treatments the key requires:** meds
   - meds: Sodium bicarbonate (bicarb)
 - **Fine add-ons:** Lorazepam (loraz), Midazolam (midaz)
 - **Harm (scored as a harm, with the reason the player sees):**
-  - Procainamide (procain): it isn't safe for this patient (the case's lesson says why)
-  - Amiodarone (amio): it isn't safe for this patient (the case's lesson says why)
-  - Ondansetron (ondan): it isn't safe for this patient (the case's lesson says why)
+  - Procainamide (procain): it blocks sodium channels too and widens the QRS further
+  - Amiodarone (amio): it lengthens the QT and drops the pressure in a poisoned heart
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** Tricyclic antidepressant overdose (right) · Opioid overdose · Alcohol intoxication · Sepsis
 - **Must not miss:** yes

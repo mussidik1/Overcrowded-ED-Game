@@ -23,7 +23,7 @@ for (const c of OC.CASES) { if (skip(c)) continue; const s = c.sys || (OC.LESSON
 function casePacket(c) {
   const p = patient(c.k); const L = [];
   L.push(`### ${c.dx} \`${c.k}\``, '');
-  L.push(`- **Presents as:** ${c.cc}. Age ${c.age[0]} to ${c.age[1]}${c.sex ? `, ${c.sex === 'F' ? 'female' : 'male'} only` : ''}. ESI ${c.esi}. Arrives ${{ a: 'by EMS alert', w: 'walking in', b: 'walking in or by ambulance', m: 'in a mass-casualty event' }[c.src] || c.src}${c.alert ? ` (${c.alert} alert)` : ''}.`);
+  L.push(`- **Presents as:** ${c.cc}. Age ${c.age[0]} to ${c.age[1]}${c.sex ? `, ${c.sex === 'F' ? 'female' : 'male'} only` : ''}. ESI ${c.esi}. Arrives ${{ a: 'by EMS alert', w: 'walking in', b: 'walking in or by ambulance', e: 'by ambulance', m: 'in a mass-casualty event' }[c.src] || c.src}${c.alert ? ` (${c.alert} alert)` : ''}.`);
   if (!p) { L.push('- (could not build a patient for this case)', ''); return L.join('\n'); }
   const v = OC.vitalsOf(p); L.push(`- **Vitals at the door:** ${v.text || JSON.stringify(v)}`);
   L.push(`- **Exam:** ${strip(OC.examOf(p)) || '(none written)'}`);
@@ -41,7 +41,8 @@ function casePacket(c) {
   if ((OC.ALSO[c.k] || []).length) L.push(`- **Fine add-ons:** ${OC.ALSO[c.k].map(drug).join(', ')}`);
   const contra = (OC.CONTRA[c.k] || []).filter(x => x[0] !== '@');
   if (contra.length) { L.push('- **Harm (scored as a harm, with the reason the player sees):**'); for (const d of contra) L.push(`  - ${drug(d)}${OC.CONTRA_IF[c.k] && OC.CONTRA_IF[c.k][d] ? ' (only when the moment calls for it: see the rule in engine.js CONTRA_IF)' : ''}: ${strip(OC.contraWhy(p, d))}`); }
-  if ((OC.CONTRA[c.k] || []).includes('@bleed')) L.push('  - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).');
+  if ((OC.CONTRA[c.k] || []).includes('@bleed')) { if (!contra.length) L.push('- **Harm:**'); L.push('  - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).'); }
+  for (const [t, rule] of Object.entries(OC.REQ_AGE[c.k] || {})) L.push(`- **Required by age:** for ${t}, ${rule.over != null ? `over ${rule.over}` : `under ${rule.under}`}, also ${rule.add.map(drug).join(' and ')}`);
   L.push(`- **Disposition:** ${OC.DISPO_NAME ? OC.DISPO_NAME[c.dispo] || c.dispo : c.dispo}${c.con ? `. **Consult:** ${(OC.SPECS && OC.SPECS[c.con] ? OC.SPECS[c.con].name : c.con)}` : ''}${c.con2 ? ` (sometimes also ${c.con2})` : ''}`);
   if (OC.DDX[c.k]) L.push(`- **Diagnosis choices shown:** ${c.dx} (right) · ${OC.DDX[c.k].join(' · ')}`);
   L.push(`- **Must not miss:** ${OC.MUST && (OC.MUST.has ? OC.MUST.has(c.k) : OC.MUST[c.k]) ? 'yes' : 'no'}`);
@@ -69,7 +70,7 @@ for (const [s, list] of Object.entries(by)) {
 // EMS medical direction calls
 { const L = ['# EMS medical-direction radio calls', '', '"Approve" or "Deny" is the answer the game scores as right; the reason is shown after.', ''];
   for (const [pk, calls] of Object.entries(OC.SCEN)) { L.push(`## ${(OC.PACKS[pk] || {}).name || pk} pack`, '');
-    calls.forEach((x, i) => L.push(`${i + 1}. ${strip(x.q)}\n   - **Answer:** ${x.a ? 'Approve' : 'Deny'}. ${strip(x.why)}`)); L.push(''); }
+    calls.forEach((x, i) => L.push(`${i + 1}. ${strip(x.q)}\n   - **Answer:** ${x.opts ? `${strip(x.opts[x.r])} (choices: ${x.opts.map((o, j) => (j === x.r ? '✔ ' : '') + strip(o)).join(' · ')})` : x.a ? 'Approve' : 'Deny'}. ${strip(x.why)}`)); L.push(''); }
   L.push('| Review | |', '|---|---|', '| Correct as written | ☐ |', '| Errors | |', '| Signed off (initials, date) | |', '');
   fs.writeFileSync(path.join(OUT, 'radio.md'), L.join('\n')); index.push('| [Radio calls](radio.md) | ' + Object.values(OC.SCEN).reduce((n, a) => n + a.length, 0) + ' calls |'); }
 

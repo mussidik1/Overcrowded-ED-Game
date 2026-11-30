@@ -19,12 +19,13 @@
   - abx: Ceftriaxone (ctx) or Cefepime (cefepime) **and** Vancomycin (vanc)
   - meds: Dexamethasone (dexa)
 - **Fine add-ons:** Acyclovir (acyclo), Ampicillin (ampi)
+- **Required by age:** for abx, over 50, also Ampicillin (ampi)
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** Bacterial meningitis (right) · Viral meningitis · Subarachnoid hemorrhage · Encephalitis
 - **Must not miss:** yes
 - **Why (shown after the call):** Blood cultures, then antibiotics right away: don’t wait for the CT or the LP. Ceftriaxone and vancomycin, with dexamethasone; over 50, add ampicillin for Listeria. Droplet isolation.
 - **Lesson pearl:** Fever, headache and a stiff neck: antibiotics first, tests second.
-- **Lesson pitfall:** A CT before the LP is fine, but never hold antibiotics waiting for it.
+- **Lesson pitfall:** A CT before the LP is fine, but never hold antibiotics waiting for it. With a rash like this, close contacts need preventive antibiotics.
 
 | Review | |
 |---|---|
@@ -43,13 +44,13 @@
   - bmp: Na 129, creatinine 1.8, glucose 260
   - lact: Lactate 3.8
   - bcx: Sent. Results in 1 to 2 days
-  - ck: CK 140 (normal)
-  - crp: ESR 8, CRP 0.4 (normal)
-  - extxr: No fracture
+  - ck: CK 2,300
+  - crp: ESR 96, CRP 28
+  - extxr: No fracture; gas in the soft tissue of the calf
   - coag: INR 1.0
   - lab: WBC 24.1, sodium 129, lactate 3.8
 - **Treatments the key requires:** fluids, abx
-  - abx: Vancomycin (vanc) **and** Piperacillin-tazobactam (piptazo) or Cefepime (cefepime) **and** Clindamycin (clinda)
+  - abx: Vancomycin (vanc) **and** Piperacillin-tazobactam (piptazo) **and** Clindamycin (clinda)
 - **Disposition:** the OR. **Consult:** General Surgery
 - **Diagnosis choices shown:** Necrotizing fasciitis (right) · Cellulitis · Deep vein thrombosis · Gout
 - **Must not miss:** yes

@@ -246,7 +246,7 @@
 
 ### Hip fracture `hipfx`
 
-- **Presents as:** Fell, hip pain. Age 70 to 95. ESI 3. Arrives e.
+- **Presents as:** Fell, hip pain. Age 70 to 95. ESI 3. Arrives by ambulance.
 - **Vitals at the door:** HR 96, BP 151/85, RR 18, SpO2 97%
 - **Exam:** Leg shortened and turned outward. Cannot lift it. Foot pulse is good. Tripped on a rug. Did not pass out.
 - **Workup the key requires:** cbc, bmp, ts, hipxr. **Allowed, not required:** coag, ck, ua, pelxr, cxr
@@ -353,7 +353,7 @@
 
 ### COPD flare `copd`
 
-- **Presents as:** Short of breath. Age 55 to 85. ESI 1. Arrives e.
+- **Presents as:** Short of breath. Age 55 to 85. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 106, BP 82/52, RR 25, SpO2 87%, wheezing
 - **Exam:** Wheezing, long breath out, neck muscles working. Drowsy.
 - **Workup the key requires:** vbg, cxr. **Allowed, not required:** cbc, bmp, bnp, resp, trop
@@ -385,7 +385,7 @@
 
 ### Heart failure flare `chf`
 
-- **Presents as:** Short of breath, can't lie flat. Age 60 to 90. ESI 2. Arrives e.
+- **Presents as:** Short of breath, can't lie flat. Age 60 to 90. ESI 2. Arrives by ambulance.
 - **Vitals at the door:** HR 113, BP 180/106, RR 26, SpO2 91%
 - **Exam:** Crackles halfway up both lungs. Swollen legs. Neck veins up.
 - **Workup the key requires:** bnp, bmp, cxr, ecg. **Allowed, not required:** trop, cbc
@@ -533,7 +533,7 @@
 
 ### Alcohol intoxication `etoh`
 
-- **Presents as:** Intoxicated, found on a bench. Age 25 to 65, male only. ESI 3. Arrives e.
+- **Presents as:** Intoxicated, found on a bench. Age 25 to 65, male only. ESI 3. Arrives by ambulance.
 - **Vitals at the door:** HR 107, BP 134/85, RR 17, SpO2 96%
 - **Exam:** Smells of alcohol. Slurred speech. Wakes to voice. No head injury found.
 - **Workup the key requires:** tox, bmp. **Allowed, not required:** cbc, gluc
@@ -557,7 +557,7 @@
 
 ### Opioid overdose `od`
 
-- **Presents as:** Found unresponsive, pinpoint pupils. Age 18 to 55. ESI 1. Arrives e.
+- **Presents as:** Found unresponsive, pinpoint pupils. Age 18 to 55. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 60, BP 102/57, RR 9, SpO2 90%, drowsy after naloxone in the field
 - **Exam:** Slow, shallow breathing. Pinpoint pupils. Wakes to a firm rub, then drifts off.
 - **Workup the key requires:** tox, hcg. **Allowed, not required:** bmp, cbc, vbg, ck, gluc
@@ -691,7 +691,7 @@
 
 ### Dehydration `dehyd`
 
-- **Presents as:** Weak and dizzy. Age 65 to 95. ESI 3. Arrives e.
+- **Presents as:** Weak and dizzy. Age 65 to 95. ESI 3. Arrives by ambulance.
 - **Vitals at the door:** HR 105, BP 106/62, RR 18, SpO2 97%
 - **Exam:** Dry mouth. Dizzy on standing, and the pulse jumps. Belly soft.
 - **Workup the key requires:** bmp. **Allowed, not required:** cbc, ua, udip
@@ -894,6 +894,7 @@
   - lact: Lactate 1.1 (normal)
   - lab: Hemoglobin 6.8
 - **Treatments the key requires:** fluids, blood
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** admission. **Consult:** Gastroenterology (sometimes also hosp)
 - **Diagnosis choices shown:** Upper GI bleed (right) · Lower GI bleed · Esophagitis · Gastritis
@@ -1164,6 +1165,7 @@
   - ct: Grade IV splenic laceration
 - **Treatments the key requires:** mtp
 - **Fine add-ons:** Tranexamic acid (txa)
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** the OR. **Consult:** Trauma Surgery
 - **Diagnosis choices shown:** Splenic laceration, hemorrhagic shock (right) · Liver laceration · Pelvic fracture · Tension pneumothorax
@@ -1192,6 +1194,7 @@
   - gluc: Glucose 104
 - **Treatments the key requires:** reverse
   - reverse: 4-factor PCC (pcc) **and** Vitamin K (vitk)
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** the ICU. **Consult:** Neurosurgery
 - **Diagnosis choices shown:** Subdural hematoma (right) · Epidural hematoma · Concussion · Stroke
@@ -1224,6 +1227,7 @@
 - **Right drugs for meds (any fills the slot):** Fentanyl (fent), Morphine (morph), Hydromorphone (hydro), Ketamine (ketamine)
 - **Right drugs for abx (any fills the slot):** Cefazolin (cefaz), Ceftriaxone (ctx)
 - **Fine add-ons:** Tranexamic acid (txa)
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** the OR. **Consult:** Trauma Surgery
 - **Diagnosis choices shown:** Open femur fracture (right) · Hip dislocation · Pelvic fracture · Knee dislocation

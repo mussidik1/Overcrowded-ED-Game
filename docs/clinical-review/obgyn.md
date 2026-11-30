@@ -11,19 +11,20 @@
   - fast: Free fluid in the pelvis and beside the liver
   - ts: O negative, antibody screen negative
   - cbc: WBC 11.0, Hgb 8.4, platelets 230
-  - pelus: Normal ovaries and uterus
+  - pelus: No pregnancy in the uterus; a mass beside the left ovary; blood in the pelvis
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
   - coag: INR 1.0
   - lab: Pregnancy test positive, Hgb 8.4
 - **Treatments the key requires:** mtp
 - **Fine add-ons:** Anti-D immune globulin (rhogam)
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** the OR. **Consult:** OB/GYN
 - **Diagnosis choices shown:** Ruptured ectopic pregnancy (right) · Ovarian cyst rupture · Appendicitis · Miscarriage
 - **Must not miss:** yes
 - **Why (shown after the call):** A pregnancy test and bedside ultrasound with free fluid: ruptured ectopic until proven otherwise. Massive transfusion, type and screen, OB/GYN to the OR.
 - **Lesson pearl:** Every woman who could be pregnant gets a pregnancy test. Positive plus pain plus low pressure is a burst ectopic.
-- **Lesson pitfall:** She’s Rh negative: she’ll need anti-D immune globulin. Don’t wait for a formal ultrasound when she’s unstable.
+- **Lesson pitfall:** She’s Rh negative: give anti-D immune globulin once she’s stable. Don’t wait for a formal ultrasound when she’s unstable.
 
 | Review | |
 |---|---|

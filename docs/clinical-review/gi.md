@@ -49,11 +49,11 @@
   - ECG (written reading; the attending sees only the tracing): Irregularly irregular, no P waves, rate 110
 - **Treatments the key requires:** fluids, meds
   - meds: Heparin (heparin)
-- **Fine add-ons:** Morphine (morph), Fentanyl (fent), Hydromorphone (hydro)
+- **Fine add-ons:** Morphine (morph), Fentanyl (fent), Hydromorphone (hydro), Piperacillin-tazobactam (piptazo)
 - **Disposition:** the OR. **Consult:** General Surgery
 - **Diagnosis choices shown:** Mesenteric ischemia (right) · Gastroenteritis · Kidney stone · Diverticulitis
 - **Must not miss:** yes
-- **Why (shown after the call):** Pain out of proportion in an older patient with an irregular rhythm: CT angiogram and lactate. Heparin, fluids, pain control, and surgery.
+- **Why (shown after the call):** Pain out of proportion in an older patient with an irregular rhythm: CT angiogram and lactate. Heparin, fluids, broad antibiotics, pain control, and surgery.
 - **Lesson pearl:** Pain out of proportion to a soft belly in an older patient with A-fib is the bowel’s artery until proven otherwise.
 - **Lesson pitfall:** A normal lactate early doesn’t rule it out. Get the CT angiogram.
 

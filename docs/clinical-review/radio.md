@@ -33,25 +33,25 @@
 14. 72-year-old male with CHF. Crackles up to the shoulders, SpO2 84%, BP 190/110. I’d like to start CPAP and give nitroglycerin.
    - **Answer:** Approve. Hypertensive pulmonary edema: CPAP plus nitrates take the load off the heart and lungs.
 15. 45-year-old male, about 80 kg, seizing for 8 minutes. No IV yet. Requesting midazolam. What dose?
-   - **Answer:** Deny. Over 40 kg, midazolam 10 mg IM stops status seizures as well as IV drugs, and faster when there’s no line (the RAMPART trial).
+   - **Answer:** 10 mg IM (choices: ✔ 10 mg IM · 5 mg IM · 2 mg IM · 20 mg IM). Over 40 kg, midazolam 10 mg IM stops status seizures as well as IV drugs, and faster when there’s no line (the RAMPART trial).
 16. 5-year-old, about 20 kg, seizing for 6 minutes. No IV. Requesting intranasal midazolam. What dose?
-   - **Answer:** Deny. Intranasal midazolam is 0.2 mg/kg, here 4 mg, split between the nostrils. Seizures past 5 minutes get treated.
+   - **Answer:** 4 mg intranasal (choices: ✔ 4 mg intranasal · 2 mg intranasal · 8 mg intranasal · 10 mg intranasal). Intranasal midazolam is 0.2 mg/kg, here 4 mg, split between the nostrils. Seizures past 5 minutes get treated.
 17. 30-year-old female, bee sting, lips swelling, BP 78/40. She got 0.5 mg epinephrine IM 5 minutes ago. Still hypotensive. What next?
-   - **Answer:** Deny. Anaphylaxis that isn’t better gets another 0.5 mg IM every 5 to 15 minutes, with fluids. An IV push of 1 mg/mL (arrest-strength) epinephrine in someone with a pulse causes arrhythmias and strokes.
+   - **Answer:** Repeat epinephrine 0.5 mg IM (1 mg/mL) (choices: ✔ Repeat epinephrine 0.5 mg IM (1 mg/mL) · Epinephrine 0.5 mg IV push (1 mg/mL) · Diphenhydramine 50 mg IV and a fluid bolus · Methylprednisolone 125 mg IV, then reassess). Anaphylaxis that isn’t better gets another 0.5 mg IM every 5 to 15 minutes, with fluids. An IV push of 1 mg/mL (arrest-strength) epinephrine in someone with a pulse causes arrhythmias and strokes.
 18. 28-year-old female, narrow regular tachycardia at 190. BP 118/74, talking. Vagal maneuvers failed. Requesting adenosine. What dose?
-   - **Answer:** Deny. Adenosine lasts seconds: 6 mg pushed fast through a big IV close to the heart, flushed right away. 12 mg is the second dose, also fast.
+   - **Answer:** 6 mg rapid IV push with a flush (choices: ✔ 6 mg rapid IV push with a flush · 6 mg slow IV push over 2 minutes · 12 mg slow IV push over 2 minutes · 1 mg rapid IV push with a flush). Adenosine lasts seconds: 6 mg pushed fast through a big IV close to the heart, flushed right away. 12 mg is the second dose, also fast.
 19. 72-year-old male, heart rate 34, BP 70/40, dizzy and pale. Requesting atropine. What dose?
-   - **Answer:** Deny. Symptomatic bradycardia: atropine 1 mg IV every 3 to 5 minutes, up to 3 mg. If it fails, pace or start a drip.
+   - **Answer:** 1 mg IV, repeat every 3 to 5 minutes up to 3 mg (choices: ✔ 1 mg IV, repeat every 3 to 5 minutes up to 3 mg · 0.2 mg IV, repeat every 3 to 5 minutes · 3 mg IV at once · 1 mg IV every minute until the rate is over 60). Symptomatic bradycardia: atropine 1 mg IV every 3 to 5 minutes, up to 3 mg. If it fails, pace or start a drip.
 20. 60-year-old male, wide regular tachycardia at 180 with a pulse. BP 72/40, confused. What do you order?
-   - **Answer:** Deny. Unstable VT with a pulse gets synchronized cardioversion now. Unsynchronized shocks are for no pulse. Drugs are for stable patients.
+   - **Answer:** Synchronized cardioversion (choices: ✔ Synchronized cardioversion · Unsynchronized defibrillation · Adenosine 6 mg rapid IV push · Amiodarone 150 mg IV over 10 minutes). Unstable VT with a pulse gets synchronized cardioversion now. Unsynchronized shocks are for no pulse. Drugs are for stable patients.
 21. 55-year-old diabetic, unresponsive, glucose 38. IV in place. What do you order?
-   - **Answer:** Deny. With an IV, dextrose (25 g, as D10 or D50) works in minutes. Glucagon is for no IV. Nothing by mouth in someone who can’t protect the airway. 5 g is a fifth of the dose.
+   - **Answer:** Dextrose 25 g IV (choices: ✔ Dextrose 25 g IV · Glucagon 1 mg IM · Oral glucose 15 g · Dextrose 5 g IV). With an IV, dextrose (25 g, as D10 or D50) works in minutes. Glucagon is for no IV. Nothing by mouth in someone who can’t protect the airway. 5 g is a fifth of the dose.
 22. 24-year-old male, pinpoint pupils, breathing 4 a minute, we’re bagging him. Requesting naloxone. What dose?
-   - **Answer:** Deny. Titrate naloxone to breathing, not to waking up. Small doses avoid sudden, violent withdrawal. Keep bagging until he breathes on his own.
+   - **Answer:** 0.4 to 2 mg IV or IN, titrated to breathing (choices: ✔ 0.4 to 2 mg IV or IN, titrated to breathing · 2 mg IV every 2 minutes until he’s awake · 0.04 mg IV once · Naloxone 2 mg IV, then stop bagging). Titrate naloxone to breathing, not to waking up. Small doses avoid sudden, violent withdrawal. Keep bagging until he breathes on his own.
 23. 35-year-old male, about 80 kg, deformed femur after a fall. BP 132/80. Requesting fentanyl. What dose?
-   - **Answer:** Deny. Fentanyl 1 mcg/kg IV, repeated as needed, controls fracture pain safely. Watch the units: micrograms, not milligrams.
+   - **Answer:** 1 mcg/kg IV: about 80 mcg (choices: ✔ 1 mcg/kg IV: about 80 mcg · 3 mcg/kg IV: about 250 mcg · 0.1 mcg/kg IV: about 8 mcg · 1 mg/kg IV: about 80 mg). Fentanyl 1 mcg/kg IV, repeated as needed, controls fracture pain safely. Watch the units: micrograms, not milligrams.
 24. Stabbed in the right chest. No breath sounds on the right, trachea shifted left, BP 70/30. What do you order?
-   - **Answer:** Deny. Tension pneumothorax is a clinical diagnosis. Decompress now: it kills before an X-ray can be taken. CPAP makes it worse.
+   - **Answer:** Needle decompression of the right chest (choices: ✔ Needle decompression of the right chest · Needle decompression of the left chest · High-flow oxygen and a fast transport · CPAP). Tension pneumothorax is a clinical diagnosis. Decompress now: it kills before an X-ray can be taken. CPAP makes it worse.
 
 ## Maryland (MIEMSS) pack
 
@@ -60,11 +60,11 @@
 2. 62-year-old male with chest pain, no STEMI on the 12-lead. He’s had three nitroglycerin, 1.2 mg total. BP is 154/92 and the pain is still 6 out of 10. I’d like to give a fourth.
    - **Answer:** Approve. Chest Pain 3.9: nitroglycerin beyond 3 doses or 1.2 mg requires consultation. Pressure is good and the pain persists.
 3. 70-year-old female with chest pain. Her pressure fell from 150/90 to 118/70 after the first nitroglycerin. Heart rate 88, pain down to 4 out of 10. I’d like to give a second.
-   - **Answer:** Deny. Chest Pain 3.9: a drop of more than 20 mmHg after a dose requires consultation before more. A drop that size says she is preload dependent. Hold the nitro.
+   - **Answer:** Deny. Chest Pain 3.9: a drop of more than 20 mmHg after a dose requires consultation before more. A big fall warns that she may depend on preload (the right ventricle, or dry): hold the nitro, get right-sided leads, and give fluid if she drops further.
 4. 58-year-old male with tearing chest pain going into his back. BP is 228/124 in the right arm and 182/100 in the left. I’d like labetalol and a blood pressure target.
-   - **Answer:** Approve. New in 2026 (Chest Pain 3.9, Labetalol 11.25): for a suspected aortic syndrome with SBP 220 or more and DBP 120 or more, labetalol dosing and the BP target come from consultation.
+   - **Answer:** Approve. New in 2026 (Chest Pain 3.9, Labetalol 11.25): for a suspected aortic syndrome with SBP 220 or more and DBP 120 or more, labetalol dosing and the BP target come from consultation. The usual target: heart rate under 60 and systolic 100 to 120, slowing the heart before any vasodilator, measured on the arm with the higher pressure.
 5. 74-year-old female, Stroke Alert. Her BP is still 232/126 after two 10 mg doses of labetalol. I’d like to give the 20 mg dose.
-   - **Answer:** Approve. Stroke 4.17 and Labetalol 11.25: the third dose (20 mg) needs consultation. Pressure is still at or above 220/120, and the total maximum is 80 mg.
+   - **Answer:** Approve. Stroke 4.17 and Labetalol 11.25: the third dose (20 mg) needs consultation. Pressure is still at or above 220/120, and the total maximum is 80 mg. Lower it modestly (about 15%), not to normal.
 6. 81-year-old male, Stroke Alert, BP 84/50. I’d like to give a fluid bolus on the way to the stroke center.
    - **Answer:** Approve. Stroke 4.17: a hypotensive stroke patient requires consultation. A brain at risk needs perfusion pressure, so treat the hypotension, and look for a cause other than stroke.
 7. 28-year-old male, severely agitated. Temp 104°F, heart rate 150, and he’s fighting the restraints. He’s had one dose of droperidol. I’d like to give midazolam.
@@ -80,7 +80,7 @@
 12. 70-year-old female with CHF. SpO2 90% on CPAP, BP 112/70. The 12-lead shows inferior ST elevation, and there’s ST elevation in V4R too. I’d like to give nitroglycerin.
    - **Answer:** Deny. CHF 6.3-A: with an inferior MI, consult before nitroglycerin. ST elevation in V4R means right ventricular involvement, and nitrates can drop her pressure hard.
 13. 66-year-old female on lisinopril. Her tongue and lips are swelling and her voice is changing. No hives. Epinephrine didn’t help. I’d like to give TXA.
-   - **Answer:** Approve. New in 2026 (Angioedema 4.8-A): epinephrine and TXA are given after medical consultation. ACE-inhibitor angioedema is bradykinin-driven, which is why epinephrine often fails. A changing voice means the airway is closing: don’t delay transport.
+   - **Answer:** Approve. New in 2026 (Angioedema 4.8-A): epinephrine and TXA are given after medical consultation. ACE-inhibitor angioedema is bradykinin-driven, which is why epinephrine often fails. A changing voice means the airway is closing: don’t delay transport. The evidence for TXA here is thin; the airway comes first.
 14. 52-year-old male in severe alcohol withdrawal. He’s still tremulous and hallucinating after three IV doses of midazolam. I’d like to give a fourth.
    - **Answer:** Approve. Alcohol Withdrawal 4.3: midazolam beyond three IV doses requires consultation. Untreated severe withdrawal can seize or progress to delirium tremens.
 15. A crew on scene: 50-year-old male with chest pain and ST elevation, Priority 1. The closest facility is a freestanding ED 5 minutes out. The PCI center is 18. We’d like to go to the freestanding ED.
@@ -90,7 +90,7 @@
 17. 9-month-old with croup. Stridor at rest and retractions. I’d like to give nebulized epinephrine.
    - **Answer:** Approve. Croup 6.4: nebulized epinephrine dosing for a child under 1 year requires consultation. Stridor at rest is the indication.
 18. 78-year-old female with sepsis. BP is 82/44 after 30 mL/kg of LR, and her lungs are clear. I’d like to give more fluid.
-   - **Answer:** Approve. Sepsis 4.15-A: fluid beyond 30 mL/kg may be approved by online consultation. Approve a bolus and start the epinephrine infusion: hypotension after 30 mL/kg is septic shock.
+   - **Answer:** Approve. Sepsis 4.15-A: fluid beyond 30 mL/kg may be approved by online consultation. Approve a bolus and start the pressor your protocol carries (epinephrine in the field; in the hospital norepinephrine comes first): hypotension after 30 mL/kg is septic shock.
 
 | Review | |
 |---|---|

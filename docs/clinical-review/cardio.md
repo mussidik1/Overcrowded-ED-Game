@@ -36,7 +36,7 @@
 
 ### Massive pulmonary embolism `mpe`
 
-- **Presents as:** Passed out, short of breath, gray. Age 35 to 80. ESI 1. Arrives e.
+- **Presents as:** Passed out, short of breath, gray. Age 35 to 80. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 147, BP 63/41, RR 33, SpO2 84%
 - **Exam:** Gray and sweaty. Neck veins full. Clear lungs. The left leg is swollen.
 - **Workup the key requires:** echo, trop, bmp, ecg. **Allowed, not required:** cbc, bnp, cxr, coag, lact, hcg, ts, duplex
@@ -71,7 +71,7 @@
 
 ### Aortic dissection `dissect`
 
-- **Presents as:** Tearing chest pain into the back. Age 50 to 85. ESI 1. Arrives e.
+- **Presents as:** Tearing chest pain into the back. Age 50 to 85. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 112, BP 201/111, RR 20, SpO2 95%, Pressure much higher in the right arm
 - **Exam:** The pressure differs between the arms. A new soft murmur after the second heart sound.
 - **Workup the key requires:** ctaorta, trop, ts, ecg. **Allowed, not required:** cbc, bmp, cxr, coag
@@ -106,7 +106,7 @@
 
 ### Ruptured abdominal aortic aneurysm `aaa`
 
-- **Presents as:** Sudden back pain, then passed out. Age 60 to 90. ESI 1. Arrives e.
+- **Presents as:** Sudden back pain, then passed out. Age 60 to 90. ESI 1. Arrives by ambulance.
 - **Vitals at the door:** HR 138, BP 66/44, RR 25, SpO2 95%
 - **Exam:** A pulsing mass above the belly button. Pale and sweaty.
 - **Workup the key requires:** aous, ts, cbc. **Allowed, not required:** bmp, coag, lact, fast
@@ -119,6 +119,7 @@
   - lact: Lactate 1.1 (normal)
   - fast: No free fluid
 - **Treatments the key requires:** mtp
+- **Harm:**
   - Every bleeding-risk drug (blood thinners, antiplatelets, NSAIDs, thrombolytics).
 - **Disposition:** the OR. **Consult:** Vascular Surgery
 - **Diagnosis choices shown:** Ruptured abdominal aortic aneurysm (right) · Kidney stone · Perforated ulcer · Mesenteric ischemia

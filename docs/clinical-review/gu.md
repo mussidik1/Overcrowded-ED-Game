@@ -18,7 +18,7 @@
 - **Must not miss:** yes
 - **Why (shown after the call):** Call urology now: every hour counts. Ultrasound only if it won’t delay surgery. Pain control and an antiemetic.
 - **Lesson pearl:** Sudden testicle pain in a young male is torsion until proven otherwise. The clock is about 6 hours.
-- **Lesson pitfall:** Don’t let the ultrasound delay urology. A high, sideways testicle with no reflex is enough to call.
+- **Lesson pitfall:** Don’t let the ultrasound delay urology. A high, sideways testicle with no reflex is enough to call. While you wait, manual detorsion (turning it outward, “opening the book”) can save it.
 
 | Review | |
 |---|---|
