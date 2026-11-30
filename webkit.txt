@@ -1,5 +1,5 @@
-commit 15cd66ad5fd29ba66b62c593d73fff6a98456568
-date   2026-11-30 08:19 UTC
+commit adbcab0e8168ac055ee5fc0ec4e0c483477d153c
+date   2026-11-30 09:52 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,8 +13,8 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 2283, "wait": 23, "sat": 56, "stars": 2, "seen": 126, "dc": 61, "adm": 37, "lwbs": 0, "ama": 0, "returns": 0, "mtp": 2, "interp": 7, "pitSeen": 0}
-52:No errors.
+1:report {"care": 2207, "wait": 24, "sat": 57, "stars": 2, "seen": 129, "dc": 63, "adm": 39, "lwbs": 0, "ama": 0, "returns": 1, "mtp": 2, "interp": 8, "pitSeen": 0}
+53:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
 ok   back to the menu
@@ -22,11 +22,11 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 1692, 'stars': 1, 'wait': 28, 'left': 23} {'seen': 41, 'fast': 13, 'ordRight': 129, 'ordExtra': 8, 'ordMiss': 12, 'clean': 25, 'gaps': 3, 'harm': 0, 'untreated': 0, 'dispoRight': 31, 'dispoWrong': 1, 'dxCalled': 30, 'dxRight': 22, 'unseen': 2, 'ecgUnsigned': 3, 'ecgLog': [{'name': 'Dorothy G.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ems', 'hr': 88}, {'name': 'Dorothy G.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ed', 'hr': 88}, {'name': 'Malik H.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Yara K.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ed', 'hr': 94}, {'name': 'Linda G.', 'read': 'Sinus tach, old Q waves', 'pick': 'stemi', 'src': 'ems', 'hr': 108}, {'name': 'Kevin H.', 'read': 'Nonspecific ST changes', 'pick': 'stemi', 'src': 'ed', 'hr': 88}, {'name': 'Omar B.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ems', 'hr': 84}], 'dxWrong': 8, 'dxLog': [{'name': 'Joyce B.', 'said': 'Pyelonephritis', 'dx': 'Urinary tract infection', 'must': False, 'key': 'Labs', 'find': 'Urine: nitrite positive', 'plain': 'A bladder infection'}, {'name': 'Darnell V.', 'said': 'Hypoglycemia', 'dx': 'Acute ischemic stroke', 'must': True, 'key': 'Exam', 'find': 'Right arm and leg don’t move. Right face droops. Speech is hard to follow.', 'plain': 'A clot blocking a blood vessel in the brain'}, {'name': 'Wei N.', 'said': 'Pulmonary embolism', 'dx': 'Anterior STEMI', 'must': True, 'key': 'ECG', 'find': 'ST elevation V1–V4', 'plain': 'A heart attack: an artery fully blocked'}, {'name': 'Tamika F.', 'said': 'Pneumonia', 'dx': 'Influenza', 'must': False, 'key': 'X-ray', 'find': 'No acute findings', 'plain': 'The flu: a virus. Most people get better at home'}, {'name': 'Rosa F.', 'said': 'Hyponatremia', 'dx': 'Hypoglycemia', 'must': False, 'key': 'Bedside test', 'find': 'Glucose 34', 'plain': 'Blood sugar too low for the brain'}, {'name': 'Minh R.', 'said': 'Ovarian torsion', 'dx': 'Appendicitis', 'must': True, 'key': 'CT', 'find': 'Appendix 11 mm across, fat stranding around it', 'plain': 'An inflamed appendix. It comes out in surgery'}, {'name': 'Ruth E.', 'said': 'Bowel obstruction', 'dx': 'Gastroenteritis', 'must': False, 'key': 'Exam', 'find': 'Soft belly, mildly tender all over. Dry mouth. No guarding.', 'plain': 'A stomach bug'}, {'name': 'Fatima K.', 'said': 'Pelvic fracture', 'dx': 'Hip fracture', 'must': False, 'key': 'X-ray', 'find': 'Femoral neck fracture', 'plain': 'A broken hip. It needs surgery'}], 'codeWrong': 1, 'codeRight': 2, 'ecgSigned': 29, 'log': [{'name': 'Ruth T.', 'dx': 'Deep vein thrombosis', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound finds the clot. Labs check the kidneys. Then a blood thinner.'}, {'name': 'Ivan K.', 'dx': 'Lateral STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The triage ECG is the diagnosis: ST elevation in I, aVL, V5 and V6, with ST depression in III and aVF. No ambulance called it in: your signature activates the cath lab. Aspirin and heparin.'}, {'name': 'Raj S.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Wei N.', 'dx': 'Anterior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis. Labs go, but don’t wait for the troponin. Aspirin and heparin. Cardiology and the cath lab.'}, {'name': 'Tamika F.', 'dx': 'Influenza', 'miss': [], 'extra': ['Penicillin VK (wrong drug)', 'Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'A respiratory swab confirms flu. Fever medicine and fluids at home. Mask and an isolation room while they are here.'}, {'name': 'Dmitri M.', 'dx': 'Deep vein thrombosis', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Ultrasound finds the clot. Labs check the kidneys. Then a blood thinner.'}, {'name': 'Fatima L.', 'dx': 'Urinary tract infection', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'A urine test confirms it. Then an antibiotic. No scan without flank pain or fever.'}, {'name': 'Sofia F.', 'dx': 'Pneumonia, low risk', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. The BUN from the labs feeds the CURB-65 score. Antibiotics; most go home on pills.'}, {'name': 'Tamika S.', 'dx': 'Pulmonary embolism', 'miss': [], 'extra': ['Tranexamic acid (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'A CT angiogram of the chest finds the clot. Troponin and a BMP check heart strain and the kidneys. Oxygen and a blood thinner; admit.'}, {'name': 'Tom K.', 'dx': 'Kidney stone', 'miss': [], 'extra': ['Lidocaine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.'}, {'name': 'Shanice D.', 'dx': 'Septic shock', 'miss': [], 'extra': [], 'fine': ['Push-dose epinephrine'], 'unsafe': [], 'why': 'Lactate. Oxygen, fluids, two antibiotics (one broad, plus vancomycin). Norepinephrine when fluids aren’t enough. ICU.'}, {'name': 'Ruth E.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Omar J.', 'dx': 'Diabetic ketoacidosis', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs show the sugar, the acid, and the potassium. Fluids first. Insulin once the potassium is known. Potassium replaced: insulin drives it into the cells. ICU.'}], 'died': 1, 'ecgRight': 24, 'wrongDrug': 3, 'ecgFalse': 4, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+1:report {'care': 2081, 'stars': 2, 'wait': 26, 'left': 8} {'seen': 42, 'fast': 15, 'ordRight': 145, 'ordExtra': 10, 'ordMiss': 5, 'clean': 33, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 35, 'dispoWrong': 0, 'dxCalled': 31, 'dxRight': 26, 'unseen': 2, 'ecgSigned': 30, 'ecgRight': 22, 'ecgLog': [{'name': 'Maria M.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ems', 'hr': 84}, {'name': 'Tamika C.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ems', 'hr': 84}, {'name': 'Yara M.', 'read': 'P waves march through, unrelated to the QRS; rate 38', 'pick': 'stemi', 'src': 'ems', 'hr': 38}, {'name': 'Walt H.', 'read': 'Irregularly irregular, no P waves, rate 152', 'pick': 'stemi', 'src': 'ems', 'hr': 152}, {'name': 'Andre C.', 'read': 'Normal sinus rhythm, rate 60', 'pick': 'stemi', 'src': 'ed', 'hr': 60}, {'name': 'Wei H.', 'read': 'Irregularly irregular, no P waves, rate 117', 'pick': 'stemi', 'src': 'ed', 'hr': 117}], 'ecgFalse': 6, 'wrongDrug': 3, 'log': [{'name': 'Wei G.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['Famotidine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}, {'name': 'Jamal E.', 'dx': 'Pneumonia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Yara T.', 'dx': 'Ankle sprain', 'miss': [], 'extra': ['Lidocaine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Tender on the bone means an X-ray. No fracture: ibuprofen and home.'}, {'name': 'Aisha C.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Zoe P.', 'dx': 'Strep throat', 'miss': [], 'extra': ['Nitrofurantoin (wrong drug)', 'Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'A rapid strep swab proves it. Then penicillin.'}, {'name': 'Lily D.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}, {'name': 'Malik V.', 'dx': 'Pneumonia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Aisha G.', 'dx': 'Dental abscess', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'No tests. An antibiotic and pain control, then a dentist.'}, {'name': 'Ana S.', 'dx': 'NSTEMI (heart attack)', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'ECG and troponin make the diagnosis. Aspirin and heparin. Cardiology. A chest X-ray is reasonable.'}], 'dxWrong': 5, 'dxLog': [{'name': 'Wei G.', 'said': 'Cellulitis', 'dx': 'Contact dermatitis', 'must': False, 'key': 'Exam', 'find': 'Red, itchy patches where a new watch band sits. Lips and throat aren’t swollen.', 'plain': 'A skin reaction to something touched'}, {'name': 'Yara C.', 'said': 'Pelvic fracture', 'dx': 'Hip fracture', 'must': False, 'key': 'X-ray', 'find': 'Femoral neck fracture', 'plain': 'A broken hip. It needs surgery'}, {'name': 'Hector B.', 'said': 'Sinus tachycardia', 'dx': 'A-fib with rapid rate', 'must': False, 'key': 'ECG', 'find': 'Irregularly irregular, no P waves, rate 159', 'plain': 'An irregular, racing heartbeat'}, {'name': 'Aisha G.', 'said': 'Trigeminal neuralgia', 'dx': 'Dental abscess', 'must': False, 'key': 'Labs', 'find': 'Normal', 'plain': 'A pocket of infection at a tooth'}, {'name': 'Brenda K.', 'said': 'Heart failure flare', 'dx': 'Pneumonia', 'must': False, 'key': 'X-ray', 'find': 'Right lower lobe infiltrate', 'plain': 'A lung infection'}], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
 35:No errors.
 ok   the team sheet has no nurse controls for the attending
 ok   the attending shift report
-ok   best score kept for the attending (average of the four: 64)
+ok   best score kept for the attending (average of the four: 72)
 No errors.
 
 === MODE=rn python test/train_test.py ===
@@ -34,7 +34,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 78, game clock: 10:16, care 147, cards read 72, words 1765, longest 48
+taps: 78, game clock: 10:25, care 147, cards read 72, words 1765, longest 48
 No errors.
 
 === MODE=md python test/train_test.py ===
@@ -50,7 +50,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 79, game clock: 10:15, care 147, cards read 72, words 1764, longest 48
+taps: 79, game clock: 10:28, care 147, cards read 72, words 1764, longest 48
 No errors.
 
 === LESSON=heart python test/train_test.py ===
@@ -58,7 +58,7 @@ PASS
 11:No errors.
  7/8 h6
  8/8 h7
-taps: 11, game clock: 07:40, care 161, cards read 8, words 213, longest 36
+taps: 11, game clock: 07:41, care 161, cards read 8, words 213, longest 36
 No errors.
 
 === MODE=rn python test/finger_test.py ===
@@ -76,7 +76,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.36.0-7e2c030b0f']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.36.1-20674feaba']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -141,13 +141,13 @@ CHECK FAILED: Tab stays inside an open patient sheet
 PASS
 11:No errors.
 ok   going back to the menu doesn't count the shift again
-ok   a Manic Monday star is worth 6 points: a minute of play earns the same as in the Rush (2 stars, +12)
+ok   a Manic Monday star is worth 6 points: a minute of play earns the same as in the Rush (3 stars, +18)
 ok   a Full Moon Friday star is worth 9 (3 stars, +27)
 No errors.
 
 === python test/ecg_test.py ===
 PASS
-11:No errors.
+13:No errors.
 ok   signing shows "Signed: STEMI" and the buttons go
 ok   an ECG done here offers STEMI or No STEMI (['STEMI', 'No STEMI'])
 ok   the charge nurse sees the tracing with its reading and no signature
@@ -162,11 +162,11 @@ CHECK FAILED: and Tab moves on from there through the board
 
 === python test/tap_test.py ===
 FAIL
-48:     844x390: 753 controls swept, 0 under 44 px
-82:     390x844: 444 controls swept, 0 under 44 px
-ok   390x844: the teaching-game notice on the menus is 12 px or more ([14])
+48:     844x390: 749 controls swept, 1 under 44 px
+82:     390x844: 440 controls swept, 0 under 44 px
 FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
-     390x844: 444 controls swept, 0 under 44 px
+     390x844: 440 controls swept, 0 under 44 px
+CHECK FAILED: 844x390 floor-md: every control takes a tap in a 44x44 box (82 controls, 1 too small: 1x #mroom-C*.mroom[room] 52x25 reach 53x34 "Ch2Clean")
 CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
 
 SOME FAILED
