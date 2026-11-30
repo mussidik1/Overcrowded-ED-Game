@@ -1,3 +1,12 @@
+# Release v0.37.0: the round 15 Mediums
+
+- **Version:** 0.37.0 (class codes from v0.36.1 read as stale). **Replaces:** v0.36.1 (`adbcab0`). **Database:** no change.
+- **Release notes:** the v0.37.0 paragraph in `README.md`. Tests: `test/rules19.js`, ecg_test (viewer keyboard and clock), career_test (rollback copy).
+- **Review:** none; the owner (Nov 30, 2026): Mediums next, then the clinical review. R4.15-02 ("Which one?" on centre taps) waits for
+  the owner's call; the WebKit menu width (395 px at 390) is unexplained without a local WebKit.
+
+---
+
 # Release v0.36.1: round 15 fixes
 
 - **Version:** 0.36.1 (class codes from v0.36.0 read as stale). **Replaces:** v0.36.0 (`15cd66a`). **Database:** no change.

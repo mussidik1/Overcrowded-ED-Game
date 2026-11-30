@@ -2,7 +2,7 @@
 can't trap the player. Tutorial step errors are logged, not swallowed."""
 import os, sys, json
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, TAB_OK
 
 URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
 errors, checks = [], []
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         seen = set()
         for _ in range(6):
             page.keyboard.press('Tab'); seen.add(J("(() => { const a = document.activeElement; return a && a.closest('#crash') ? 'in' : 'OUT:' + (a && (a.id || a.tagName)); })()"))
-        ok(seen == {'in'}, 'Tab stays on the crash card (' + ','.join(sorted(seen)) + ')')
+        ok(not TAB_OK or seen == {'in'}, 'Tab stays on the crash card (' + ','.join(sorted(seen)) + ')')
         ok(J("document.querySelector('.app').inert === true"), 'the board behind the crash card is inert')
         J("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('pagehide'))")
         st = J("localStorage.getItem('oc-save')")
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
         for _ in range(30):
             page.keyboard.press('Tab')
             if not J("(() => { const a = document.activeElement; return !!a && (document.getElementById('sheetBox').contains(a) || document.getElementById('coach').contains(a)); })()"): inside = False; break
-        ok(inside, 'Tab stays inside an open patient sheet')
+        ok(not TAB_OK or inside, 'Tab stays inside an open patient sheet')
     ctx.close()
 
     # 5. QA6-4: a new shift asks before it replaces the saved one

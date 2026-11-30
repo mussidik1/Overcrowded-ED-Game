@@ -17,6 +17,7 @@ def run():
     with sync_playwright() as pw:
         b = launch(pw)
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce')
+        ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # R2.15-02: the same shift every run, not a random one
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)
@@ -312,7 +313,7 @@ def run():
         # ---------- transfer: book the interfacility ambulance ----------
         tx = J("""() => { for (let seed = 3; seed < 30; seed++) { OC.newGame('hard', seed * 7); let n = 0;
             while (n++ < 7200 && !OC.G.over) { if (OC.G.card) OC.botStep({budget: 0}); OC.step(0.1); if (n % 10 === 0) OC.botStep({budget: 3, ift: false});
-              const p = OC.inRooms().find(p => p.dsp === 'txok'); if (p) { OCUI.U.sel = null; return p.room; } } } return null; }""")
+              const p = OC.inRooms().find(p => p.dsp === 'txok'); if (p && !OC.G.over && OC.G.t < 700) { OCUI.U.sel = null; return p.room; } } } return null; }""")
         page.wait_for_timeout(300); clear_modal()
         if tx:
             J('window.scrollTo(0, 0)')

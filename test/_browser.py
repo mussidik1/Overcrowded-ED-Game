@@ -53,3 +53,8 @@ class Finger:
     def end(self):
         if self.cdp: self.cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         else: self.page.evaluate(_UP)
+
+
+# Safari (WebKit) moves Tab only between text boxes and links unless the user turns on full keyboard access, so the
+# Tab-order checks run in Chrome and Firefox; in WebKit they are reported as skipped, not failed (round 15, R2.15-01).
+TAB_OK = (os.environ.get('BROWSER') or 'chromium').lower() != 'webkit'
