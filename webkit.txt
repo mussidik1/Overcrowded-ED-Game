@@ -1,5 +1,5 @@
-commit 2b4a2fc65870a1006701a84f3c53d307838ed432
-date   2026-11-28 18:36 UTC
+commit 6589ee530556947804f7e867465c4e685a91f492
+date   2026-11-30 06:23 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,7 +13,7 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 1624, "wait": 11, "sat": 58, "stars": 2, "seen": 112, "dc": 37, "adm": 34, "lwbs": 0, "ama": 0, "returns": 0, "mtp": 4, "interp": 18, "pitSeen": 0}
+1:report {"care": 2036, "wait": 25, "sat": 54, "stars": 2, "seen": 130, "dc": 61, "adm": 38, "lwbs": 0, "ama": 0, "returns": 2, "mtp": 2, "interp": 8, "pitSeen": 0}
 53:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
@@ -22,21 +22,19 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 1402, 'stars': 0, 'wait': 28, 'left': 32} {'seen': 34, 'fast': 17, 'ordRight': 123, 'ordExtra': 6, 'ordMiss': 10, 'clean': 26, 'gaps': 3, 'harm': 0, 'untreated': 0, 'dispoRight': 23, 'dispoWrong': 3, 'dxCalled': 28, 'dxRight': 20, 'ecgUnsigned': 5, 'ecgLog': [{'name': 'Kwame E.', 'read': 'Irregularly irregular, no P waves, rate 166', 'pick': None, 'src': 'ed'}, {'name': 'Brenda T.', 'read': 'Normal sinus rhythm, rate 61', 'pick': None, 'src': 'ed'}, {'name': 'Hector E.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ems'}, {'name': 'Hector E.', 'read': 'Nonspecific ST changes', 'pick': None, 'src': 'ed'}, {'name': 'Thi J.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed'}, {'name': 'Rosa S.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ed'}, {'name': 'Andre S.', 'read': 'Irregularly irregular, no P waves, rate 164', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Frank T.', 'read': 'Sinus tachycardia, rate 109', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Andre J.', 'read': 'Nonspecific ST changes', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Frank D.', 'read': 'Irregularly irregular, no P waves, rate 152', 'pick': 'stemi', 'src': 'ems'}, {'name': 'Carmen K.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ems'}, {'name': 'Carmen K.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ed'}], 'unseen': 2, 'ecgSigned': 32, 'log': [{'name': 'Rosa S.', 'dx': 'Anterior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis. Labs go, but don’t wait for the troponin. Aspirin and heparin. Cardiology and the cath lab.'}, {'name': 'Tom P.', 'dx': 'Acute ischemic stroke', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'CT rules out a bleed. Glucose rules out a mimic. Then the clot-busting drug. Neurology. An ECG is reasonable.'}, {'name': 'Linda R.', 'dx': 'Hip fracture', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Fatima L.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Keisha F.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Linda D.', 'dx': 'Pneumonia', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Tom S.', 'dx': 'Dehydration', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs show the kidneys are dry. Fluids fix it.'}, {'name': 'Linda F.', 'dx': 'Sepsis (urinary source)', 'miss': ['Antibiotics'], 'extra': ['Cefepime (wrong drug)', 'Metronidazole (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs with a lactate. Fluids and antibiotics inside the hour.'}], 'ecgRight': 15, 'ecgMiss': 3, 'dxWrong': 4, 'dxLog': [{'name': 'Dmitri K.', 'said': 'Aortic dissection', 'dx': 'Anterior STEMI', 'must': True}, {'name': 'Ruth L.', 'said': 'Angioedema from an ACE inhibitor', 'dx': 'Anaphylaxis', 'must': True}, {'name': 'Linda T.', 'said': 'Bell’s palsy', 'dx': 'Acute ischemic stroke', 'must': True}, {'name': 'Keisha F.', 'said': 'Bowel obstruction', 'dx': 'Gastroenteritis', 'must': False}], 'wrongDrug': 4, 'ecgFalse': 4, 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
-36:ERRORS:
-37:  CHECK FAILED: the attending shift report
-38:  CHECK FAILED: best score kept for the attending (average of the four: 61)
-FAIL best score kept for the attending (average of the four: 61)
-ERRORS:
-  CHECK FAILED: the attending shift report
-  CHECK FAILED: best score kept for the attending (average of the four: 61)
+1:report {'care': 1566, 'stars': 2, 'wait': 22, 'left': 12} {'seen': 39, 'fast': 14, 'ordRight': 127, 'ordExtra': 7, 'ordMiss': 13, 'clean': 23, 'gaps': 5, 'harm': 0, 'untreated': 0, 'dispoRight': 33, 'dispoWrong': 1, 'dxCalled': 25, 'dxRight': 21, 'unseen': 1, 'ecgUnsigned': 1, 'ecgLog': [{'name': 'Ana S.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed'}, {'name': 'Keisha V.', 'read': 'Normal sinus rhythm, rate 61', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Dmitri R.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Earl F.', 'read': 'Nonspecific ST changes', 'pick': 'stemi', 'src': 'ed'}, {'name': 'Thi V.', 'read': 'New bundle branch block', 'pick': 'stemi', 'src': 'ed'}], 'ecgSigned': 18, 'log': [{'name': 'Fatima D.', 'dx': 'Transient ischemic attack', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'CT rules out a bleed. ECG looks for A-fib. Labs check the sugar. A low ABCD2 with normal tests: home with a clinic visit in a day or two, or observation for more imaging. Aspirin is reasonable.'}, {'name': 'Dmitri R.', 'dx': 'Chest pain', 'miss': [], 'extra': ['Colchicine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'ECG, troponin, and a chest X-ray: all normal. Aspirin until the troponin is back; then ibuprofen for the chest wall, and home.'}, {'name': 'Bill D.', 'dx': 'Hyperkalemia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG shows the danger before the lab does. Calcium protects the heart; insulin with dextrose pushes potassium into cells; then dialysis.'}, {'name': 'Linda F.', 'dx': 'Kidney stone', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.'}, {'name': 'Aisha T.', 'dx': 'Dehydration', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs show the kidneys are dry. Fluids fix it.'}, {'name': 'Omar P.', 'dx': 'Behavioral health emergency', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Labs look for a medical cause. Then Psychiatry.'}, {'name': 'Tom M.', 'dx': 'Pneumonia, low risk', 'miss': [], 'extra': ['Cephalexin (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. The BUN from the labs feeds the CURB-65 score. Antibiotics; most go home on pills.'}, {'name': 'Rosa E.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Rosa C.', 'dx': 'Subarachnoid hemorrhage', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'CT head within 6 hours finds most of these bleeds. Keep the systolic under 160, treat pain and nausea. Neurosurgery admits to the ICU.'}, {'name': 'Tamika F.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Wei V.', 'dx': 'Pneumonia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Joyce L.', 'dx': 'Ankle sprain', 'miss': [], 'extra': ['Fentanyl (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Tender on the bone means an X-ray. No fracture: ibuprofen and home.'}, {'name': 'Nadia C.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Wei C.', 'dx': 'Pneumonia', 'miss': ['Antibiotics (azithromycin)'], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}], 'dxWrong': 4, 'dxLog': [{'name': 'Jamal S.', 'said': 'Anaphylaxis', 'dx': 'Asthma attack', 'must': False}, {'name': 'Linda F.', 'said': 'Abdominal aortic aneurysm', 'dx': 'Kidney stone', 'must': False}, {'name': 'Hector V.', 'said': 'Kidney stone', 'dx': 'Appendicitis', 'must': True}, {'name': 'Rosa C.', 'said': 'Hypertensive emergency', 'dx': 'Subarachnoid hemorrhage', 'must': True}], 'ecgRight': 13, 'ecgFalse': 4, 'wrongDrug': 4, 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+35:No errors.
+ok   the team sheet has no nurse controls for the attending
+ok   the attending shift report
+ok   best score kept for the attending (average of the four: 73)
+No errors.
 
 === MODE=rn python test/train_test.py ===
 PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 78, game clock: 10:31, care 147, cards read 72, words 1765, longest 48
+taps: 78, game clock: 10:26, care 147, cards read 72, words 1765, longest 48
 No errors.
 
 === MODE=md python test/train_test.py ===
@@ -52,7 +50,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 79, game clock: 10:32, care 147, cards read 72, words 1764, longest 48
+taps: 79, game clock: 10:25, care 147, cards read 72, words 1764, longest 48
 No errors.
 
 === LESSON=heart python test/train_test.py ===
@@ -60,7 +58,7 @@ PASS
 11:No errors.
  7/8 h6
  8/8 h7
-taps: 11, game clock: 07:41, care 131, cards read 8, words 213, longest 36
+taps: 11, game clock: 07:41, care 161, cards read 8, words 213, longest 36
 No errors.
 
 === MODE=rn python test/finger_test.py ===
@@ -78,7 +76,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.34.0-2267b3f0fd']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.35.0-2ac0138e69']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -121,7 +119,7 @@ No errors.
 PASS
 16:No errors.
 ok   the bell opens Events, and the arrivals are listed there
-ok   an icon that needs you shakes every couple of seconds (2 now)
+ok   an icon that needs you shakes every couple of seconds (4 now)
 ok   and the others keep still
 No errors.
 
