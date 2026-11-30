@@ -581,7 +581,7 @@ function use3d(G) {
   const ld = on => { const m = document.getElementById('map'); if (m && m.classList.contains('ld3d') !== on) m.classList.toggle('ld3d', on); };   // v0.24.1: say so while 3D loads, so the switch isn't a surprise
   if (!window.OC3D) { load3d(); ld(!D3.failed); return false; }
   const el = document.getElementById('map'); if (!el || !OC3D.ok) { ld(false); return false; }
-  if (!el.querySelector('canvas.floor3d')) { if (!OC3D.init(el, H3D)) { D3.failed = true; return false; } if (OC3D.quality) OC3D.quality(U.q3d); }
+  if (!el.querySelector('canvas.floor3d')) { if (!OC3D.init(el, H3D)) { D3.failed = true; return false; } if (OC3D.quality) OC3D.quality(U.q3d); if (OC3D.camera) OC3D.camera(U.cam3d); }
   if (!el.classList.contains('three')) el.classList.add('three');
   if (OC3D.wake) OC3D.wake();
   const r = OC3D.ready(); ld(!r); return r;
