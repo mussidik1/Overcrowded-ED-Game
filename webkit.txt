@@ -1,5 +1,5 @@
-commit c9ad1fb9480253541878cf5d8d93e4f1606a7595
-date   2026-11-30 17:36 UTC
+commit dc66ccf6fc6160dfd402f5810b15878323c6aecc
+date   2026-11-30 18:30 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,7 +13,7 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 2279, "wait": 12, "sat": 56, "stars": 2, "seen": 108, "dc": 42, "adm": 26, "lwbs": 0, "ama": 0, "returns": 1, "mtp": 3, "interp": 12, "pitSeen": 0}
+1:report {"care": 2446, "wait": 12, "sat": 57, "stars": 3, "seen": 109, "dc": 44, "adm": 27, "lwbs": 0, "ama": 0, "returns": 3, "mtp": 2, "interp": 12, "pitSeen": 0}
 53:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
@@ -22,11 +22,11 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 1853, 'stars': 2, 'wait': 27, 'left': 21} {'seen': 41, 'fast': 16, 'ordRight': 145, 'ordExtra': 9, 'ordMiss': 11, 'clean': 28, 'gaps': 3, 'harm': 0, 'untreated': 0, 'dispoRight': 33, 'dispoWrong': 1, 'dxCalled': 29, 'ecgUnsigned': 1, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Tamika J.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Walt A.', 'read': 'Normal sinus rhythm, rate 80', 'pick': 'stemi', 'src': 'ed', 'hr': 80}, {'name': 'Andre L.', 'read': 'Irregularly irregular, no P waves, rate 164', 'pick': 'stemi', 'src': 'ed', 'hr': 164}, {'name': 'Kevin G.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ems', 'hr': 94}], 'dxRight': 21, 'unseen': 2, 'ecgSigned': 35, 'ecgRight': 30, 'log': [{'name': 'Ivan G.', 'dx': 'Upper GI bleed', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Labs with a blood type. Blood early: fluids only as a bridge. An acid blocker. GI for a scope within 24 hours.'}, {'name': 'Tyler M.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['Ibuprofen (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Linda T.', 'dx': 'Ankle sprain', 'miss': [], 'extra': ['Fentanyl (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Tender on the bone means an X-ray. No fracture: ibuprofen and home.'}, {'name': 'Fatima A.', 'dx': 'Urinary tract infection', 'miss': [], 'extra': ['Penicillin VK (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'A urine test confirms it. Then an antibiotic. No scan without flank pain or fever.'}, {'name': 'Dorothy R.', 'dx': 'Kidney stone', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.'}, {'name': 'Shanice F.', 'dx': 'Inferior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis: ST elevation in II, III and aVF, with ST depression in aVL. Aspirin and heparin, and the cath lab. A slow heart, clear lungs and full neck veins mean the right ventricle may be in it too: get right-sided leads (V4R), and no nitroglycerin, whatever the pressure reads.'}, {'name': 'Kwame R.', 'dx': 'Heart failure flare', 'miss': [], 'extra': ['Colchicine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'ECG and troponin look for a heart attack as the cause. X-ray shows the fluid. Labs check the heart and kidneys. BiPAP, nitroglycerin, and a water pill.'}, {'name': 'Aisha B.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Olga V.', 'dx': 'Kidney stone', 'miss': [], 'extra': [], 'fine': ['Acetaminophen'], 'unsafe': [], 'why': 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.'}, {'name': 'Priya L.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Andre W.', 'dx': 'Anterior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis. Labs go, but don’t wait for the troponin. Aspirin and heparin. Cardiology and the cath lab.'}, {'name': 'Earl H.', 'dx': 'Appendicitis', 'miss': [], 'extra': ['Lidocaine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs and a CT find the appendix. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Ana C.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}], 'wrongDrug': 5, 'dxWrong': 8, 'dxLog': [{'name': 'Brenda D.', 'said': 'Anaphylaxis', 'dx': 'Asthma attack', 'must': False, 'key': 'Exam', 'find': 'Wheezing on both sides. Speaks in short phrases. Chest muscles working.', 'plain': 'Airways squeezed tight'}, {'name': 'Dorothy R.', 'said': 'Appendicitis', 'dx': 'Kidney stone', 'must': False, 'key': 'CT', 'find': '4 mm ureteral stone', 'plain': 'A small stone stuck on its way out of the kidney'}, {'name': 'Walt P.', 'said': 'Trigeminal neuralgia', 'dx': 'Dental abscess', 'must': False, 'key': 'Exam', 'find': 'Swollen gum beside a broken molar. Mouth opens fully. Swallows fine.', 'plain': 'A pocket of infection at a tooth'}, {'name': 'Thi H.', 'said': 'Sinus tachycardia', 'dx': 'A-fib with rapid rate', 'must': False, 'key': 'ECG', 'find': 'Irregularly irregular, no P waves, rate 171', 'plain': 'An irregular, racing heartbeat'}, {'name': 'Raj A.', 'said': 'Ankle fracture', 'dx': 'Ankle sprain', 'must': False, 'key': 'X-ray', 'find': 'No fracture', 'plain': 'Stretched ligaments, no break'}, {'name': 'Maria T.', 'said': 'Pelvic fracture', 'dx': 'Hip fracture', 'must': False, 'key': 'X-ray', 'find': 'Femoral neck fracture', 'plain': 'A broken hip. It needs surgery'}, {'name': 'Jamal L.', 'said': 'Peritonsillar abscess', 'dx': 'Dental abscess', 'must': False, 'key': 'Exam', 'find': 'Swollen gum beside a broken molar. Mouth opens fully. Swallows fine.', 'plain': 'A pocket of infection at a tooth'}, {'name': 'Ana C.', 'said': 'Pancreatitis', 'dx': 'Cholecystitis', 'must': False, 'key': 'CT', 'find': 'No acute findings', 'plain': 'An inflamed gallbladder'}], 'ecgFalse': 3, 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+1:report {'care': 1877, 'stars': 2, 'wait': 26, 'left': 18} {'seen': 41, 'fast': 12, 'ordRight': 138, 'ordExtra': 9, 'ordMiss': 4, 'clean': 30, 'gaps': 1, 'harm': 0, 'untreated': 0, 'dispoRight': 34, 'dispoWrong': 1, 'dxCalled': 33, 'dxRight': 28, 'unseen': 1, 'ecgUnsigned': 1, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Lucia P.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Jamal L.', 'read': 'Normal sinus rhythm, rate 62', 'pick': 'stemi', 'src': 'ems', 'hr': 62}], 'ecgSigned': 25, 'ecgRight': 23, 'log': [{'name': 'Kwame P.', 'dx': 'Appendicitis', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs and a CT find the appendix. Pain control and antibiotics that cover gut bacteria (piperacillin-tazobactam, or ceftriaxone plus metronidazole), then General Surgery.'}, {'name': 'Jean S.', 'dx': 'Inferior STEMI', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'The ECG is the diagnosis: ST elevation in II, III and aVF, with ST depression in aVL. Aspirin and heparin, and the cath lab. A slow heart, clear lungs and full neck veins mean the right ventricle may be in it too: get right-sided leads (V4R), and no nitroglycerin, whatever the pressure reads.'}, {'name': 'Fatima L.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['Lidocaine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Priya B.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Olga K.', 'dx': 'Urinary tract infection', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'A urine test confirms it. Then an antibiotic. No scan without flank pain or fever.'}, {'name': 'Linda T.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['Lidocaine (wrong drug)', 'Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Leo T.', 'dx': 'Strep throat', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'A rapid strep swab proves it. Then penicillin.'}, {'name': 'Tamika D.', 'dx': 'Anaphylaxis', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'No tests. Epinephrine first, and a fluid bolus for a low pressure. Then an antihistamine and a steroid. Then watch: the reaction can come back. Home with an epinephrine auto-injector.'}, {'name': 'Linda H.', 'dx': 'Simple laceration', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'No tests. Clean it and stitch it.'}], 'wrongDrug': 2, 'ecgFalse': 1, 'dxWrong': 5, 'dxLog': [{'name': 'Dorothy C.', 'said': 'Appendicitis', 'dx': 'Gastroenteritis', 'must': False, 'key': 'Exam', 'find': 'Soft belly, mildly tender all over. Dry mouth. No guarding.', 'plain': 'A stomach bug'}, {'name': 'Maria S.', 'said': 'Cellulitis', 'dx': 'Contact dermatitis', 'must': False, 'key': 'Exam', 'find': 'Red, itchy patches where a new watch band sits. Lips and throat aren’t swollen.', 'plain': 'A skin reaction to something touched'}, {'name': 'Tyler M.', 'said': 'Gastritis', 'dx': 'Upper GI bleed', 'must': True, 'key': 'Labs', 'find': 'Hemoglobin 6.8', 'plain': 'Bleeding in the stomach or gullet'}, {'name': 'Kevin N.', 'said': 'Pulmonary embolism', 'dx': 'Pneumonia', 'must': False, 'key': 'X-ray', 'find': 'Right lower lobe infiltrate', 'plain': 'A lung infection'}, {'name': 'Tyler W.', 'said': 'Encephalitis', 'dx': 'Bacterial meningitis', 'must': True, 'key': 'Labs', 'find': 'CSF WBC 2,400, glucose 22', 'plain': 'An infection of the lining of the brain'}], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
 36:No errors.
 ok   the team sheet has no nurse controls for the attending
 ok   the attending shift report
-ok   best score kept for the attending (average of the four: 73)
+ok   best score kept for the attending (average of the four: 80)
 No errors.
 
 === MODE=rn python test/train_test.py ===
@@ -34,7 +34,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 78, game clock: 10:25, care 147, cards read 72, words 1765, longest 48
+taps: 78, game clock: 10:32, care 147, cards read 72, words 1765, longest 48
 No errors.
 
 === MODE=md python test/train_test.py ===
@@ -42,7 +42,7 @@ PASS
 44:No errors.
 39/40 kdx
 40/40 end
-taps: 58, game clock: 09:45, care 242, cards read 42, words 1069, longest 66
+taps: 63, game clock: 09:48, care 247, cards read 42, words 1084, longest 66
 No errors.
 
 === MODE=rn VW=667 VH=375 python test/train_test.py ===
@@ -50,7 +50,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 79, game clock: 10:25, care 147, cards read 72, words 1764, longest 48
+taps: 79, game clock: 10:26, care 147, cards read 72, words 1764, longest 48
 No errors.
 
 === LESSON=heart python test/train_test.py ===
@@ -58,7 +58,7 @@ PASS
 11:No errors.
  7/8 h6
  8/8 h7
-taps: 11, game clock: 07:40, care 166, cards read 8, words 220, longest 40
+taps: 11, game clock: 07:40, care 151, cards read 8, words 220, longest 40
 No errors.
 
 === MODE=rn python test/finger_test.py ===
@@ -70,13 +70,13 @@ No errors.
 === MODE=md python test/finger_test.py ===
 PASS
 2:No errors.
-md map 844x390, finger slides up to 12px: 40 steps, 85 taps, floor ignored 0, buttons ignored 8
+md map 844x390, finger slides up to 12px: 40 steps, 90 taps, floor ignored 0, buttons ignored 10
 No errors.
 
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.38.0-a54115173f']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.39.0-7c2946eadc']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -144,7 +144,7 @@ PASS
 12:No errors.
 ok   going back to the menu doesn't count the shift again
 ok   a Manic Monday star is worth 6 points: a minute of play earns the same as in the Rush (3 stars, +18)
-ok   a Full Moon Friday star is worth 9 (2 stars, +18)
+ok   a Full Moon Friday star is worth 9 (3 stars, +27)
 No errors.
 
 === python test/ecg_test.py ===
@@ -165,39 +165,11 @@ No errors.
 
 === python test/tap_test.py ===
 FAIL
-1:Traceback (most recent call last):
-2:  File "/Users/runner/work/Overcrowded-ED-Game/Overcrowded-ED-Game/test/tap_test.py", line 278, in <module>
-3:    t = run(pw, W, H)
-4:        ^^^^^^^^^^^^^
-5:  File "/Users/runner/work/Overcrowded-ED-Game/Overcrowded-ED-Game/test/tap_test.py", line 183, in run
-6:    pr = J("(() => { const p = OC.active().find(q => q.loc === 'room' && /^[0-9]+$/.test(String(q.room)) && !q.arrest); const r = document.getElementById('mroom-' + p.room).getBoundingClientRect(); return { pid: p.id, x: r.left + r.width / 2, y: r.top + r.height / 2 + 4 }; })()")
-7:         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-8:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 16876, in evaluate
-9:    self._sync(
-10:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
-11:    return task.result()
-12:           ^^^^^^^^^^^^^
-13:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/page.py", line 894, in evaluate
-14:    return await self._main_frame.evaluate(expression=expression, arg=arg)
-15:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-16:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
-17:    result = await self._channel.evaluateExpression(
-18:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
-20:    return mapper(await awaitable)
-21:                  ^^^^^^^^^^^^^^^
-22:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
-23:    raise e from None
-24:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
-25:    result = await zone.run_async(lambda: awaitable)
-26:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-27:  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
-28:    return await func()
-29:           ^^^^^^^^^^^^
-30:playwright._impl._errors.Error: Page.evaluate: TypeError: undefined is not an object (evaluating 'p.room')
-  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
-    return await func()
-           ^^^^^^^^^^^^
-playwright._impl._errors.Error: Page.evaluate: TypeError: undefined is not an object (evaluating 'p.room')
+49:     844x390: 746 controls swept, 0 under 44 px
+83:     390x844: 447 controls swept, 0 under 44 px
+ok   390x844: the teaching-game notice on the menus is 12 px or more ([14])
+FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
+     390x844: 447 controls swept, 0 under 44 px
+CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
 
 SOME FAILED
