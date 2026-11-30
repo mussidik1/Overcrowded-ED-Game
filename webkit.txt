@@ -1,5 +1,5 @@
-commit adbcab0e8168ac055ee5fc0ec4e0c483477d153c
-date   2026-11-30 09:52 UTC
+commit 7a0ab42bc77dd7f4354f21f40a3caac006fd615d
+date   2026-11-30 16:59 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,7 +13,7 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 2207, "wait": 24, "sat": 57, "stars": 2, "seen": 129, "dc": 63, "adm": 39, "lwbs": 0, "ama": 0, "returns": 1, "mtp": 2, "interp": 8, "pitSeen": 0}
+1:report {"care": 2007, "wait": 17, "sat": 51, "stars": 2, "seen": 124, "dc": 55, "adm": 38, "lwbs": 0, "ama": 2, "returns": 4, "mtp": 2, "interp": 13, "pitSeen": 0}
 53:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
@@ -22,7 +22,7 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 2081, 'stars': 2, 'wait': 26, 'left': 8} {'seen': 42, 'fast': 15, 'ordRight': 145, 'ordExtra': 10, 'ordMiss': 5, 'clean': 33, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 35, 'dispoWrong': 0, 'dxCalled': 31, 'dxRight': 26, 'unseen': 2, 'ecgSigned': 30, 'ecgRight': 22, 'ecgLog': [{'name': 'Maria M.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ems', 'hr': 84}, {'name': 'Tamika C.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ems', 'hr': 84}, {'name': 'Yara M.', 'read': 'P waves march through, unrelated to the QRS; rate 38', 'pick': 'stemi', 'src': 'ems', 'hr': 38}, {'name': 'Walt H.', 'read': 'Irregularly irregular, no P waves, rate 152', 'pick': 'stemi', 'src': 'ems', 'hr': 152}, {'name': 'Andre C.', 'read': 'Normal sinus rhythm, rate 60', 'pick': 'stemi', 'src': 'ed', 'hr': 60}, {'name': 'Wei H.', 'read': 'Irregularly irregular, no P waves, rate 117', 'pick': 'stemi', 'src': 'ed', 'hr': 117}], 'ecgFalse': 6, 'wrongDrug': 3, 'log': [{'name': 'Wei G.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['Famotidine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}, {'name': 'Jamal E.', 'dx': 'Pneumonia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Yara T.', 'dx': 'Ankle sprain', 'miss': [], 'extra': ['Lidocaine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Tender on the bone means an X-ray. No fracture: ibuprofen and home.'}, {'name': 'Aisha C.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Zoe P.', 'dx': 'Strep throat', 'miss': [], 'extra': ['Nitrofurantoin (wrong drug)', 'Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'A rapid strep swab proves it. Then penicillin.'}, {'name': 'Lily D.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}, {'name': 'Malik V.', 'dx': 'Pneumonia', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Chest X-ray finds it. Labs show how sick. Oxygen for the low level, and antibiotics.'}, {'name': 'Aisha G.', 'dx': 'Dental abscess', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'No tests. An antibiotic and pain control, then a dentist.'}, {'name': 'Ana S.', 'dx': 'NSTEMI (heart attack)', 'miss': [], 'extra': ['CT head'], 'fine': [], 'unsafe': [], 'why': 'ECG and troponin make the diagnosis. Aspirin and heparin. Cardiology. A chest X-ray is reasonable.'}], 'dxWrong': 5, 'dxLog': [{'name': 'Wei G.', 'said': 'Cellulitis', 'dx': 'Contact dermatitis', 'must': False, 'key': 'Exam', 'find': 'Red, itchy patches where a new watch band sits. Lips and throat aren’t swollen.', 'plain': 'A skin reaction to something touched'}, {'name': 'Yara C.', 'said': 'Pelvic fracture', 'dx': 'Hip fracture', 'must': False, 'key': 'X-ray', 'find': 'Femoral neck fracture', 'plain': 'A broken hip. It needs surgery'}, {'name': 'Hector B.', 'said': 'Sinus tachycardia', 'dx': 'A-fib with rapid rate', 'must': False, 'key': 'ECG', 'find': 'Irregularly irregular, no P waves, rate 159', 'plain': 'An irregular, racing heartbeat'}, {'name': 'Aisha G.', 'said': 'Trigeminal neuralgia', 'dx': 'Dental abscess', 'must': False, 'key': 'Labs', 'find': 'Normal', 'plain': 'A pocket of infection at a tooth'}, {'name': 'Brenda K.', 'said': 'Heart failure flare', 'dx': 'Pneumonia', 'must': False, 'key': 'X-ray', 'find': 'Right lower lobe infiltrate', 'plain': 'A lung infection'}], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+1:report {'care': 1937, 'stars': 2, 'wait': 25, 'left': 12} {'seen': 42, 'fast': 15, 'ordRight': 135, 'ordExtra': 11, 'ordMiss': 12, 'clean': 27, 'gaps': 2, 'harm': 0, 'untreated': 0, 'dispoRight': 31, 'dispoWrong': 1, 'dxCalled': 28, 'dxRight': 22, 'unseen': 2, 'ecgSigned': 27, 'ecgMiss': 2, 'ecgLog': [{'name': 'Earl M.', 'read': 'ST elevation V1–V4', 'pick': 'no', 'src': 'ed', 'hr': 99}, {'name': 'Jean A.', 'read': 'Normal sinus rhythm, rate 84', 'pick': 'stemi', 'src': 'ed', 'hr': 84}, {'name': 'Malik D.', 'read': 'Sinus tach, old Q waves', 'pick': 'stemi', 'src': 'ems', 'hr': 108}, {'name': 'Raj P.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ed', 'hr': 94}, {'name': 'Tamika H.', 'read': 'ST elevation II, III, aVF', 'pick': 'no', 'src': 'ems', 'hr': 58}, {'name': 'Frank N.', 'read': 'Nonspecific ST changes', 'pick': 'stemi', 'src': 'ed', 'hr': 88}, {'name': 'Earl H.', 'read': 'Normal sinus rhythm, rate 61', 'pick': 'stemi', 'src': 'ed', 'hr': 61}, {'name': 'Nadia A.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ed', 'hr': 94}, {'name': 'Shanice E.', 'read': 'Irregularly irregular, no P waves, rate 165', 'pick': 'stemi', 'src': 'ed', 'hr': 165}], 'ecgRight': 16, 'wrongDrug': 7, 'log': [{'name': 'Frank R.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['Famotidine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}, {'name': 'Raj B.', 'dx': 'Kidney stone', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Urine shows blood. A CT finds the stone. Ketorolac for the pain, and fluids.'}, {'name': 'Thi L.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Carmen K.', 'dx': 'Ankle sprain', 'miss': [], 'extra': ['CBC', 'BMP'], 'fine': [], 'unsafe': [], 'why': 'Tender on the bone means an X-ray. No fracture: ibuprofen and home.'}, {'name': 'Helen F.', 'dx': 'Hip fracture', 'miss': [], 'extra': ['Ibuprofen (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'X-ray shows the break. Labs get the patient ready for surgery; an ECG is reasonable. Pain control, then Orthopedics.'}, {'name': 'Keisha H.', 'dx': 'Medication refill', 'miss': [], 'extra': ['Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'Nothing to order. No symptoms: the refill is written at discharge.'}, {'name': 'Noah L.', 'dx': 'Strep throat', 'miss': [], 'extra': ['Trimethoprim-sulfamethoxazole (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'A rapid strep swab proves it. Then penicillin.'}, {'name': 'Fatima S.', 'dx': 'Migraine', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'No tests. A usual migraine with a normal nerve exam gets fluids and medication.'}, {'name': 'Joyce B.', 'dx': 'Subdural hematoma', 'miss': [], 'extra': [], 'fine': [], 'unsafe': [], 'why': 'Head CT finds the bleed. Labs with an INR show the blood thinner. Reverse it. Neurosurgery.'}, {'name': 'Olga J.', 'dx': 'Subarachnoid hemorrhage', 'miss': [], 'extra': ['Esmolol drip (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'CT head within 6 hours finds most of these bleeds. Keep the systolic under 160, treat pain and nausea. Neurosurgery admits to the ICU.'}, {'name': 'Priya T.', 'dx': 'Cholecystitis', 'miss': [], 'extra': ['CT head'], 'fine': ['Ibuprofen (works, but not the first choice)'], 'unsafe': [], 'why': 'Ultrasound first, not CT. Labs show infection and the liver. Pain control, then General Surgery. Antibiotics are reasonable.'}, {'name': 'Sofia J.', 'dx': 'Gastroenteritis', 'miss': [], 'extra': ['Meclizine (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'Labs check for dehydration. Fluids and nausea medication. A soft belly needs no CT.'}, {'name': 'Joyce H.', 'dx': 'COPD flare', 'miss': [], 'extra': ['Triamcinolone cream (wrong drug)'], 'fine': [], 'unsafe': [], 'why': 'X-ray rules out pneumonia. A blood gas shows CO2 building up. Breathing treatments, a steroid, an antibiotic for a flare, and BiPAP.'}], 'dxWrong': 6, 'dxLog': [{'name': 'Frank R.', 'said': 'Cellulitis', 'dx': 'Contact dermatitis', 'must': False, 'key': 'Exam', 'find': 'Red, itchy patches where a new watch band sits. Lips and throat aren’t swollen.', 'plain': 'A skin reaction to something touched'}, {'name': 'Tyler C.', 'said': 'Hip fracture', 'dx': 'Closed femur fracture', 'must': False, 'key': 'X-ray', 'find': 'Midshaft femur fracture', 'plain': 'A broken thigh bone'}, {'name': 'Andre N.', 'said': 'Kidney stone', 'dx': 'Appendicitis', 'must': True, 'key': 'CT', 'find': 'Appendix 11 mm across, fat stranding around it', 'plain': 'An inflamed appendix. It comes out in surgery'}, {'name': 'Shanice R.', 'said': 'Vaginitis', 'dx': 'Urinary tract infection', 'must': False, 'key': 'Labs', 'find': 'Urine: nitrite positive', 'plain': 'A bladder infection'}, {'name': 'Olga J.', 'said': 'Hypertensive emergency', 'dx': 'Subarachnoid hemorrhage', 'must': True, 'key': 'CT', 'find': 'Bright blood in the basal cisterns and sylvian fissures', 'plain': 'Bleeding around the brain, often from a burst aneurysm'}, {'name': 'Sofia J.', 'said': 'Appendicitis', 'dx': 'Gastroenteritis', 'must': False, 'key': 'Exam', 'find': 'Soft belly, mildly tender all over. Dry mouth. No guarding.', 'plain': 'A stomach bug'}], 'ecgFalse': 7, 'altDrug': 1, 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
 35:No errors.
 ok   the team sheet has no nurse controls for the attending
 ok   the attending shift report
@@ -50,7 +50,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 79, game clock: 10:28, care 147, cards read 72, words 1764, longest 48
+taps: 79, game clock: 10:17, care 147, cards read 72, words 1764, longest 48
 No errors.
 
 === LESSON=heart python test/train_test.py ===
@@ -58,7 +58,7 @@ PASS
 11:No errors.
  7/8 h6
  8/8 h7
-taps: 11, game clock: 07:41, care 161, cards read 8, words 213, longest 36
+taps: 11, game clock: 07:40, care 166, cards read 8, words 213, longest 36
 No errors.
 
 === MODE=rn python test/finger_test.py ===
@@ -76,7 +76,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.36.1-20674feaba']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.37.0-eefdd3df92']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -119,27 +119,29 @@ No errors.
 PASS
 16:No errors.
 ok   the bell opens Events, and the arrivals are listed there
-ok   an icon that needs you shakes every couple of seconds (2 now)
+ok   an icon that needs you shakes every couple of seconds (4 now)
 ok   and the others keep still
 No errors.
 
 === python test/class_test.py ===
-FAIL
+PASS
+110:No errors.
 ok   Forget this key puts the focus on Keep, and Keep puts it back on Forget, never on another class's Show key (audit R3.10-03; keyForgetNo, keyForget)
 ok   the About page says who can read class results (the developer too), for how long, what is kept about networks, and that no licensed clinician has reviewed the content
 ok   the Lessons page says no licensed clinician has reviewed them (audit R6.6-11)
-CHECK FAILED: Tab and Shift+Tab stay inside the open sheet, a modal dialog (13 of 41 left it)
+No errors.
 
 === python test/crash_test.py ===
-FAIL
+PASS
+22:No errors.
+ok   Keep my shift keeps it
 ok   Start the new one starts it
 ok   the tutorial error log exists and is empty on the menu
-CHECK FAILED: Tab stays on the crash card (OUT:BODY,in)
-CHECK FAILED: Tab stays inside an open patient sheet
+No errors.
 
 === python test/career_test.py ===
 PASS
-11:No errors.
+12:No errors.
 ok   going back to the menu doesn't count the shift again
 ok   a Manic Monday star is worth 6 points: a minute of play earns the same as in the Rush (3 stars, +18)
 ok   a Full Moon Friday star is worth 9 (3 stars, +27)
@@ -147,26 +149,27 @@ No errors.
 
 === python test/ecg_test.py ===
 PASS
-13:No errors.
+16:No errors.
 ok   signing shows "Signed: STEMI" and the buttons go
 ok   an ECG done here offers STEMI or No STEMI (['STEMI', 'No STEMI'])
 ok   the charge nurse sees the tracing with its reading and no signature
 No errors.
 
 === python test/report_test.py ===
-FAIL
+PASS
+27:No errors.
 ok   and that Legal reads the highest risk and the stars the average
 ok   the HEART row lists all five parts, zeros included ("RISK
-HEART score 0 · low risk (history slightly suspicious (0), ECG normal (0), age under 45 (0), no risk factors (0), troponin normal (0))")
-CHECK FAILED: and Tab moves on from there through the board
+HEART score 1 · low risk (history slightly suspicious (0), ECG normal (0), age under 45 (0), a risk factor (1), troponin normal (0))")
+No errors.
 
 === python test/tap_test.py ===
 FAIL
-48:     844x390: 749 controls swept, 1 under 44 px
-82:     390x844: 440 controls swept, 0 under 44 px
+48:     844x390: 757 controls swept, 0 under 44 px
+82:     390x844: 441 controls swept, 0 under 44 px
+ok   390x844: the teaching-game notice on the menus is 12 px or more ([14])
 FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
-     390x844: 440 controls swept, 0 under 44 px
-CHECK FAILED: 844x390 floor-md: every control takes a tap in a 44x44 box (82 controls, 1 too small: 1x #mroom-C*.mroom[room] 52x25 reach 53x34 "Ch2Clean")
+     390x844: 441 controls swept, 0 under 44 px
 CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (395 px wide, scale 1.00); menu-play (395 px wide, scale 1.00); menu-play-md (395 px wide, scale 1.00); menu-learn (395 px wide, scale 1.00); menu-settings (395 px wide, scale 1.00); menu-about (395 px wide, scale 1.00); class-code (395 px wide, scale 1.00); lessons (395 px wide, scale 1.00); turn-your-phone (398 px wide, scale 1.00); turn-your-phone-message (398 px wide, scale 1.00)
 
 SOME FAILED
