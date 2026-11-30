@@ -39,6 +39,12 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 844, 'height': 390}); page.wait_for_timeout(200)
     page.fill('#gateP', 'nope'); page.click('#gate button[type="submit"]'); page.wait_for_timeout(500)
     ok(page.is_visible('#gate') and 'isn’t right' in page.inner_text('#gate'), 'a wrong password is refused')
+    # F-144: an empty try doesn't leave the last error showing
+    page.fill('#gateP', ''); n0 = len(state['calls']); page.click('#gate button[type="submit"]'); page.wait_for_timeout(300)
+    msg = page.inner_text('#gate .gate-msg')
+    ok('Enter the password' in msg and 'isn’t right' not in msg and len(state['calls']) == n0 and J("document.activeElement && document.activeElement.id") == 'gateP', f'an empty password says "Enter the password", clears the old error, asks nobody, and keeps the box in focus ("{msg}")')
+    page.fill('#gateP', '   '); page.click('#gate button[type="submit"]'); page.wait_for_timeout(300)
+    ok('Enter the password' in page.inner_text('#gate .gate-msg'), 'so does a password of spaces')
     page.fill('#gateP', 'right-pass'); page.click('#gate button[type="submit"]'); page.wait_for_timeout(900)
     ok(not page.locator('#gate').count() and page.is_visible('#title') and J("getComputedStyle(document.getElementById('title')).visibility") == 'visible', 'the right password opens the game')
     page.reload(); page.wait_for_timeout(900)

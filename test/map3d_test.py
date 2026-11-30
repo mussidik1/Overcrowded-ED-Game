@@ -105,6 +105,7 @@ def run():
         ok(end and abs(end[0] + 27) < 0.2 and abs(end[1] + 90) < 3 and not end[2], f'it ends parked in a stall, backed in ({end})')
         J("mapZoom(0)") if J("typeof mapZoom === 'function'") else None
         # turning it off brings the flat map back
+        clear()   # v0.36: a card that came up while the ambulance parked would leave the board inert under the next click
         J("OC && 0"); page.locator('#btnPause, [data-act="pause"]').first.click(); page.wait_for_timeout(500)
         if page.locator('[data-act="q3d"]').count():
             page.locator('[data-act="q3d"]').first.click(); page.wait_for_timeout(400)

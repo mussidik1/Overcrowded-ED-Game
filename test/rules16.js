@@ -28,7 +28,8 @@ const st = T('ST elevation V1–V4'), s = k => beat(st, k);
 assert(['V1', 'V2', 'V3', 'V4'].every(k => s(k).ST >= 0.1) && s('V2').ST >= 0.2, `anterior STEMI: ST elevation of 1 mm or more in V1 to V4 (V2 ${(s('V2').ST * 10).toFixed(1)} mm)`);
 assert(['II', 'III', 'aVF'].every(k => s(k).ST < 0), 'anterior STEMI: reciprocal ST depression inferiorly');
 const ns = T('ST depression V4–V6'), d = k => beat(ns, k);
-assert(['V4', 'V5', 'V6'].every(k => d(k).ST <= -0.1) && d('aVR').ST > 0 && ['V1', 'V2'].every(k => d(k).ST > -0.1), 'NSTEMI: ST depression of 1 mm or more in V4 to V6 (with ST elevation in aVR), none in V1 and V2');
+// v0.36 (R6.14-04): the tracing shows what the reading says and no more: lateral depression, with aVR quiet (it no longer reads as left main)
+assert(['V4', 'V5', 'V6'].every(k => d(k).ST <= -0.1) && Math.abs(d('aVR').ST) < 0.05 && ['V1', 'V2'].every(k => d(k).ST > -0.1), 'NSTEMI: ST depression of 1 mm or more in V4 to V6, aVR under half a millimetre, none in V1 and V2');
 assert(!['V1', 'V2', 'V3', 'V4', 'II', 'III', 'aVF', 'I', 'aVL', 'V5', 'V6'].some(k => d(k).ST >= 0.1), 'NSTEMI: no ST elevation meeting STEMI criteria');
 const af = T('Irregularly irregular, no P waves, rate 152'), rr = af.beats.slice(1).map((x, i) => x - af.beats[i]).filter((_, i) => i > 1 && i < 20);
 assert(Math.max(...rr) - Math.min(...rr) > 0.12 && Math.abs(60 / (rr.reduce((a, b) => a + b, 0) / rr.length) - 152) < 25, 'A-fib: irregularly irregular at about 152');

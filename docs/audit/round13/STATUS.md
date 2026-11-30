@@ -40,3 +40,12 @@ R4.13-04, R4.13-05 (report and Waiting chip), R6.13-04 (stroke exclusions), R6.1
 - R5.13-06 to R5.13-11 grading balance, rank weighting, diagnosis-review reasons, case mix (F-143).
 - R6.13-03 "no sign it's needed" wording; R6.13-06 case mix; R6.13-07 gray-zone grading.
 - All Lows and Nitpicks.
+
+## v0.36.0 (Nov 30, 2026): the open Mediums, closed
+
+- R4.13-06 tap targets (with F-137, F-141): fixed; `test/tap_test.py` sweeps every screen at 844x390 and 390x844. Pod signs on the sideways flat floor keep their pod-wide 97x27 shape (a 44 px box would take half the rooms under them): the one exception.
+- R4.13-07 text under 12 px: fixed on the flat floor plan at the default zoom (`fz()` in map.js), the list chip `.pn` and the menu notice. The 3D floor's canvas labels are not measured.
+- R4.13-08 the two counters: one row at the bottom on a phone (the left rail on the floor plan), 4.5:1 text, the board padded clear of them, help text per view.
+- R5.13-06 stars from the averaged score (the attending); R5.13-07 rank weighted by level; R5.13-08 one mistake in one part, Legal at its peak; R5.13-09 report labels; R5.13-10 and R5.14-07 reasons for each diagnosis and ECG to review.
+- R6.13-10 every part of a risk score listed. R6.14-04, -09, -10, -12, -15 ECG refinements (rules16, rules17).
+- Still open: R2.13-03, R2.13-04, R6.13-03, R6.13-06, R6.13-07, and the Lows and Nitpicks not named above.
