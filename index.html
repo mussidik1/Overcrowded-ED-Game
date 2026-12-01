@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-d323WOmy8tjxiEDG/wP95KMcvlUlc/tEEExbL6Ieabs=' 'sha256-AvNftM5ZyLFih5HMOq4HI2NIQrj7rug0AnoU73erMF4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HOyy4ygs+Ei7+j6rWYy3IFjhxShXuUi83Q2kvHySTTA=' 'sha256-YD+7shEZ3ezlqrfJP8YIOTOm5ngHRpIpoLj1gpnHqxU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1311,6 +1311,17 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 @keyframes sheetIn { from { opacity: .6; transform: translateY(70px); } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .sheet, .modal { animation: none; } }
+
+/* v0.45 (UI pass step 5): motion. Buttons press in; a score that moves flashes; nothing moves with reduced motion. */
+.big:active:not([disabled]), .pbtn:active:not([disabled]), .seg:active:not([disabled]), .mode:active, .t-set:active, .pill:active, .och:active, .sh-acts button:active:not([disabled]), .mc-ch button:active:not([disabled]) { transform: translateY(1px) scale(.97); transition: transform 60ms; }
+.pill[data-fx="up"] b { animation: chipUp .9s ease-out; }
+.pill[data-fx="down"] b { animation: chipDown .9s ease-out; }
+@keyframes chipUp { 0% { color: #7CF0A8; transform: translateY(-3px) scale(1.18); } 100% { transform: none; } }
+@keyframes chipDown { 0% { color: #FF8A8A; transform: translateY(3px) scale(1.18); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .big:active, .pbtn:active, .seg:active, .mode:active, .t-set:active, .pill:active, .och:active, .sh-acts button:active, .mc-ch button:active { transform: none; }
+  .pill[data-fx] b { animation: none; }
+}
 
 </style>
 </head>
@@ -2966,7 +2977,7 @@ function evsTick(dt) {
     if (s.role !== 'evs' || s.st !== 'on') continue;
     if (s.task) {
       s.task.left -= dt;
-      if (s.task.left <= 0) { const r = room(s.task.room); s.task = null; s.done++; if (r && r.st === 'cleaning') { r.st = 'clean'; r.dirt = 'std'; } }
+      if (s.task.left <= 0) { const r = room(s.task.room); s.task = null; s.done++; if (r && r.st === 'cleaning') { r.st = 'clean'; r.dirt = 'std'; sound('clean'); } }
       continue;
     }
     while (G.evsQ.length) {
@@ -4969,7 +4980,7 @@ function leave(p, outcome) {
   if (bal) goalHit(p, 'd2b90', G.t + bal);
   if (G.pre) return;
   const S = G.stats;
-  if (outcome === 'dc') { S.dc++; care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
+  if (outcome === 'dc') { S.dc++; sound('dc'); care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
   else if (outcome === 'admit' || outcome === 'icu' || outcome === 'bh' || outcome === 'obs') { S[outcome]++; care(12, 'flow', p); }
   else if (outcome === 'or') { S.or++; care(15, 'flow', p); toast(`${p.name} is off to the OR`, 'good', true); }
   else if (outcome === 'cath') { S.cath++; care(15, 'flow', p); toast(`${p.name} left for the cath lab ${Math.round(p.tDone - p.tArrive)} min after arrival${d2b ? `. The artery opens about ${bal} min later: that is the door-to-balloon time` : ''}`, 'good', true); }   // one time for leaving, one for the balloon: say which is which
@@ -6860,18 +6871,64 @@ function ensureAudio() {
     if (audio && audio.state === 'suspended') audio.resume();
   } catch (e) { audio = null; }
 }
+/* v0.45 (UI pass step 5): every sound goes through one bus with a limiter, so many at once never clip. A note is two
+   slightly detuned voices through a soft low-pass with a quick attack: warmer than a bare oscillator. All synthesized here:
+   there are no sound files to license or download. */
+let BUS = null, ROOMTONE = null;
+function bus() {
+  if (BUS || !audio) return BUS;
+  try { const c = audio.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 6; c.attack.value = 0.003; c.release.value = 0.2; const m = audio.createGain(); m.gain.value = 1; m.connect(c); c.connect(audio.destination); BUS = m; } catch (e) { BUS = null; }
+  return BUS;
+}
 function tone(f, d, type, vol, at) {
   if (!audio || !U.sound) return;
   try {
-    const t0 = audio.currentTime + (at || 0), o = audio.createOscillator(), gn = audio.createGain();
-    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
-    gn.gain.setValueAtTime(vol || 0.06, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-    o.connect(gn); gn.connect(audio.destination); o.start(t0); o.stop(t0 + d + 0.03);
+    const out = bus() || audio.destination, t0 = audio.currentTime + (at || 0), gn = audio.createGain(), lp = audio.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(12000, f * 5); lp.Q.value = 0.4;
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(vol || 0.06, t0 + 0.006); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    for (const det of [-6, 6]) { const o = audio.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); o.detune.value = det; o.connect(lp); o.start(t0); o.stop(t0 + d + 0.03); }
+    lp.connect(gn); gn.connect(out);
   } catch (e) { /* ignore */ }
+}
+function noise(d, freq, q, vol, at, type) {   // a filtered breath of noise: a click, a whoosh, a thud's body
+  if (!audio || !U.sound) return;
+  try {
+    const n = Math.max(1, Math.floor(audio.sampleRate * d)), buf = audio.createBuffer(1, n, audio.sampleRate), x = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), gn = audio.createGain();
+    src.buffer = buf; f.type = type || 'bandpass'; f.frequency.value = freq; f.Q.value = q; gn.gain.value = vol;
+    src.connect(f); f.connect(gn); gn.connect(bus() || audio.destination); src.start(audio.currentTime + (at || 0));
+  } catch (e) { /* ignore */ }
+}
+function siren() {   // an ambulance pulling in: a wail that rises, swings twice and fades as it reaches the bay
+  if (!audio || !U.sound) return;
+  try {
+    const t0 = audio.currentTime, o = audio.createOscillator(), gn = audio.createGain(), lp = audio.createBiquadFilter();
+    o.type = 'triangle'; lp.type = 'lowpass'; lp.frequency.value = 1800;
+    o.frequency.setValueAtTime(640, t0); o.frequency.linearRampToValueAtTime(960, t0 + 0.7); o.frequency.linearRampToValueAtTime(660, t0 + 1.4); o.frequency.linearRampToValueAtTime(940, t0 + 2.1); o.frequency.linearRampToValueAtTime(600, t0 + 2.8);
+    gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(0.022, t0 + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.9);
+    o.connect(lp); lp.connect(gn); gn.connect(bus() || audio.destination); o.start(t0); o.stop(t0 + 3);
+  } catch (e) { /* ignore */ }
+}
+/* The room tone: a soft, low air-handling hum under the whole shift. It fades out when the game is paused or left. */
+function roomTone(on) {
+  if (!audio) return;
+  try {
+    if (!ROOMTONE) {
+      const n = audio.sampleRate * 2, buf = audio.createBuffer(1, n, audio.sampleRate), x = buf.getChannelData(0); let last = 0;
+      for (let i = 0; i < n; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; x[i] = last * 3.5; }   // brown noise: deep, not hissy
+      const src = audio.createBufferSource(), lp = audio.createBiquadFilter(), gn = audio.createGain();
+      src.buffer = buf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 320; gn.gain.value = 0;
+      src.connect(lp); lp.connect(gn); gn.connect(bus() || audio.destination); src.start(); ROOMTONE = gn;
+    }
+    const want = on && U.sound ? 0.05 : 0;
+    if (Math.abs(ROOMTONE.gain.value - want) > 0.001) ROOMTONE.gain.setTargetAtTime(want, audio.currentTime, 0.4);
+  } catch (e) { ROOMTONE = null; }
 }
 /* A monitor beeping somewhere, faster and sharper when a code is running. Quiet on purpose. */
 let ambT = 0, pageT = 0;
 function ambient(G, now) {
+  if (audio) roomTone(U.sound && U.scene === 'game' && !isPaused());
   if (!audio || !U.sound || U.scene !== 'game' || isPaused() || now - ambT < 1150) return;
   ambT = now;
   const act = E.inRooms();
@@ -6911,17 +6968,22 @@ function pageFor(msg) {   // which messages go out overhead
   if (/is crashing in the waiting room/.test(msg)) return 'Rapid response, waiting room.';
   return null;
 }
+const SFX_LAST = {};
 function sfx(n) {
   if (U.scene !== 'game') return;
+  const now = performance.now(); if (now - (SFX_LAST[n] || 0) < 350) return; SFX_LAST[n] = now;   // one of each at a time: a burst of events doesn't stack
   if (n === 'ring') radioBurst();
   if (n === 'ring') { tone(880, .11, 'square', .04); tone(660, .11, 'square', .04, .14); tone(880, .11, 'square', .04, .28); vib([70, 50, 70]); }
   else if (n === 'ring2') { tone(880, .09, 'square', .03); tone(660, .09, 'square', .03, .12); }
-  else if (n === 'siren') { for (let i = 0; i < 3; i++) { tone(620, .16, 'sawtooth', .025, i * .32); tone(820, .16, 'sawtooth', .025, i * .32 + .16); } }
+  else if (n === 'siren' || n === 'amb') siren();
+  else if (n === 'door') { tone(784, .35, 'sine', .035); tone(988, .5, 'sine', .03, .14); }   // the walk-in doors
+  else if (n === 'dc') tone(1046, .45, 'sine', .03);   // someone went home
+  else if (n === 'clean') { tone(1318, .12, 'triangle', .02); tone(1568, .12, 'triangle', .02, .07); tone(2093, .2, 'triangle', .018, .14); }   // a room is ready
   else if (n === 'alarm') { for (let i = 0; i < 4; i++) tone(980, .1, 'square', .04, i * .18); vib([120, 60, 120]); }
-  else if (n === 'good') { tone(660, .08, 'sine', .06); tone(880, .12, 'sine', .06, .08); }
-  else if (n === 'bad') tone(170, .22, 'sawtooth', .04);
-  else if (n === 'card') { tone(440, .09, 'triangle', .06); tone(554, .12, 'triangle', .06, .1); }
-  else if (n === 'tap') tone(520, .05, 'triangle', .05);
+  else if (n === 'good') { tone(523, .14, 'sine', .05); tone(659, .14, 'sine', .05, .07); tone(784, .3, 'sine', .05, .14); }   // a rising major chord
+  else if (n === 'bad') { tone(140, .3, 'sine', .07); tone(104, .4, 'sine', .05, .05); noise(.12, 180, .8, .05); }   // a low thud, felt more than heard
+  else if (n === 'card') { noise(.18, 2400, .7, .025); tone(440, .12, 'triangle', .045, .05); tone(554, .18, 'triangle', .045, .13); }   // a card slides in
+  else if (n === 'tap') { noise(.025, 3200, 1.5, .03); tone(1200, .03, 'triangle', .012); }   // a soft click
 }
 function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
@@ -7007,6 +7069,7 @@ E.hooks.arrive = p => {
   if (U.scene !== 'game') return;
   const ems = p.src === 'ems' || p.loc === 'wall', how = ems ? `${p.unit || 'An ambulance'} at the bay` : 'Walked in';
   msgLog(`New patient: ${p.name}, ${E.ageSex(p)}, ${p.cc}. ${how}.`, 'arr', false);
+  sfx(ems ? 'amb' : 'door');   // v0.45: you hear who arrived
   if (p.alertOn) return;
   arrPop(p, ems, how);
 };
@@ -7110,7 +7173,14 @@ function layoutMode() {
 const PSHORT = { Patients: 'Pts', Clinical: 'Clin', Diagnoses: 'Dx', 'Dx called': 'Dx' };
 function pill(id, val, cls, lbl) {
   const el = document.getElementById(id); setC(el, 'pill ' + (cls || ''));
-  const b = el.querySelector('b'); if (b.textContent !== val) b.textContent = val;
+  const b = el.querySelector('b');
+  if (b.textContent !== val) {   // v0.45: a score that moves flashes green going up, red going down (same label: not a role or mode switch)
+    const was = parseFloat(b.textContent), now = parseFloat(val);
+    if (Number.isFinite(was) && Number.isFinite(now) && was !== now && (!lbl || el.querySelector('span').textContent === lbl)) {
+      el.dataset.fx = now > was ? 'up' : 'down'; clearTimeout(el._fx); el._fx = setTimeout(() => { delete el.dataset.fx; }, 900);
+    }
+    b.textContent = val;
+  }
   const sp = el.querySelector('span'); if (lbl && sp && sp.textContent !== lbl) sp.textContent = lbl;
   if (sp) { const sh = PSHORT[sp.textContent] || sp.textContent; if (sp.dataset.s !== sh) sp.dataset.s = sh; }
 }
@@ -8954,11 +9024,11 @@ function chaptersHTML() {
 }
 const lessonKey = () => { const t = g() && g().tr; return t && t.lesson && LESSONS[t.lesson] ? t.lesson : null; };
 const lessonDone = k => !!store('oc-lesson-' + k);
-const GAME_V = "0.44.0";   // the build puts the version here: a code gives the same shift only on the same version
+const GAME_V = "0.45.0";   // the build puts the version here: a code gives the same shift only on the same version
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.43.0'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.44.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
