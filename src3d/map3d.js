@@ -555,7 +555,15 @@ function camSet() {
   }
   CAM.position.set(t.x, Math.sin(view.tilt) * view.dist, t.z + Math.cos(view.tilt) * view.dist); CAM.lookAt(t);
 }
-function makeCam() { CAM = TOP ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400) : new THREE.PerspectiveCamera(38, W && H ? W / H : 1, 0.1, 400); }
+function makeCam() { CAM = TOP ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400) : new THREE.PerspectiveCamera(38, W && H ? W / H : 1, 0.1, 400); look(); }
+/* v0.43 (UI pass step 3): from straight above, a high sun (short shadows that don't streak across rooms) and Neutral tone mapping,
+   which keeps the stylized colours true; the angled view keeps its low morning sun and AgX. */
+function look() {
+  if (!R || !SUN) return;
+  const tm = TOP ? THREE.NeutralToneMapping : THREE.AgXToneMapping;
+  if (TOP) SUN.position.set(-5, 50, 7); else SUN.position.set(-20, 45, 25);
+  if (R.toneMapping !== tm) { R.toneMapping = tm; if (S) S.traverse(m => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => { x.needsUpdate = true; }); }); }
+}
 function fitDist() {
   let d = 20; const v = new THREE.Vector3(), save = { ...view };
   view.tx = (BOUNDS.x0 + BOUNDS.x1) / 2; view.ty = (BOUNDS.y0 + BOUNDS.y1) / 2;
