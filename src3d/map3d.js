@@ -178,7 +178,7 @@ async function build() {
   const all = ['md', 'pa', 'np', 'rn1', 'rn2', 'rn3', 'rn4', 't1', 't2', 'reg1', 'reg2', 'ev1', 'ev2', 'rt', 'rx', 'tp', 'ems1', 'ems2', 'ems3'].concat(PTG).map(n => 'people/' + n + '.glb').concat(RAW.map(n => 'people/raw/' + n + '.glb'));
   const anims = ['walk', 'idle-a', 'idle-talking', 'interact', 'sitting-idle'];
   await Promise.all(all.concat(anims.map(a => `anim/${a}.glb`), ['stretcher.glb', 'ambulance.glb']).map(u => load(u)));
-  for (const a of anims) ANIM[a] = (await load(`anim/${a}.glb`)).animations[0];
+  for (const a of anims) { const c = (await load(`anim/${a}.glb`)).animations[0].clone(); c.tracks = c.tracks.filter(t => !HEADS.test(t.name)); ANIM[a] = c; }   // v0.44: the clips leave the head's size alone
   for (const u of all) GL[u.replace(/^people\//, '').replace(/\.glb$/, '')] = await load(u);
   GL.amb = await load('ambulance.glb'); GL.str = await load('stretcher.glb'); people.length;
   ready = true;
@@ -192,10 +192,13 @@ const MODEL = {
 };
 const PTG = ['pt_05', 'pt_06', 'pt_15', 'pt_32', 'pt_female-08', 'pt_female-09', 'pt_31-female', 'pt_10'];
 const RAW = ['psx-05', 'psx-06', 'psx-10', 'psx-15', 'psx-32', 'psx-female-08', 'psx-female-09', 'psx-31-female'];
+/* v0.44 (UI pass step 4): stylized people have bigger heads, so a person reads from straight above. The animation clips
+   set every bone's scale, so their head and neck scale tracks are dropped at load (HEADS) and the head bone keeps HEAD_K. */
+const HEADS = /^(head|neck_01|head_leaf)\.scale$/, HEAD_K = 1.22;
 function spawn(model) {
   const g = GL[model.startsWith('raw:') ? 'raw/' + model.slice(4) : model] || GL.rn1;
   const o = SU.clone(g.scene); shade(o);
-  o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; if (m.name.startsWith('Icosphere')) m.visible = false; } });
+  o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; if (m.name.startsWith('Icosphere')) m.visible = false; } if (m.isBone && m.name === 'head') m.scale.setScalar(HEAD_K); });
   const inner = new THREE.Group(); inner.add(o); const root = new THREE.Group(); root.add(inner);
   const mixer = new THREE.AnimationMixer(o);
   return { root, inner, o, mixer, acts: {}, anim: '' };
@@ -515,7 +518,8 @@ function labels() {
       const t = m.esi ? String(m.esi) : '?';
       setSprite(l, t + m.sel + m.ok, 88, 88, near ? 22 : 13, g => { g.scale(2, 2); g.beginPath(); g.arc(22, 22, 19, 0, 7); g.fillStyle = m.esi ? ['', '#C8243A', '#E46A1C', '#F2C230', '#2FA35B', '#3B74C4'][m.esi] : '#5E6878'; g.fill(); g.lineWidth = m.sel || m.ok ? 5 : 3; g.strokeStyle = m.sel ? '#F2C230' : m.ok ? '#2fd36a' : '#fff'; g.stroke(); g.fillStyle = m.esi === 3 ? '#3A2F00' : '#fff'; g.font = FONT(24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 22, 24); });
     }
-    l.s.visible = true; const p = e.root.position; l.s.position.set(p.x, p.y + (e.want && e.want.lie ? 1.0 : 2.2), p.z); l.tap = m.tap ? { kind: m.kind, id: m.id } : null;
+    l.s.visible = true; const p = e.root.position; l.s.position.set(p.x, p.y + (e.want && e.want.lie ? 1.0 : 2.2), p.z + (TOP ? 0.3 : 0)); l.tap = m.tap ? { kind: m.kind, id: m.id } : null;
+    l.s.center.set(0.5, TOP ? 1 : 0.5);   // v0.44: from straight above the badge hangs just below the person, so the person shows
   }
   for (const [id, l] of Array.from(LBL)) if (!l.seen) { HUD.remove(l.s); if (l.s.material.map) l.s.material.map.dispose(); LBL.delete(id); }
   sizeSprites();
