@@ -1,8 +1,6 @@
 // v0.12: the clinical reviewer's list. Stroke pressure and last known well, the new orders, crashes that fit the diagnosis,
 // the bleed nobody treats, a bus crash with tag colors, and the smaller corrections.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const clearCard = () => { if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(c => !c.dis).k); };
 function run(min, fn, bot) { const n = Math.round(min / 0.1); for (let i = 0; i < n; i++) { clearCard(); OC.step(0.1); if (bot) OC.botStep(bot); if (fn && fn()) return true; if (OC.G.over) return false; } return false; }
 const BOT = { budget: 4 };

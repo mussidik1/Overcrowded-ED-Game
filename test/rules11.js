@@ -1,10 +1,7 @@
 // Audit phase 1: the Critical clinical fixes and the arrest dead ends. Each check fails on v0.29.1 and passes now.
 // R6-01 lytic window · R6-05 metoclopramide in bowel obstruction · R6-06 unstable A-fib · R6-07 Bicillin IM only ·
 // R6-08 ACS drugs · R6-03 epinephrine in arrest · R6-04 ACLS decisions · R5-01 your own patient's code · R5-02 no code team
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const roomFree = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom: roomFree } = require('./_rules');
 function mine(k, o, seed) {
   OC.newGame('easy', seed || 1000 + k.length, { mode: 'md' }); OC.G.train = null; OC.G.card = null;
   const p = OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: roomFree() }, o || {}))); p.prov = OC.G.me; p.mine = true; p.ev = 'done'; OC.awaitOrders(p); return p;

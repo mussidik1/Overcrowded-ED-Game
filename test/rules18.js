@@ -1,9 +1,6 @@
 // v0.36.1: round 15's confirmed Highs. The attending's stars are capped at two by a missed or unsigned STEMI, another
 // must-not-miss harm, or most ECGs left unsigned (R5.15-01); a mimic's cath team reads the ECG and stands down on its own (R6.15-01).
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const freeRoom = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom } = require('./_rules');
 const CAP = (k, o) => OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: freeRoom() }, o || {})));
 let G;
 const fresh = () => { OC.newGame('easy', 4242, { mode: 'md' }); G = OC.G; G.train = null; G.card = null; G.stats.md = G.stats.md || {}; };

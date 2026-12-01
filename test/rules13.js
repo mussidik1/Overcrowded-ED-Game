@@ -1,10 +1,7 @@
 // Audit round 7: the attending's own numbers sent to the instructor (v0.31.0). Each drives the real game path.
 // R6.7-07 / R1.7-01: contraindicated drugs and unneeded risky treatments are counted per order, when ordered, whatever the dice do
 // next; the attending's own dead count even if the body hasn't left by the end of the shift, and only once; an early end says when.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const roomFree = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom: roomFree } = require('./_rules');
 function mine(k, seed, at) {
   OC.newGame('easy', seed || 1300 + k.length, { mode: 'md' }); OC.G.train = null; OC.G.card = null;
   if (at) { OC.G.t = at; OC.G.card = null; }   // a patient who arrives during the shift (one placed at 0 arrived before it)

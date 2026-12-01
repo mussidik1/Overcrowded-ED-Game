@@ -1,7 +1,5 @@
 // v0.7: two roles. The attending writes orders and gives medical direction; the charge nurse routes the radio.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const clearCard = () => { if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(c => !c.dis).k); };
 function run(min, fn) { const n = Math.round(min / 0.1); for (let i = 0; i < n; i++) { clearCard(); OC.step(0.1); if (fn && fn()) return true; if (OC.G.over) return false; } return false; }
 const ME = 'md1';

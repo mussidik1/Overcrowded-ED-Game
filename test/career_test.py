@@ -3,13 +3,8 @@ count; the attending has its own rank. v0.36 (R5.13-07): a star is worth 1 point
 9 on Full Moon Friday; a shift with no work done earns nothing; a v0.33 record carries over at three times its points."""
 import os, sys, json
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, ok, checks, errors, finish as finish_checks
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 with sync_playwright() as pw:
     b = launch(pw)
@@ -47,6 +42,4 @@ with sync_playwright() as pw:
     starsH, c4 = finish('hard', True)
     ok(starsH >= 1 and c4['ed']['pts'] == c3['ed']['pts'] + 9 * starsH, f'a Full Moon Friday star is worth 9 ({starsH} stars, +{c4["ed"]["pts"] - c3["ed"]["pts"]})')
     b.close()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish_checks()

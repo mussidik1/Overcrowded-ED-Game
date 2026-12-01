@@ -1,8 +1,6 @@
 // v0.34 (the owner, Nov 28, 2026): every ECG is drawn, and the attending signs each one: STEMI, No STEMI, or (for the ECG an ambulance
 // sends ahead) Repeat ECG on Arrival. These checks measure the drawn tracings the way a reader would, and play the signature rules.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const DT = 0.002;
 const T = read => OC.ecgTrace(read, 'test', 10, DT);
 // measures one beat in one lead: QRS peak and trough, the ST level 60 ms after the QRS, and the T wave

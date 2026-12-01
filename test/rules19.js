@@ -2,10 +2,7 @@
 // anti-inflammatory slot and needs an echo. Design: the STEMI shapes and their mimic share complaints and arrive the same ways;
 // a legal mistake weighs its share of a long list. Tech: overnight ECGs are signed by the night doctor; Repeat ECG on Arrival
 // really repeats; nothing can be signed once it is scored or the patient has left.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const freeRoom = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom } = require('./_rules');
 const CAP = (k, o) => OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: freeRoom() }, o || {})));
 const fresh = (lv) => { OC.newGame(lv || 'easy', 7777, { mode: 'md' }); OC.G.train = null; OC.G.card = null; return OC.G; };
 const play = (lv, sd, fn) => { OC.newGame(lv, sd, { mode: 'md' }); while (!OC.G.over) { OC.step(0.5); if (OC.G.card && OC.G.card.choices) OC.chooseCard(OC.G.card.choices[0].k); if (fn) fn(); } };

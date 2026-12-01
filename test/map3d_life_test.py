@@ -2,13 +2,9 @@
 context falls back to the flat map with a message instead of a blank floor. Served over http, like map3d_test.py, but short."""
 import os, sys, threading, http.server, functools, socket
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, ok, checks, errors, finish
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
     h = type('Q', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}); h = functools.partial(h, directory=ROOT)
@@ -40,6 +36,4 @@ with sync_playwright() as pw:
     else: checks.append('skip this browser has no WEBGL_lose_context')
     b.close()
 srv.shutdown()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

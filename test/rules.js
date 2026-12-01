@@ -1,7 +1,5 @@
 // Checks the specific rules: consultant anger, attending-only Box, EVS before placement, APP scope, ratio math.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 
 function fresh(seed) {
   OC.newGame('med', seed);

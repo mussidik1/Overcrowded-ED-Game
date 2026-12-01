@@ -12,15 +12,11 @@ are one bar that sits under the board, not over it, with 4.5:1 text.
 SCENE=<name> runs one scene; SHOW=1 prints every failing control."""
 import os, sys, json
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, ok, checks, errors, finish
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 URL = 'file://' + ROOT + '/index.html'
 SHOTS = os.path.join(os.path.dirname(__file__), 'shots'); os.makedirs(SHOTS, exist_ok=True)
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 # Every control showing on the page, with the box a tap reaches it in.
 MEASURE = r"""(() => {
@@ -281,6 +277,4 @@ with sync_playwright() as pw:
         if os.environ.get('SIZE') and os.environ['SIZE'] != f'{W}x{H}': continue
         t = run(pw, W, H)
         checks.append(f'     {W}x{H}: {t["n"]} controls swept, {t["bad"]} under 44 px')
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:40])); sys.exit(1)
-print('No errors.')
+finish(40)

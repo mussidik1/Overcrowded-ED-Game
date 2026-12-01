@@ -123,7 +123,7 @@ After Phases 1 and 3 (Critical and High clinical fixes, each with a test) and a 
 - [R5: Player and game design](audit/reviewer-5-player.md)
 - [R6: Clinical accuracy](audit/reviewer-6-clinical.md)
 - [Verification](audit/verification.md)
-- [Screenshots](audit/screenshots/): 145 screens at 390×844, 844×390, 820×1180 and 1440×900, made by `test/audit_shots.py`
+- Screenshots (removed Dec 1, 2026; in git history): 145 screens at 390×844, 844×390, 820×1180 and 1440×900, made by `test/audit_shots.py`
 
 ## 7. Migration plan
 

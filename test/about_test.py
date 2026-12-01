@@ -2,13 +2,8 @@
 Automated test browsers skip it (navigator.webdriver), so this test hides that flag to see what a person sees."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, ok, checks, errors, finish
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 with sync_playwright() as pw:
     b = launch(pw)
@@ -33,6 +28,4 @@ with sync_playwright() as pw:
         ok('Who it’s for' in page.inner_text('#title') and page.locator('#title .t-back').count() == 1, f'{name}: About on the menu opens it again, with Back')
         ctx.close()
     b.close()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()
