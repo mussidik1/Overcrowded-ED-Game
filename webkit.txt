@@ -1,5 +1,5 @@
-commit 36adcc5fb68b56f07ac66fdd171327345cd4bb45
-date   2026-12-01 20:12 UTC
+commit 763f2769fd197401a24a9598fc6693742a3c5da4
+date   2026-12-01 22:48 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,7 +13,7 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 2481, "wait": 12, "sat": 57, "stars": 3, "seen": 108, "dc": 43, "adm": 28, "lwbs": 0, "ama": 0, "returns": 2, "mtp": 2, "interp": 12, "pitSeen": 0}
+1:report {"care": 2593, "wait": 12, "sat": 57, "stars": 3, "seen": 111, "dc": 47, "adm": 30, "lwbs": 0, "ama": 0, "returns": 1, "mtp": 2, "interp": 12, "pitSeen": 0}
 52:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
@@ -22,11 +22,11 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 2402, 'stars': 1, 'wait': 7, 'left': 10} {'seen': 7, 'fast': 0, 'ordRight': 21, 'ordExtra': 2, 'ordMiss': 1, 'clean': 6, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 7, 'dispoWrong': 0, 'dxCalled': 6, 'dxRight': 6, 'ecgUnsigned': 3, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Omar G.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ems', 'hr': 94}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ed', 'hr': 94}, {'name': 'Hector K.', 'read': 'New bundle branch block', 'pick': 'stemi', 'src': 'ems', 'hr': 70}, {'name': 'Jean S.', 'read': 'ST elevation II, III, aVF', 'pick': 'no', 'src': 'ed', 'hr': 57}, {'name': 'Minh W.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ems', 'hr': 94}, {'name': 'Minh W.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ed', 'hr': 94}], 'ecgSigned': 21, 'ecgRight': 16, 'ecgFalse': 3, 'ecgMiss': 1, 'wrongDrug': 1, 'log': [{'name': 'Hector V.', 'dx': 'Contact dermatitis', 'miss': [], 'extra': ['Famotidine (wrong drug)', 'Chest X-ray'], 'fine': [], 'unsafe': [], 'why': 'No tests. A contact rash gets a steroid cream and an antihistamine.'}], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+1:report {'care': 2409, 'stars': 0, 'wait': 8, 'left': 9} {'seen': 4, 'fast': 0, 'ordRight': 6, 'ordExtra': 0, 'ordMiss': 0, 'clean': 4, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 4, 'dispoWrong': 0, 'dxCalled': 4, 'dxRight': 3, 'ecgUnsigned': 3, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Omar G.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ems', 'hr': 94}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ed', 'hr': 94}], 'ecgSigned': 21, 'ecgRight': 20, 'dxWrong': 1, 'dxLog': [{'name': 'Hector V.', 'said': 'Cellulitis', 'dx': 'Contact dermatitis', 'must': False, 'key': 'Exam', 'find': 'Red, itchy patches where a new watch band sits. Lips and throat aren’t swollen.', 'plain': 'A skin reaction to something touched'}], 'log': [], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
 35:No errors.
 ok   you run the team too
 ok   one shift report: your calls and the department
-ok   best score kept for the one-mode game (average of the seven: 83)
+ok   best score kept for the one-mode game (average of the seven: 82)
 No errors.
 
 === MODE=rn python test/train_test.py ===
@@ -34,7 +34,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 78, game clock: 10:31, care 147, cards read 72, words 1765, longest 48
+taps: 78, game clock: 10:33, care 147, cards read 72, words 1765, longest 48
 No errors.
 
 === MODE=md python test/train_test.py ===
@@ -50,7 +50,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 79, game clock: 10:28, care 147, cards read 72, words 1764, longest 48
+taps: 79, game clock: 10:33, care 147, cards read 72, words 1764, longest 48
 No errors.
 
 === LESSON=heart python test/train_test.py ===
@@ -76,7 +76,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.44.0-eab1394680']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.45.0-4155fca5f2']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -160,16 +160,16 @@ PASS
 27:No errors.
 ok   and that Legal reads the highest risk and the stars the average
 ok   the HEART row lists all five parts, zeros included ("RISK
-HEART score 1 · low risk (history slightly suspicious (0), ECG normal (0), age under 45 (0), a risk factor (1), troponin normal (0))")
+HEART score 0 · low risk (history slightly suspicious (0), ECG normal (0), age under 45 (0), no risk factors (0), troponin normal (0))")
 No errors.
 
 === python test/tap_test.py ===
 FAIL
-49:     844x390: 787 controls swept, 0 under 44 px
-83:     390x844: 453 controls swept, 0 under 44 px
+49:     844x390: 781 controls swept, 0 under 44 px
+83:     390x844: 463 controls swept, 0 under 44 px
 ok   390x844: the teaching-game notice on the menus is 12 px or more ([14])
 FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (396 px wide, scale 1.00); turn-your-phone-message (396 px wide, scale 1.00)
-     390x844: 453 controls swept, 0 under 44 px
+     390x844: 463 controls swept, 0 under 44 px
 CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (396 px wide, scale 1.00); turn-your-phone-message (396 px wide, scale 1.00)
 
 SOME FAILED
