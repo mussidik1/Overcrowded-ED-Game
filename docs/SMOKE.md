@@ -69,3 +69,4 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] The summary shows seven scores (Patients, Flow, Staff, Clinical, Diagnoses, Radio, Legal) and "Patients whose care you directed"; the menu shows one rank.
 - [ ] Learn: Orientation offers "1. The board" and "2. The patients", and both play through.
 - [ ] Stylized rooms (v0.43, served so the 3D floor loads): from above, each room has a dark outline, a warm floor, a white bed with a teal blanket; resus bays have red tape; no long shadows cross the rooms; the angled view still works.
+- [ ] Stylized people (v0.44, 3D floor, zoom in): staff show bold, flat scrub colours and bigger heads; from straight above each badge sits just below its person; tapping a person or their badge still selects them.
