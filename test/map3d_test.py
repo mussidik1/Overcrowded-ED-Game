@@ -2,14 +2,9 @@
 It checks the floor loads, mirrors the game, and that taps in 3D do what taps on the flat map do."""
 import os, sys, threading, http.server, functools, socket, time
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, OUT, ok, checks, errors, finish
 
 ROOT = os.environ.get('ROOT') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
@@ -120,6 +115,4 @@ def run():
     srv.shutdown()
 
 run()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

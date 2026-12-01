@@ -3,13 +3,8 @@ plays the same shift; the summary shows the code, the real time played, and a Sh
 looks sick can be bedded before registration, and the card then asks for a registrar."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch, TAB_OK
+from _browser import launch, TAB_OK, URL, ok, checks, errors, finish
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 with sync_playwright() as pw:
     b = launch(pw)
@@ -402,6 +397,4 @@ with sync_playwright() as pw:
     ok('no licensed clinician has reviewed them' in page.locator('#sheet').inner_text(), 'the Lessons page says no licensed clinician has reviewed them (audit R6.6-11)')
 
     b.close()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

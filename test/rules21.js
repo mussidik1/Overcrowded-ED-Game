@@ -1,10 +1,7 @@
 // v0.42.0: one mode (the owner, Nov 30, 2026). The player oversees the whole ED: they run the board, and they direct the care of
 // the patients they choose (orders, ECGs, the diagnosis, the disposition). The assigned provider does the exam and the hands-on work.
 // Patients the player doesn't direct are run by their provider. The player is none of the staff.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const freeRoom = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom } = require('./_rules');
 const fresh = (seed) => { OC.newGame('easy', seed || 4100, { solo: true }); OC.G.card = null; return OC.G; };
 const roomed = (k) => OC.pt(OC.trainPatient(k, 'room', { room: freeRoom() }));
 const run = (min, fn) => { for (let i = 0; i < min * 10; i++) { if (fn && fn()) return true; OC.step(0.1); } return false; };

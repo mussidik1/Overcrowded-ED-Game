@@ -50,7 +50,7 @@ npm test                           # Node rule checks (about 1 minute)
 - The outbound network is restricted: edcodeblack.com and supabase.co are unreachable from this container.
 
 ## Screenshots
-`docs/audit/screenshots/` holds about 36 screens at each of four sizes: `phone` 390x844, `phone-land` 844x390, `tablet` 820x1180 and `desktop` 1440x900.
+(Removed Dec 1, 2026, by the owner's call: the screenshots were from v0.29.1 and nothing used them. They are in the git history before that date.) `docs/audit/screenshots/` held about 36 screens at each of four sizes: `phone` 390x844, `phone-land` 844x390, `tablet` 820x1180 and `desktop` 1440x900.
 - Names are `<size>-<nn>-<screen>.png`.
 - They cover: first visit/About, the menus, class codes (including the error and empty states), Lessons, How to play, the glossary and Settings.
 - The charge-nurse shift: the first-shift card, early, midday, the patient card, Next, team, divert, list board, pause and the end-of-shift report.

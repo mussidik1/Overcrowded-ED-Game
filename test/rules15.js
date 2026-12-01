@@ -1,9 +1,7 @@
 // Phase 6 (v0.33.0): game design. The owner's decisions (Nov 26, 2026): the attending is graded on the attending's own decisions;
 // regular shifts don't give answers away (Orientation and Lessons still teach); Rush stars take real play; the attending's load grows with
 // the level; a career rank per role.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 
 // R5-03: the attending's stars come from clinical, diagnoses, radio calls and legal risk, not the department's scores
 OC.newGame('med', 51, { mode: 'md' }); let G = OC.G;

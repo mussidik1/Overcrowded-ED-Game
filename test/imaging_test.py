@@ -3,13 +3,8 @@ pelvis for appendicitis; when the CT is back, the card shows each result, the CT
 viewer with the finding, what to look for, and the picture's credit."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, ok, checks, errors, finish
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 with sync_playwright() as pw:
     b = launch(pw)
@@ -66,6 +61,4 @@ root = os.path.join(os.path.dirname(__file__), '..')
 cred = json.load(open(os.path.join(root, 'img', 'credits.json')))
 ok(all(os.path.exists(os.path.join(root, 'img', k + '.jpg')) for k in cred), f'every credited picture is in img/ ({len(cred)})')
 ok(all(c['license'] in ('CC0', 'Public domain', 'Public domain (US government)', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0') and c['author'] and c['url'] for c in cred.values()), 'every picture has an author, an allowed licence, and a source link')
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

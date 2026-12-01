@@ -1,22 +1,16 @@
 """Drive the built page in headless Chrome at phone size (v0.2). Every new system gets at least one real tap."""
 import sys, json, os
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, OUT, ok, checks, errors, SEEDED_RANDOM
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
-errors, checks = [], []
 
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 def run():
     os.makedirs(OUT, exist_ok=True)
     with sync_playwright() as pw:
         b = launch(pw)
         ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce')
-        ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # R2.15-02: the same shift every run, not a random one
+        ctx.add_init_script(SEEDED_RANDOM)   # R2.15-02: the same shift every run, not a random one
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)

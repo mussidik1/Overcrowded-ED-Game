@@ -2,13 +2,8 @@
 can't trap the player. Tutorial step errors are logged, not swallowed."""
 import os, sys, json
 from playwright.sync_api import sync_playwright
-from _browser import launch, TAB_OK
+from _browser import launch, TAB_OK, URL, ok, checks, errors, finish
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 with sync_playwright() as pw:
     b = launch(pw)
@@ -113,6 +108,4 @@ with sync_playwright() as pw:
     ok(J("Array.isArray(window.__coachErrs) && window.__coachErrs.length === 0"), 'the tutorial error log exists and is empty on the menu')
     ctx.close()
     b.close()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

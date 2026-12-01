@@ -4,10 +4,8 @@
 // R6.2-04 feedback never names a harmful drug · R6.2-05 the cause and rhythm follow the case · R6.2-06 ACS scoring · R6.2-08 harm
 // says why · R6.2-09 traumatic arrest all at once · R6.2-10 VF needs a shock · R6.2-13 A-fib onset · R6.2-17 aspirin after a lytic.
 // Tech: R3.2-01 a code whose doctor leaves · R3.2-02 old saves · R3.2-04 rhythm checks two minutes apart · R3.2-08 blame.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
+const { OC, assert, freeRoom: roomFree } = require('./_rules');
 let toasts = []; OC.hooks.toast = (m, k) => toasts.push(m); OC.hooks.sound = () => {};
-const roomFree = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
 const untilArrest = (p, mins) => { for (let i = 0; i < mins * 10 && !p.arrest; i++) { if (OC.G.card && !OC.G.card.mine) OC.botStep({ budget: 0 }); OC.step(0.1); } };
 const run = mins => { for (let i = 0; i < mins * 10 && !OC.G.over; i++) { if (OC.G.card && !OC.G.card.mine) OC.botStep({ budget: 0 }); OC.step(0.1); } };
 function mine(k, o, seed) {

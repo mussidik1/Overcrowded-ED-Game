@@ -3,13 +3,8 @@ no written reading, and STEMI / No STEMI (plus Repeat ECG on Arrival for an ambu
 reading. The viewer opens it full screen."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, ok, checks, errors
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 SETUP = """([k, src]) => { const G = OC.G; G.card = null; const U = OCUI.U; U.modal = null; U.paused = true; U.view = 'list';
   const room = G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso).id;
