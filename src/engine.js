@@ -1581,7 +1581,7 @@ function evsTick(dt) {
     if (s.role !== 'evs' || s.st !== 'on') continue;
     if (s.task) {
       s.task.left -= dt;
-      if (s.task.left <= 0) { const r = room(s.task.room); s.task = null; s.done++; if (r && r.st === 'cleaning') { r.st = 'clean'; r.dirt = 'std'; } }
+      if (s.task.left <= 0) { const r = room(s.task.room); s.task = null; s.done++; if (r && r.st === 'cleaning') { r.st = 'clean'; r.dirt = 'std'; sound('clean'); } }
       continue;
     }
     while (G.evsQ.length) {
@@ -3584,7 +3584,7 @@ function leave(p, outcome) {
   if (bal) goalHit(p, 'd2b90', G.t + bal);
   if (G.pre) return;
   const S = G.stats;
-  if (outcome === 'dc') { S.dc++; care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
+  if (outcome === 'dc') { S.dc++; sound('dc'); care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
   else if (outcome === 'admit' || outcome === 'icu' || outcome === 'bh' || outcome === 'obs') { S[outcome]++; care(12, 'flow', p); }
   else if (outcome === 'or') { S.or++; care(15, 'flow', p); toast(`${p.name} is off to the OR`, 'good', true); }
   else if (outcome === 'cath') { S.cath++; care(15, 'flow', p); toast(`${p.name} left for the cath lab ${Math.round(p.tDone - p.tArrive)} min after arrival${d2b ? `. The artery opens about ${bal} min later: that is the door-to-balloon time` : ''}`, 'good', true); }   // one time for leaving, one for the balloon: say which is which
