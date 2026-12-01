@@ -70,3 +70,4 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Learn: Orientation offers "1. The board" and "2. The patients", and both play through.
 - [ ] Stylized rooms (v0.43, served so the 3D floor loads): from above, each room has a dark outline, a warm floor, a white bed with a teal blanket; resus bays have red tape; no long shadows cross the rooms; the angled view still works.
 - [ ] Stylized people (v0.44, 3D floor, zoom in): staff show bold, flat scrub colours and bigger heads; from straight above each badge sits just below its person; tapping a person or their badge still selects them.
+- [ ] Motion and sound (v0.45, Sound on): a soft hum under the shift that stops on Pause; a door chime for a walk-in and a rising siren for an ambulance; a small bell on a discharge; a sparkle when EVS finishes a room; buttons press in; a score that changes flashes; 3D badges pop in. With the phone's Reduce Motion on, nothing pops or flashes.

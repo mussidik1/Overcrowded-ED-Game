@@ -85,16 +85,20 @@ function sprite(id) {
   l.seen = true; return l;
 }
 function setSprite(l, key, w, h, px, draw) {
-  if (l.key !== key) { if (l.s.material.map) l.s.material.map.dispose(); l.s.material.map = canvasTex(w, h, draw); l.s.material.needsUpdate = true; l.key = key; l.aspect = w / h; }
+  if (l.key !== key) { if (l.s.material.map) l.s.material.map.dispose(); l.s.material.map = canvasTex(w, h, draw); l.s.material.needsUpdate = true; if (!CALM) l.born = performance.now(); l.key = key; l.aspect = w / h; }
   l.px = px;
 }
+/* v0.45 (UI pass step 5): a badge that appears or changes pops in (from 60% with a small overshoot) over a fifth of a second.
+   Off with reduced motion. */
+const CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const POP_MS = 220, popK = l => { if (!l.born) return 1; const t = (performance.now() - l.born) / POP_MS; if (t >= 1) { l.born = 0; return 1; } const c = 1.7, u = t - 1; return 0.6 + 0.4 * (1 + (c + 1) * u * u * u + c * u * u); };
 // v0.40 (the owner's Path A): the floor is seen from straight above by default, with an orthographic camera. These two answer
 // "how many screen pixels is a metre on the floor" and "how big is a fixed-size label" for either camera.
 const TAN = () => Math.tan(38 * DEG / 2);
 const pxPerM = () => H / (2 * TAN() * view.dist);   // the same for both: dist sets the height of floor shown, as the angled view always did
 function sizeSprites() {
   const f = 1 / TAN();
-  for (const l of LBL.values()) { const sc = CAM.isOrthographicCamera ? l.px / pxPerM() : l.px * 2 / (H * f); l.s.scale.set(sc * l.aspect, sc, 1); }
+  for (const l of LBL.values()) { const sc = (CAM.isOrthographicCamera ? l.px / pxPerM() : l.px * 2 / (H * f)) * popK(l); l.s.scale.set(sc * l.aspect, sc, 1); }
 }
 
 /* ---------- v0.26: the helipad, the helicopter, the weather ---------- */

@@ -1278,3 +1278,14 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 @keyframes sheetIn { from { opacity: .6; transform: translateY(70px); } }
 @keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .sheet, .modal { animation: none; } }
+
+/* v0.45 (UI pass step 5): motion. Buttons press in; a score that moves flashes; nothing moves with reduced motion. */
+.big:active:not([disabled]), .pbtn:active:not([disabled]), .seg:active:not([disabled]), .mode:active, .t-set:active, .pill:active, .och:active, .sh-acts button:active:not([disabled]), .mc-ch button:active:not([disabled]) { transform: translateY(1px) scale(.97); transition: transform 60ms; }
+.pill[data-fx="up"] b { animation: chipUp .9s ease-out; }
+.pill[data-fx="down"] b { animation: chipDown .9s ease-out; }
+@keyframes chipUp { 0% { color: #7CF0A8; transform: translateY(-3px) scale(1.18); } 100% { transform: none; } }
+@keyframes chipDown { 0% { color: #FF8A8A; transform: translateY(3px) scale(1.18); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .big:active, .pbtn:active, .seg:active, .mode:active, .t-set:active, .pill:active, .och:active, .sh-acts button:active, .mc-ch button:active { transform: none; }
+  .pill[data-fx] b { animation: none; }
+}
