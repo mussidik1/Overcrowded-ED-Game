@@ -58,3 +58,24 @@ class Finger:
 # Safari (WebKit) moves Tab only between text boxes and links unless the user turns on full keyboard access, so the
 # Tab-order checks run in Chrome and Firefox; in WebKit they are reported as skipped, not failed (round 15, R2.15-01).
 TAB_OK = (os.environ.get('BROWSER') or 'chromium').lower() != 'webkit'
+
+
+# ---------- shared by the UI tests ----------
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+URL = 'file://' + os.path.join(ROOT, 'index.html')
+OUT = os.path.join(ROOT, 'test', 'shots')   # screenshots (gitignored)
+SEEDED_RANDOM = "Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();"   # the same shift every run (the CI flake of Nov 30, 2026)
+errors, checks = [], []   # one test file per process, so one list each
+
+
+def ok(cond, msg):
+    checks.append(('ok   ' if cond else 'FAIL ') + msg)
+    if not cond: errors.append('CHECK FAILED: ' + msg)
+
+
+def finish(show=20):
+    """Print every check, then the failures, and exit 1 if there were any."""
+    import sys
+    print('\n'.join(checks))
+    if errors: print('\n'.join(errors[:show])); sys.exit(1)
+    print('No errors.')

@@ -1,7 +1,5 @@
 // v0.20: bed first for sick patients (registration follows at the bedside), and class codes (the same shift for everyone).
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const clearCard = () => { if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(c => !c.dis).k); };
 function run(min, fn) { const n = Math.round(min / 0.1); for (let i = 0; i < n; i++) { clearCard(); OC.step(0.1); if (fn && fn()) return true; } return false; }
 const free = () => OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && r.kind !== 'resus').id;

@@ -1,16 +1,10 @@
 """The floor plan (v0.9 to v0.12): the whole department on a phone held sideways. Every tap lands on the floor itself."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch, Finger
-
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
-errors, checks = [], []
+from _browser import launch, Finger, URL, OUT, ok, checks, errors, SEEDED_RANDOM
 
 
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
+
 
 
 def run():
@@ -18,7 +12,7 @@ def run():
     with sync_playwright() as pw:
         b = launch(pw)
         ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True, reduced_motion='reduce')
-        ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run (the CI flake of Nov 30, 2026)
+        ctx.add_init_script(SEEDED_RANDOM)   # the same shift every run (the CI flake of Nov 30, 2026)
         page = ctx.new_page()
         page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
         page.on('console', lambda m: errors.append('console.' + m.type + ': ' + m.text) if m.type == 'error' else None)

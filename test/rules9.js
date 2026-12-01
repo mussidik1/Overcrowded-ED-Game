@@ -1,7 +1,5 @@
 // v0.28: drugs by class and the right drug, the diagnosis call, clinical accuracy, legal risk, dose and order radio calls.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const roomFree = () => OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso).id;
 const mine = k => { const p = OC.pt(OC.trainPatient(k, 'room', { room: roomFree() })); p.prov = OC.G.me; p.mine = true; p.ev = 'done'; OC.awaitOrders(p); return p; };
 

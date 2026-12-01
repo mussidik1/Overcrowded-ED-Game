@@ -1,10 +1,7 @@
 // v0.39.0: the owner's clinical decisions (Nov 30, 2026). No atropine in complete heart block (pacing only); a drowsy COPD patient on
 // BiPAP goes to the ICU; the fingerstick glucose is required in an overdose and every stroke; an EMS stroke alert needs the CT angiogram;
 // appendicitis needs antibiotics covering gut bacteria (pip-tazo, or ceftriaxone plus metronidazole); oseltamivir for flu at 65 or older.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const freeRoom = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom } = require('./_rules');
 function mine(k, o) {
   OC.newGame('easy', 2000 + k.length, { mode: 'md' }); OC.G.train = null; OC.G.card = null;
   const p = OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: freeRoom() }, o || {}))); p.prov = OC.G.me; p.mine = true; p.ev = 'done'; OC.awaitOrders(p); return p;

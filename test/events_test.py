@@ -3,14 +3,8 @@ A new patient pops up at the bottom left and goes on the Events list; icons that
 an ambulance drives up the lane, pulls past its stall, and backs in; one leaving drives off."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, URL, OUT, ok, checks, errors, finish, SEEDED_RANDOM
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 AMB_ANIMS = "document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains('mamb'))"
 
@@ -18,7 +12,7 @@ with sync_playwright() as pw:
     b = launch(pw)
     ctx = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.add_init_script("try { localStorage.setItem('oc-seen-first', '1'); localStorage.setItem('oc-3d', '0'); } catch (e) {}")
-    ctx.add_init_script("Math.random = (() => { let s = 20261130; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();")   # the same shift every run: a random one sometimes filled the bay before Ed's ambulance
+    ctx.add_init_script(SEEDED_RANDOM)   # the same shift every run: a random one sometimes filled the bay before Ed's ambulance
     page = ctx.new_page(); J = page.evaluate
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
     page.goto(URL); page.wait_for_timeout(700)
@@ -95,6 +89,4 @@ with sync_playwright() as pw:
     ok(J("Array.from(document.querySelectorAll('#mRooms .mico:not(.fl) .iw')).every(g => getComputedStyle(g).animationName === 'none')"), 'and the others keep still')
     b.close()
 
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

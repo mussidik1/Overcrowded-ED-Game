@@ -5,13 +5,8 @@ attending's summary gives the reason for each diagnosis and ECG to review, in th
 names its numbers so two "clinical" figures don't sit side by side. R6.13-10: the risk row lists every part of the score."""
 import os, sys
 from playwright.sync_api import sync_playwright
-from _browser import launch, TAB_OK
+from _browser import launch, TAB_OK, URL, ok, checks, errors, finish
 
-URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 ROOM = "G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso).id"
 # is this element showing without opening anything (not inside a closed <details>)?
@@ -102,6 +97,4 @@ with sync_playwright() as pw:
     ok(all(x in risk for x in ['history', 'ECG normal (0)', 'age under 45 (0)', 'troponin']) and risk.count('(') >= 5, f'the HEART row lists all five parts, zeros included ("{risk[:160]}")')
     b.close()
 
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

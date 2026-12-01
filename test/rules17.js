@@ -2,10 +2,7 @@
 // every part of a risk score is listed; the attending's stars come from the averaged score; a wrong diagnosis is graded in Diagnoses,
 // not in Clinical as well; Legal reads the shift's peak risk; each diagnosis and ECG to review carries one line of why; and the drawn
 // ECGs measure the way their readings say (round 14, R6).
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
-const freeRoom = () => (OC.G.rooms.find(r => !r.pid && /^[0-9]+$/.test(r.id) && r.st === 'clean' && !r.closed && !r.iso) || {}).id;
+const { OC, assert, freeRoom } = require('./_rules');
 const CAP = (k, o) => OC.pt(OC.trainPatient(k, 'room', Object.assign({ room: freeRoom() }, o || {})));
 let G;
 

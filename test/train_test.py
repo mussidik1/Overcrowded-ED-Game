@@ -2,7 +2,7 @@
 THREE=1 plays it on the 3D floor (v0.20): served over http, and a lit target on the floor is tapped where its 3D stand-in is."""
 import os, sys, threading, http.server, functools, socket
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, OUT
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 THREE = bool(os.environ.get('THREE'))
 URL = 'file://' + os.path.join(ROOT, 'index.html')
@@ -11,7 +11,6 @@ if THREE:
     hd = functools.partial(type('Q', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None}), directory=ROOT)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), hd); threading.Thread(target=srv.serve_forever, daemon=True).start()
     URL = f'http://127.0.0.1:{port}/index.html'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shots')
 os.makedirs(OUT, exist_ok=True)
 errors, log = [], []
 VIEW = os.environ.get('VIEW', 'map')   # the floor plan is played sideways; the list board upright

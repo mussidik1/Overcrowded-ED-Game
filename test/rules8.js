@@ -1,8 +1,6 @@
 // v0.26–v0.27: beds upstairs, transfers (hospitals, acceptance, transport levels, report), help calls, weather,
 // admit by phone, a second consult, bedside tests, and screening at the door.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const clearCard = () => { if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(c => !c.dis).k); };
 function run(min, fn) { const n = Math.round(min / 0.1); for (let i = 0; i < n; i++) { clearCard(); OC.step(0.1); if (fn && fn()) return true; } return false; }
 const P = x => (typeof x === 'string' ? OC.pt(x) : x);

@@ -1,7 +1,5 @@
 // v0.5: the expert panel's Good and Medium lists.
-const OC = require('../src/engine.js');
-const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode = 1; } else console.log('ok -', m); };
-OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
+const { OC, assert } = require('./_rules');
 const clearCard = () => { if (OC.G.card) OC.chooseCard(OC.G.card.choices.find(c => !c.dis).k); };
 function fresh(seed, level) { OC.newGame(level || 'med', seed); clearCard(); return OC.G; }
 function run(min, fn, bot) { const n = Math.round(min / 0.1); for (let i = 0; i < n; i++) { clearCard(); OC.step(0.1); if (bot) OC.botStep(bot); if (fn && fn()) return true; if (OC.G.over) return false; } return false; }

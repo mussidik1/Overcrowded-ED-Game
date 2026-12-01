@@ -2,13 +2,9 @@
 The site is served from this folder under the edcodeblack.com name, and the database's two answers are stubbed."""
 import os, sys, json, mimetypes
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, ok, checks, errors, finish
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-errors, checks = [], []
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 state = {'on': True, 'calls': []}
 def site(route):
@@ -52,6 +48,4 @@ with sync_playwright() as pw:
     state['on'] = False; J("localStorage.removeItem('oc-gate')"); page.reload(); page.wait_for_timeout(900)
     ok(not page.locator('#gate').count() and page.is_visible('#title'), 'with the gate switched off in the database, anyone goes straight in')
     b.close()
-print('\n'.join(checks))
-if errors: print('\n'.join(errors[:20])); sys.exit(1)
-print('No errors.')
+finish()

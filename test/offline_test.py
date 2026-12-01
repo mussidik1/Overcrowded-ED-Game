@@ -1,15 +1,11 @@
 """Offline (v0.10): served over http, the game installs a service worker and then loads with the network off."""
 import os, sys, subprocess, time, socket
 from playwright.sync_api import sync_playwright
-from _browser import launch
+from _browser import launch, ok, checks, errors
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-errors, checks = [], []
 
 
-def ok(cond, msg):
-    checks.append(('ok   ' if cond else 'FAIL ') + msg)
-    if not cond: errors.append('CHECK FAILED: ' + msg)
 
 
 def run():
