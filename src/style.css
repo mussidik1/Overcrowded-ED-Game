@@ -1297,3 +1297,10 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 .keys dd { margin: 0; font-size: 14px; }
 .keys kbd { display: inline-block; min-width: 28px; padding: 3px 8px; border: 2px solid var(--ink); border-bottom-width: 3px; border-radius: 6px; background: var(--paper, #fff); font: 700 13px/1.2 var(--ui); text-align: center; }
 @media (hover: hover) and (pointer: fine) { #map canvas.floor3d { cursor: grab; } #map canvas.floor3d:active { cursor: grabbing; } }
+/* v0.47: the Google sign-in screen and the owner's authenticator step */
+.gate-acts { display: flex; justify-content: center; margin-top: 16px; }
+.gate-google { display: inline-flex; align-items: center; gap: 12px; width: auto; min-height: 48px; padding: 0 22px; border: 2px solid #fff; background: #fff; color: #1B2230; font: 700 17px/1 var(--ui); }
+.gate-qr { display: block; margin: 10px auto; border-radius: 10px; background: #fff; padding: 8px; }
+.gate-key { font: 700 15px/1.3 var(--ui); letter-spacing: 1px; word-break: break-all; opacity: .9; }
+.gate-alt { margin-top: 12px; }
+.gate-link { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #fff; text-decoration: underline; font: 500 15px/1 var(--ui); cursor: pointer; }
