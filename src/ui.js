@@ -105,6 +105,28 @@ const PLAIN = () => store('oc-plain') !== '0';   // plain words under results an
 const Q3D_NAME = { auto: 'auto', high: 'sharp', med: 'balanced', low: 'battery saver' };
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
+/* ---------- v0.46 (UI pass step 6): keyboard shortcuts for a computer ----------
+   Space pauses, 1 to 4 set the speed, the arrow keys or WASD pan the floor, + and - zoom, 0 shows the whole floor,
+   B answers the Box, T opens the team, H or ? the guide (N is the Next button, Escape closes). Never while typing,
+   and the floor keys wait while a card or the menu is open. A focused button keeps Space and Enter. */
+const KEYS = [['Space', 'Pause or resume'], ['1 to 4', 'Speed'], ['N', 'Next: the most urgent thing'], ['Arrows or WASD', 'Move around the floor'], ['+ and −', 'Zoom'], ['0', 'The whole floor'], ['B', 'The Box'], ['T', 'The team'], ['H or ?', 'How to play'], ['Esc', 'Close']];
+function shortcut(e) {
+  const k = e.key, onBtn = e.target && e.target.closest && e.target.closest('button, a, [data-act]'), open = !!(U.sheet || U.modal || U.viewer);
+  if (k === ' ' && !onBtn) { if (U.modal && !U.paused) return false; ACT.pause(); return true; }
+  if (open && !(U.paused && !U.sheet && k === ' ')) return false;
+  if (/^[1-4]$/.test(k)) { const v = +k; if (SPEEDS.includes(v) && U.speed !== v) { U.speed = v; toast(`${v}× speed`, 'info'); } return true; }
+  const pan = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12], a: [-0.12, 0], d: [0.12, 0], w: [0, 0.12], s: [0, -0.12] }[k.length === 1 ? k.toLowerCase() : k];
+  if (pan && U.view === 'map') { mapPan(pan[0], pan[1]); return true; }
+  if (k === '+' || k === '=') { ACT.zoom('in'); return true; }
+  if (k === '-' || k === '_') { ACT.zoom('out'); return true; }
+  if (k === '0') { ACT.zoom('fit'); return true; }
+  if (k === 'b' || k === 'B') { ACT.boxTap(); return true; }
+  if (k === 't' || k === 'T') { ACT.team(); return true; }
+  if (k === 'h' || k === 'H' || k === '?') { ACT.help(); return true; }
+  return false;
+}
+const keysHTML = () => (matchMedia('(pointer: fine)').matches && window.innerWidth >= 700 ? `<h4>Keyboard</h4><dl class="keys">${KEYS.map(([a, b]) => `<div><dt><kbd>${a}</kbd></dt><dd>${b}</dd></div>`).join('')}</dl>` : '');
+
 /* ---------- sound (Web Audio beeps; only after a tap) ---------- */
 function ensureAudio() {
   if (!U.sound) return;
@@ -1786,7 +1808,7 @@ function renderSheet(G) {
     else if (s.type === 'zone') h = zoneSheet(G, s.z);
     else if (s.type === 'boxdoc') h = boxDocSheet(G);
     else if (s.type === 'divert') h = divertSheet(G);
-    else if (s.type === 'help') h = helpHTML();
+    else if (s.type === 'help') h = helpHTML() + keysHTML();
     else if (s.type === 'words') h = wordsHTML();
     else if (s.type === 'msgs') h = msgsHTML(s);
     else if (s.type === 'queue') h = queueHTML(G);
@@ -1796,7 +1818,7 @@ function renderSheet(G) {
     else if (s.type === 'beds') h = bedsHTML(G);
     else if (s.type === 'legend') h = head('What the map shows') + legendHTML(MD()) + `<p class="hint">The <b>circle</b> is the ESI: 1 is sickest. <b>Orange dashes</b>: isolation. <b>Blue dots</b>: safe room.${MD() ? ' <b>Gold ring</b>: your patient. <b>Gold star</b>: you.' : ''}</p><p class="hint"><b>The bell</b> holds every event this shift.</p><p class="hint"><b>Pod signs.</b> Each <b>dot</b> is a nurse. <b>3/4</b> is workload over safe capacity. <b>Orange</b>: full. <b>Red</b>: over.</p><div class="wlink"><button type="button" data-act="words">What the words mean</button></div>`;
     if (!h) U.sheet = null;
-  } else if (s && s.type === 'help') h = helpHTML();
+  } else if (s && s.type === 'help') h = helpHTML() + keysHTML();
   else if (s && s.type === 'words') h = wordsHTML();
   else if (s && s.type === 'chapters') h = chaptersHTML();
   else if (s && s.type === 'lessons') h = lessonsHTML();
@@ -2270,7 +2292,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.44.0'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.45.0'];   // v0.36.0 replaces v0.35.0 on the live site
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -3722,6 +3744,7 @@ function bind() {
       render();
     }
     else if ((e.key === 'n' || e.key === 'N') && U.scene === 'game' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { ACT.needNext(); render(); }
+    else if (U.scene === 'game' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && shortcut(e)) { e.preventDefault(); render(); }
   });
   // QA-17: in a shift, the phone's back button closes what is open (a selection, a sheet), or opens the pause menu, instead of leaving the game
   window.addEventListener('popstate', () => {
