@@ -98,7 +98,8 @@ const TAN = () => Math.tan(38 * DEG / 2);
 const pxPerM = () => H / (2 * TAN() * view.dist);   // the same for both: dist sets the height of floor shown, as the angled view always did
 function sizeSprites() {
   const f = 1 / TAN();
-  for (const l of LBL.values()) { const sc = (CAM.isOrthographicCamera ? l.px / pxPerM() : l.px * 2 / (H * f)) * popK(l); l.s.scale.set(sc * l.aspect, sc, 1); }
+  const big = Math.max(1, Math.min(1.8, H / 520));   // v0.46: on a big screen the badges grow with it (a phone's 390 px stays at 1)
+  for (const l of LBL.values()) { const sc = (CAM.isOrthographicCamera ? l.px / pxPerM() : l.px * 2 / (H * f)) * popK(l) * big; l.s.scale.set(sc * l.aspect, sc, 1); }
 }
 
 /* ---------- v0.26: the helipad, the helicopter, the weather ---------- */
@@ -784,6 +785,8 @@ window.OC3D = {
   lookPad() { if (!PAD3) return; view.dist = view.fit * 0.42; view.tx = PAD3[0] + 7; view.ty = PAD3[1]; clampView(); camSet(); },
   sync(sn) { if (ready) { try { apply(sn); } catch (err) { console.warn('3D floor', err); } } },
   zoom(f) { if (!ready) return; if (!f) camReset(); else zoomAt(f); },
+  // v0.46: the keyboard pans by a share of the floor shown (fx right, fy up the screen); zoomed all the way out there's nowhere to go
+  pan(fx, fy) { if (!ready) return; const h = 2 * TAN() * view.dist; view.tx += fx * h; view.ty += fy * h; clampView(); camSet(); },
   zoomed: () => !!(view.fit && view.dist < view.fit * 0.97),
   far: () => !view.fit || view.dist > view.fit * 0.6,
   reset() { for (const e of ENT.values()) if (e.root) S.remove(e.root); ENT.clear(); for (const o of AMB.values()) S.remove(o.g); AMB.clear(); ambLive = false; camReset(); },

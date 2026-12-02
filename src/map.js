@@ -516,6 +516,12 @@ function mapZoom(f) {
   const cx = CAM.x + CAM.w / 2, cy = CAM.y + CAM.h / 2;
   CAM.w /= f; camClamp(el); CAM.x = cx - CAM.w / 2; CAM.y = cy - CAM.h / 2; camClamp(el); camApply(el); CAM.auto = false;
 }
+/* v0.46: the keyboard pans the floor (arrow keys or WASD) by a share of what's shown: fx right, fy up the screen. */
+function mapPan(fx, fy) {
+  const el = document.getElementById('map'); if (!el) return;
+  if (on3dNow() && OC3D.pan) { OC3D.pan(fx, fy); return; }
+  CAM.x += fx * CAM.h; CAM.y -= fy * CAM.h; CAM.set = true; CAM.auto = false; camClamp(el); camApply(el);
+}
 const mapZoomed = () => { const el = document.getElementById('map'), r = el && el.getBoundingClientRect(); if (el && el.classList.contains('three') && window.OC3D) return OC3D.zoomed(); return !!(r && r.width && CAM.w < Math.max(MW + 14, (MH + 14) * r.width / r.height) * 0.97); };
 /* On the 3D floor the flat map is still laid out underneath, invisible. These name what a flat-map element stands for,
    so the 3D floor can ring it, frame it, and say where it is on screen. */
