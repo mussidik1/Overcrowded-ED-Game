@@ -692,8 +692,8 @@ body.mapmode.rails .map { height: calc(100vh - var(--topH, 40px)); height: calc(
 .t-about h3 { font-size: 19px; margin: 16px 0 4px; }
 .t-about p { font-size: 17px; line-height: 1.45; margin: 6px 0; }
 .t-about .ab-lead { font-size: 20px; font-weight: 700; text-align: center; margin: 4px 0 12px; }
-.t-about .ab-cred { margin-top: 14px; font-size: 15px; }
-.t-about .ab-cred summary { font-weight: 700; cursor: pointer; padding: 6px 0; }
+.t-about .ab-priv, .t-about .ab-cred { margin-top: 14px; font-size: 15px; }
+.t-about .ab-priv summary, .t-about .ab-cred summary { font-weight: 700; cursor: pointer; padding: 6px 0; }
 .t-about .ab-cred ul { padding-left: 18px; margin: 4px 0; }
 .t-about .ab-list { padding-left: 18px; margin: 4px 0 8px; }
 .t-about .ab-cred li { margin: 3px 0; font-size: 14px; }
@@ -759,6 +759,7 @@ svg.lgi { width: 26px; height: 26px; margin-right: 6px; vertical-align: -8px; }
 .lgd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 6px 0 10px; font-size: 13.5px; line-height: 1.2; }
 .lgd span { display: flex; align-items: center; }
 .lgd svg.lgi { flex: none; }
+.lgd span.lgtx { display: block; }   /* the colour's name and meaning wrap as one line of text */
 svg.lgc { flex: none; width: 40px; height: 27px; margin-right: 6px; }
 .lgsw { flex: none; width: 22px; height: 22px; margin-right: 8px; border: 2px solid #1B2230; border-radius: 6px; }
 .lgh { margin: 12px 0 2px; font: 700 12px/1.2 var(--ui); letter-spacing: .8px; text-transform: uppercase; color: var(--ink-3); }
@@ -1227,7 +1228,7 @@ button.mg { width: 44px; height: 44px; }
 .mag-card { height: 44px; }
 .ogrid.o3 .och, .om-sub .om-h { min-height: 44px; }
 .qrow { min-height: 44px; justify-content: center; }
-.t-about .ab-cred summary { min-height: 44px; padding: 12px 0; box-sizing: border-box; }
+.t-about .ab-priv summary, .t-about .ab-cred summary { min-height: 44px; padding: 12px 0; box-sizing: border-box; }
 .rep-more > summary { min-height: 44px; box-sizing: border-box; }
 .coach .skip, .coach .go { min-width: 44px; min-height: 44px; }
 .mc-ch button { min-height: 44px; }
