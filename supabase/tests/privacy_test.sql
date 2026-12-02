@@ -428,5 +428,38 @@ select t_ok((:'hl'::jsonb -> 'migs') = (select jsonb_agg(name order by name) fro
 select t_ok((:'hl'::jsonb ->> 'classes')::numeric between 0 and 1 and (:'hl'::jsonb ->> 'results')::numeric between 0 and 1, 'and how full the two storage backstops are');
 select set_config('request.headers', '', false);
 
+-- ---------- v0.47: the Google gate ----------
+-- request.jwt.claims is what Supabase Auth puts in auth.jwt() for a signed-in session.
+create function public.t_jwt(c jsonb) returns void language sql as $$ select set_config('request.jwt.claims', coalesce(c::text, ''), false); $$;
+reset role;
+insert into codeblack.testers (email, owner) values ('tester@example.com', false), ('owner@example.com', true) on conflict (email) do nothing;
+insert into public.cb_gate (id, gate_on, pass_hash) values (1, true, 'x') on conflict (id) do update set gate_on = true;
+set role anon;
+select t_jwt(null);
+select t_ok(public.cb_tester_check() = '{"error": "signed_out"}'::jsonb, 'signed out: the gate says to sign in');
+set role authenticated;
+select t_jwt('{"role": "authenticated", "email": "tester@example.com", "aal": "aal1", "app_metadata": {"provider": "google", "providers": ["google"]}}');
+select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'a tester signed in with Google gets in');
+select t_jwt('{"role": "authenticated", "email": "Tester@Example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'the email''s case doesn''t matter');
+select t_jwt('{"role": "authenticated", "email": "tester@example.com", "aal": "aal1", "app_metadata": {"provider": "email", "providers": ["email"]}}');
+select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'the same address signed in another way (email and password) does not');
+select t_jwt('{"role": "authenticated", "email": "stranger@example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'a Google account not on the list does not');
+select t_jwt('{"role": "authenticated", "email": "owner@example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"error": "mfa"}'::jsonb, 'the owner''s account needs the authenticator code first');
+select t_jwt('{"role": "authenticated", "email": "owner@example.com", "aal": "aal2", "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'and gets in with it (aal2)');
+reset role;
+update public.cb_gate set gate_on = false where id = 1;
+set role anon;
+select t_jwt(null);
+select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'with the gate off (launch), anyone gets in without signing in');
+reset role;
+update public.cb_gate set gate_on = true where id = 1;
+delete from codeblack.testers where email in ('tester@example.com', 'owner@example.com');
+select t_jwt(null);
+drop function public.t_jwt(jsonb);
+
 drop function public.t_ok(boolean, text);
 drop function public.t_net(text);
