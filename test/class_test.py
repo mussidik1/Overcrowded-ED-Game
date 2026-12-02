@@ -390,6 +390,7 @@ with sync_playwright() as pw:
     J("OCUI.U.sheet = null; OCUI.render()"); page.wait_for_timeout(200)
     J("OCUI.showTitle()"); page.wait_for_timeout(300)
     if page.locator('#title .t-links [data-arg="about"]').count(): page.locator('#title .t-links [data-arg="about"]').first.tap(); page.wait_for_timeout(300)
+    J("(() => { const d = document.querySelector('#title .ab-priv'); if (d) d.open = true; })()"); page.wait_for_timeout(100)
     about = J("document.getElementById('title').innerText")
     ok('only the instructor who made the code' in about and 'can see it too' in about and '30 days' in about and 'keyed hash' in about and 'no licensed clinician has reviewed' in about,
        'the About page says who can read class results (the developer too), for how long, what is kept about networks, and that no licensed clinician has reviewed the content')
