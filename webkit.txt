@@ -1,5 +1,5 @@
-commit 2812b61be4abe91d3aff1fe84f4f86f9451990b3
-date   2026-12-02 01:23 UTC
+commit 043b73c4569a69f6472e2c47081ba64c193a6ea9
+date   2026-12-02 16:28 UTC
 Version 1.65.2
 ProductName:		macOS ProductVersion:		26.7.2 BuildVersion:		25G332 
 
@@ -13,7 +13,7 @@ No errors.
 
 === python test/ui_test.py ===
 PASS
-1:report {"care": 2446, "wait": 12, "sat": 57, "stars": 3, "seen": 109, "dc": 44, "adm": 27, "lwbs": 0, "ama": 0, "returns": 3, "mtp": 2, "interp": 12, "pitSeen": 0}
+1:report {"care": 2463, "wait": 12, "sat": 57, "stars": 3, "seen": 108, "dc": 42, "adm": 28, "lwbs": 0, "ama": 0, "returns": 0, "mtp": 2, "interp": 12, "pitSeen": 0}
 52:No errors.
 ok   report shows ED metrics, patient experience, and staffing hours
 ok   report walks through the worst moments (M&M)
@@ -22,7 +22,7 @@ No errors.
 
 === python test/md_ui_test.py ===
 PASS
-1:report {'care': 2255, 'stars': 0, 'wait': 8, 'left': 13} {'seen': 2, 'fast': 1, 'ordRight': 4, 'ordExtra': 0, 'ordMiss': 0, 'clean': 2, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 1, 'dispoWrong': 0, 'dxCalled': 2, 'dxRight': 2, 'ecgUnsigned': 3, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Jim H.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ems', 'hr': 94}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ed', 'hr': 94}, {'name': 'Thi V.', 'read': 'Sinus tach, old Q waves', 'pick': 'stemi', 'src': 'ems', 'hr': 108}, {'name': 'Minh W.', 'read': 'ST depression V4–V6', 'pick': 'stemi', 'src': 'ed', 'hr': 94}], 'ecgSigned': 23, 'ecgRight': 20, 'ecgFalse': 2, 'log': [], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
+1:report {'care': 2488, 'stars': 1, 'wait': 14, 'left': 16} {'seen': 7, 'fast': 2, 'ordRight': 21, 'ordExtra': 0, 'ordMiss': 0, 'clean': 7, 'gaps': 0, 'harm': 0, 'untreated': 0, 'dispoRight': 6, 'dispoWrong': 1, 'dxCalled': 7, 'dxRight': 7, 'ecgUnsigned': 3, 'ecgStemiUnsigned': 1, 'ecgLog': [{'name': 'Omar G.', 'read': 'ST elevation V1–V4', 'pick': None, 'src': 'ed', 'hr': 99}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ems', 'hr': 94}, {'name': 'Walt D.', 'read': 'ST depression V4–V6', 'pick': None, 'src': 'ed', 'hr': 94}, {'name': 'Thi V.', 'read': 'Sinus tach, old Q waves', 'pick': 'stemi', 'src': 'ems', 'hr': 108}, {'name': 'Hector K.', 'read': 'New bundle branch block', 'pick': 'stemi', 'src': 'ems', 'hr': 70}], 'ecgSigned': 25, 'ecgRight': 22, 'ecgFalse': 2, 'log': [], 'died': 0, 'codeLost': 0, 'handed': 0, 'codeLate': 0, 'arrestOpen': 0, 'arrestLeft': 0}
 35:No errors.
 ok   you run the team too
 ok   one shift report: your calls and the department
@@ -34,7 +34,7 @@ PASS
 74:No errors.
 68/69 k3
 69/69 end
-taps: 78, game clock: 10:28, care 147, cards read 72, words 1765, longest 48
+taps: 78, game clock: 10:26, care 147, cards read 72, words 1765, longest 48
 No errors.
 
 === MODE=md python test/train_test.py ===
@@ -42,7 +42,7 @@ PASS
 44:No errors.
 39/40 kdx
 40/40 end
-taps: 63, game clock: 09:48, care 247, cards read 42, words 1084, longest 66
+taps: 63, game clock: 09:44, care 247, cards read 42, words 1084, longest 66
 No errors.
 
 === MODE=rn VW=667 VH=375 python test/train_test.py ===
@@ -76,7 +76,7 @@ No errors.
 === python test/offline_test.py ===
 PASS
 1:note: this engine dropped the planted entry on a plain page change, before the game or its service worker loaded; only the cache name could be checked
-5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.46.0-327b4e7c02']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
+5:ok   another app's saved files on the same site are left alone (caches: ['another-app-v1', 'overcrowded-0.46.1-4560ce7a48']; its file reads None; its entries: []; planted: True; still there after a page change, before the game loaded: False)
 9:No errors.
 ok   it keeps a copy of the game (6 files)
 ok   with the network off, the game still loads
@@ -165,11 +165,11 @@ No errors.
 
 === python test/tap_test.py ===
 FAIL
-49:     844x390: 777 controls swept, 0 under 44 px
-83:     390x844: 462 controls swept, 0 under 44 px
+49:     844x390: 787 controls swept, 0 under 44 px
+83:     390x844: 459 controls swept, 0 under 44 px
 ok   390x844: the teaching-game notice on the menus is 12 px or more ([14])
-FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (393 px wide, scale 1.00); turn-your-phone-message (393 px wide, scale 1.00)
-     390x844: 462 controls swept, 0 under 44 px
-CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (393 px wide, scale 1.00); turn-your-phone-message (393 px wide, scale 1.00)
+FAIL 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (396 px wide, scale 1.00); turn-your-phone-message (396 px wide, scale 1.00)
+     390x844: 459 controls swept, 0 under 44 px
+CHECK FAILED: 390x844: no screen is wider than the phone (a wide one makes the browser zoom the whole page out): menu (393 px wide, scale 1.00); menu-play (393 px wide, scale 1.00); menu-play-md (393 px wide, scale 1.00); menu-learn (393 px wide, scale 1.00); menu-settings (393 px wide, scale 1.00); menu-about (393 px wide, scale 1.00); class-code (393 px wide, scale 1.00); lessons (393 px wide, scale 1.00); turn-your-phone (396 px wide, scale 1.00); turn-your-phone-message (396 px wide, scale 1.00)
 
 SOME FAILED
