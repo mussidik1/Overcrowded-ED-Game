@@ -1122,7 +1122,16 @@ const ORDER_TX = [['meds', 'Medications', 'Pain, nausea, pills, the usual drug']
 function mdPrimary(p, G) { return mdPrimary0(p, G) + helpBlock(p); }
 /* v0.42: the one-mode game. The player runs the board for every patient, and makes the doctor's calls (orders, diagnosis,
    disposition) for the patients whose care they direct. Their provider does the exam and the hands-on work. */
-function soloPrimary(p, G) {
+/* v0.51: insurance in the week. Hidden until the screening exam (EMTALA); then the payer shows, with Social work for a safe discharge. */
+function payBlock(p, G) {
+  if (!E.payOn() || !p.pay || p.loc === 'gone' || ['family', 'morgue', 'morguing'].includes(p.dsp)) return '';
+  if (!E.payKnown(p)) return `<p class="hint pay-line">Insurance: <b>shown after the screening exam</b> (EMTALA: the exam comes first).</p>`;
+  const risk = E.PAY_RISK.includes(p.pay), on = G.t >= E.SW_HOURS[0] && G.t < E.SW_HOURS[1];
+  const sw = p.sw === 'done' ? ' · <b>social work done</b>' : p.sw === 'run' ? ' · social work with them now' : '';
+  return `<div class="pay-row"><span class="pay-chip${risk ? ' risk' : ''}">${esc(E.PAYERS[p.pay])}</span>${sw}${!p.sw && p.loc !== 'gone' ? `<button type="button" class="small" data-act="social" data-arg="${p.id}"${on ? '' : ' disabled'}>Social work${on ? '' : ' (09:00 to 17:00)'}</button>` : ''}</div>`;
+}
+function soloPrimary(p, G) { return soloPrimary0(p, G) + payBlock(p, G); }
+function soloPrimary0(p, G) {
   if (mine(p) && (p.dxq || p.ord === 'need' || p.ord === 'more' || p.dsp === 'mddecide' || (p.dsp === 'decide' && p.prov))) return mdPrimary(p, G);
   let h = '';
   if (!mine(p) && p.loc === 'room' && (E.needsProv(p) || p.arrest) && (p.ev !== 'done' || p.arrest) && !['family', 'morgue', 'morguing'].includes(p.dsp))
@@ -1543,6 +1552,8 @@ const GLOSS = [
   ]],
   ['How sick', [
     ['Triage', 'Sorting patients by how sick they are, not by who came first.'],
+    ['EMTALA', 'A US law: every hospital ED must give anyone who comes in a medical screening exam and stabilizing care, whatever they can pay. In the week, insurance shows only after the exam, and nobody is moved or delayed for payment.'],
+    ['Social work', 'The ED social worker sets up follow-up, affordable medicines and help paying the bill. An uninsured or Medicaid patient sent home without them comes back more often.'],
     ['ESI', 'Emergency Severity Index, the triage level. 1: needs a life-saving action now. 2: high risk, should not wait. 3: stable, needs several tests or treatments. 4: needs one. 5: needs none.'],
     ['Vitals', 'Vital signs: heart rate, blood pressure, breathing rate, oxygen level, and temperature. A number in red is out of range.'],
     ['HR', 'Heart rate, in beats a minute. An adult at rest runs 60 to 100.'],
@@ -1763,7 +1774,7 @@ function helpHTML() {
 <li><b>Where they go.</b> Gray-zone patients get a risk score; you pick home, observation or admit. Call the consult once results are back. Admits wait for a bed upstairs (the <b>Beds</b> chip). Transfers need a hospital that accepts and the right transport.</li>
 <li><b>Also.</b> A language tag needs an interpreter, bleeding trauma massive transfusion, a positive screen isolation. Rehab rides go through the unit secretary (<b>UC</b>).</li>
 <li><b>Divert.</b> Match it to what broke (CT, STEMI, Trauma, Internal Disaster) and lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
-<li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Before each shift after Monday, pick one of three <b>cards</b>: each changes a rule and costs something, and holds for the rest of the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
+<li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Patients have <b>insurance</b>, shown only after their screening exam (EMTALA); send uninsured and Medicaid patients home with <b>Social work</b>, and a sixth side, <b>Payer</b>, scores the patients' money. Before each shift after Monday, pick one of three <b>cards</b>: each changes a rule and costs something, and holds for the rest of the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
 </ol>`;
 }
 function helpMD() {
@@ -2932,6 +2943,7 @@ const ACT = {
   regAssign: a => { const [pid, sid] = a.split('|'); res(E.register(pid, sid)); },
   see: pid => res(E.assign(g().me, pid), true),
   direct: pid => res(E.direct(pid), true),
+  social: pid => res(E.socialWork(pid), true),   // v0.51
   ordT: a => {
     const [pid, kind, key] = a.split('|');
     if (!U.ord || U.ord.pid !== pid) U.ord = { pid, tests: [], treats: [] };
@@ -3542,21 +3554,28 @@ function litHTML(R) {
 /* v0.48: the score shape. One side per score, 0 at the centre and 100 at the edge, so a full pentagon is a perfect shift. The dashed
    outline is your best shift on this level, if there is one. Plain SVG, no animation, readable without colour (each side is labelled). */
 function shapeSVG(S, best, avg) {
-  const K = E.SHAPE, n = K.length, W = 380, H = 290, cx = W / 2, cy = 150, R = 100;
+  const K = E.shapeKeys(S), n = K.length, W = 380, H = n === 6 ? 318 : 290, cx = W / 2, cy = 150, R = 100;
   const pt = (r, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   const val = k => Math.max(0, Math.min(100, S[k] == null ? 0 : S[k]));
   const poly = f => K.map((k, i) => pt(R * f(k) / 100, i).map(x => x.toFixed(1)).join(',')).join(' ');
   let g = '';
   for (const r of [25, 50, 75, 100]) g += `<polygon points="${poly(() => r)}" class="sh-ring${r === 100 ? ' sh-full' : ''}"/>`;
   K.forEach((k, i) => { const [x, y] = pt(R, i); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="sh-ring"/>`; });
-  if (best && K.every(k => typeof best[k] === 'number' || best[k] == null)) g += `<polygon points="${poly(k => Math.max(0, Math.min(100, best[k] || 0)))}" class="sh-best"/>`;
+  if (best && E.shapeKeys(best).length === n && K.every(k => typeof best[k] === 'number' || best[k] == null)) g += `<polygon points="${poly(k => Math.max(0, Math.min(100, best[k] || 0)))}" class="sh-best"/>`;
   g += `<polygon points="${poly(val)}" class="sh-fill"/>`;
   K.forEach((k, i) => { const v = S[k]; const [x, y] = pt(R * val(k) / 100, i), [lx, ly] = pt(R + 22, i), anc = Math.abs(lx - cx) < 8 ? 'middle' : lx < cx ? 'end' : 'start';
     g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="sh-dot ${v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'}"/>`
       + `<text x="${lx.toFixed(1)}" y="${(ly + (ly < cy - 40 ? -6 : ly > cy + 40 ? 10 : 0)).toFixed(1)}" text-anchor="${anc}" class="sh-lab">${E.SHAPE_NAME[k]}<tspan x="${lx.toFixed(1)}" dy="16" class="sh-val">${v == null ? '—' : v + '%'}</tspan></text>`; });
   g += `<text x="${cx}" y="${cy + 8}" text-anchor="middle" class="sh-avg">${avg}</text>`;
   const desc = K.map(k => `${E.SHAPE_NAME[k]} ${S[k] == null ? 'not graded' : S[k] + '%'}`).join(', ');
-  return `<figure class="shape"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score shape: ${desc}. Shape score ${avg}.">${g}</svg><figcaption>A full pentagon is 100. A weak side shrinks the shape more than an average would.${best ? ' Dashed: your best shift on this level.' : ''}</figcaption></figure>`;
+  return `<figure class="shape"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score shape: ${desc}. Shape score ${avg}.">${g}</svg><figcaption>A full ${n === 6 ? 'hexagon' : 'pentagon'} is 100. A weak side shrinks the shape more than an average would.${best ? ' Dashed: your best shift on this level.' : ''}</figcaption></figure>`;
+}
+// v0.51: the Payer side's reasons and the equity audit, under the shape
+function payRepHTML(P) {
+  if (!P) return '';
+  const a = P.check, au = a ? `<p class="hint"><b>Equity audit:</b> after the exam, uninsured and Medicaid patients took ${a.risk} min on average to leave; everyone else ${a.rest} min.${P.audit ? ' <b>Flagged: more than 45 minutes apart.</b>' : ' Within range.'}</p>` : '<p class="hint"><b>Equity audit:</b> too few patients to compare.</p>';
+  const L = (P.log || []).slice(0, 8).map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.why)}</li>`).join('');
+  return `<details class="pay-rep"${P.harm || P.emtala || P.audit ? ' open' : ''}><summary>Payer: the patients' money (${P.score == null ? '—' : P.score + '%'})</summary><p class="hint">Scores the financial harm you saved patients from, never the hospital's revenue. It can't sit more than 15 above Clinical.</p>${L ? `<ul class="pay-log">${L}</ul>` : ''}<p class="hint">${P.safe | 0} uninsured or Medicaid patient${(P.safe | 0) === 1 ? '' : 's'} went home with social work.${P.emtalaOk ? ' You kept EMTALA when asked.' : ''}</p>${au}</details>`;
 }
 function scoreCardsHTML(R, led, LED) {
   if (!R.sc) return '';
@@ -3572,9 +3591,10 @@ function scoreCardsHTML(R, led, LED) {
     const S = R.shape, o = R.own || {}, sub = [o.clinical != null ? `orders ${o.clinical}%` : '', o.dx != null ? `diagnoses ${o.dx}%` : '', o.radio != null ? `radio ${o.radio}%` : ''].filter(Boolean).join(' · ');
     const sn = R.seenCap ? `<p class="hint pace"><b>Patients whose care you directed:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';
     const side = { patients: `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`, clinical: S.clinical == null ? '' : `<small>${sub}</small>${why('clinical', true, S.clinical)}`,
+      payer: R.pay ? `<small>${R.pay.harm ? `${R.pay.harm} sent home without social work` : 'No unsafe discharges'}${R.pay.emtala ? ' · <b>EMTALA violation</b>' : ''}${R.pay.audit ? ' · equity audit flagged' : ''}</small>` : '',
       flow: why('admin', false, S.flow), staff: `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`, legal: `<small>Legal risk peaked at ${R.litPeak != null ? R.litPeak : R.lit}%</small>` };
     return shift.replace(/from the average of your own scores below \((\d+)\)/, 'from the shape below ($1)') + sn + shapeSVG(S, R.prevShape, R.avg | 0)
-      + `<div class="scards">${E.SHAPE.map(k => card(E.SHAPE_NAME[k], S[k], side[k])).join('')}</div>`;
+      + `<div class="scards">${E.shapeKeys(S).map(k => card(E.SHAPE_NAME[k], S[k], side[k])).join('')}</div>` + payRepHTML(R.pay);
   }
   if (R.mode === 'md' && R.own) {   // Phase 6 (R5-03): the attending's stars come from the attending's own four; the department's are context
     const o = R.own, B = R.boxC || {};

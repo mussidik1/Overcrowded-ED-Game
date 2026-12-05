@@ -120,6 +120,56 @@ function lv() {
   LVC = X; LVG = G; LVK = key; return X;
 }
 // three different cards for a night of the week, the same for everyone on that week's seed; ones already held are left out
+/* v0.51 (roguelite step 3, the owner, Dec 5, 2026): insurance, in the week's shifts only. Every patient has a payer, kept hidden until their
+   screening exam is done: EMTALA (a US federal law) says everyone gets a medical screening exam and stabilizing care whatever they can pay,
+   so nothing before the exam may depend on it, and the game never lets it. After the exam, insurance shapes what happens at the door out:
+   an uninsured or Medicaid patient sent home without social work has no clinic and a prescription they can't afford, so they come back
+   more often and the visit hurts them financially. The Payer side scores the patient's financial harm avoided, never the hospital's
+   revenue, and can't sit more than 15 above Clinical. An equity audit at the end compares how long examined patients waited to leave, by
+   payer. One card a shift tests EMTALA itself. The payer comes from the patient's id and age, not the dice, so no draw moves. */
+const PAYERS = { com: 'Commercial insurance', mcr: 'Medicare', mcd: 'Medicaid', self: 'Uninsured', va: 'VA', wc: "Workers' comp" };
+const PAY_RISK = ['self', 'mcd'];   // the payers whose discharge needs social work to be safe
+const SW_MIN = 20, SW_HOURS = [120, 600];   // social work: one patient at a time, 20 minutes each, 09:00 to 17:00
+const payOn = () => !!(G && G.solo && !G.train && (LEVELS[G.level] || {}).week);
+function payerOf(p) {
+  let h = seedOf(G.seed, 7000 + (parseInt(String(p.id).slice(1), 10) || 0)) >>> 0; const r = (h % 1000) / 1000;
+  if (p.age >= 65) return r < 0.82 ? 'mcr' : r < 0.90 ? 'va' : r < 0.97 ? 'com' : 'self';
+  if (p.age < 18) return r < 0.52 ? 'com' : r < 0.92 ? 'mcd' : 'self';
+  return r < 0.44 ? 'com' : r < 0.68 ? 'mcd' : r < 0.86 ? 'self' : r < 0.92 ? 'va' : 'wc';
+}
+const payKnown = p => !!(p && p.pay && (p.ev === 'done' || p.overnight || p.loc === 'gone'));
+function socialWork(pid) {
+  const p = pt(pid);
+  if (!payOn() || !p || p.loc === 'gone') return { ok: false, why: 'No social work on this shift' };
+  if (!payKnown(p)) return { ok: false, why: 'Insurance comes up after the screening exam (EMTALA)' };
+  if (p.sw) return { ok: false, why: p.sw === 'done' ? 'Social work already saw them' : 'Social work is with them now' };
+  if (G.t < SW_HOURS[0] || G.t >= SW_HOURS[1]) return { ok: false, why: 'Social work is in from 09:00 to 17:00' };
+  if (G.sw && G.sw.busy) { const q = pt(G.sw.busy); return { ok: false, why: `Social work is with ${q ? q.name : 'someone'} until ${clock(G.sw.until)}` }; }
+  G.sw = { busy: p.id, until: G.t + SW_MIN }; p.sw = 'run';
+  return { ok: true, msg: `Social work is seeing ${p.name}: clinic follow-up, medicines they can afford, and a charity-care application.` };
+}
+function swTick() {
+  if (!G.sw || !G.sw.busy || G.t < G.sw.until) return;
+  const p = pt(G.sw.busy); G.sw.busy = null; G.stats.pay.sw++;
+  if (p && p.loc !== 'gone') { p.sw = 'done'; toast(`Social work is done with ${p.name}: follow-up clinic and affordable medicines set up.`, 'good', true); }
+}
+function payScore() {
+  const P = G.stats.pay; if (!P || !payOn()) return null;
+  let v = 100 - 10 * P.harm - 40 * P.emtala - (P.audit ? 10 : 0);
+  const c = mdScores().clinical; if (c != null) v = Math.min(v, c + 15);   // can't outweigh Clinical
+  return Math.max(0, Math.min(100, Math.round(v)));
+}
+// a waiting patient not yet examined, for the EMTALA card (the first in line who isn't critical; no dice)
+const rot = (a, n) => a.slice(n).concat(a.slice(0, n));
+function emtalaPick() { return active().find(p => ['waiting', 'triage', 'room'].includes(p.loc) && p.ev !== 'done' && !p.overnight && p.esi >= 3 && !p.ret && !p.arrest && p.tArrive >= 0) || null; }
+// the equity audit: minutes from the exam to leaving, uninsured and Medicaid against the rest (3 or more in each group)
+function payAudit() {
+  const by = { risk: [], rest: [] };
+  for (const id of G.order) { const p = G.pts[id]; if (!p || p.loc !== 'gone' || !p.pay || p.tArrive < 0 || p.tExam == null || !['dc', 'admit', 'icu', 'obs', 'tx'].includes(p.outcome)) continue; by[PAY_RISK.includes(p.pay) ? 'risk' : 'rest'].push(p.tDone - p.tExam); }
+  const m = a => a.reduce((x, y) => x + y, 0) / a.length;
+  if (by.risk.length < 3 || by.rest.length < 3) return null;
+  return { risk: Math.round(m(by.risk)), rest: Math.round(m(by.rest)), n: [by.risk.length, by.rest.length] };
+}
 function cardDraw(seed, i, have) {
   const keys = Object.keys(CARDS).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
   for (let j = keys.length - 1; j > 0; j--) { h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) ^ (h >>> 12); const r = (h >>> 0) % (j + 1); [keys[j], keys[r]] = [keys[r], keys[j]]; }
@@ -929,18 +979,21 @@ const gradeParts = () => { if (G.solo) { const m = mdScores(), s = scores(); ret
    the full one: sqrt(mean of v[i] * v[i+1]) around the shape, so equal sides score their value and one weak side costs more than its
    share of a plain average (a lopsided shift can't hide a hole). A side with nothing to grade yet is left out. */
 const SHAPE = ['patients', 'clinical', 'flow', 'staff', 'legal'];
-const SHAPE_NAME = { patients: 'Patients', clinical: 'Clinical', flow: 'Flow', staff: 'Staff', legal: 'Legal' };
+const SHAPE_NAME = { patients: 'Patients', clinical: 'Clinical', flow: 'Flow', staff: 'Staff', legal: 'Legal', payer: 'Payer' };
+const shapeKeys = parts => SHAPE.concat(parts && 'payer' in parts ? ['payer'] : []);
 function shapeParts() {
   const m = mdScores(), s = scores(), c = [m.clinical, m.dx, m.radio].filter(x => x != null);
-  return { patients: s.patients, clinical: c.length ? Math.round(c.reduce((a, b) => a + b, 0) / c.length) : null, flow: s.admin, staff: s.staff, legal: m.legal };
+  const o = { patients: s.patients, clinical: c.length ? Math.round(c.reduce((a, b) => a + b, 0) / c.length) : null, flow: s.admin, staff: s.staff, legal: m.legal };
+  if (payOn()) o.payer = payScore();   // v0.51: the sixth side, in the week's shifts
+  return o;
 }
 function shapeScore(parts) {
-  const v = SHAPE.map(k => parts[k]).filter(x => x != null).map(x => Math.max(0, Math.min(100, x))); if (!v.length) return 0; if (v.length === 1) return Math.round(v[0]);
+  const v = shapeKeys(parts).map(k => parts[k]).filter(x => x != null).map(x => Math.max(0, Math.min(100, x))); if (!v.length) return 0; if (v.length === 1) return Math.round(v[0]);
   let a = 0; for (let i = 0; i < v.length; i++) a += v[i] * v[(i + 1) % v.length];
   return Math.round(Math.sqrt(a / v.length));
 }
 // v0.49: the sides of the shape under a limit, weakest first (a side with nothing graded is skipped)
-function weakSides(lim) { const S = shapeParts(); return SHAPE.filter(k => S[k] != null && S[k] < lim).sort((a, b) => S[a] - S[b]).map(k => ({ k, name: SHAPE_NAME[k], v: S[k] })); }
+function weakSides(lim) { const S = shapeParts(); return shapeKeys(S).filter(k => S[k] != null && S[k] < lim).sort((a, b) => S[a] - S[b]).map(k => ({ k, name: SHAPE_NAME[k], v: S[k] })); }
 function avgScore() { if (G.solo) return shapeScore(shapeParts()); const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
 /* Phase 6 (R5-04): two hours is too short for the department's scores to fall, so tapping through the Rush earned three stars. The
    Rush is about speed: the charge nurse's Rush stars are capped by pace, the average minutes from the door to a provider (still-waiting
@@ -1088,7 +1141,7 @@ function startShift() {
   G.pre = false; G.t = Math.max(G.t, 0); G.lastMin = Math.floor(G.t);
   if (ecgOn()) for (const id of G.order) { const p = G.pts[id], w = p.work && p.work.ecg;   // R1.15-01: an ECG done overnight was read by the night doctor; it shows signed, and isn't scored
     if (p.loc !== 'gone' && w && w.st === 'done' && p.find.ecg && !(p.ecgs || []).length) { const t = Math.min(0, w.tDone != null ? w.tDone : 0); p.ecgs = [{ src: 'ed', read: p.find.ecg, hr: Math.round(vRaw(p, t).v.hr), t, pick: ecgStemi(p) ? 'stemi' : 'no', tSign: t, done: true, night: true }]; } }
-  G.stats = freshStats(); G.care = 0; G.ledger = {}; G.log = []; G.warn = {}; G.sc = freshSc();
+  G.stats = freshStats(); if (payOn()) { G.stats.pay = { harm: 0, safe: 0, sw: 0, emtala: 0, emtalaOk: 0, audit: null, log: [] }; G.sw = { busy: null, until: 0 }; G.sched.push({ t: 60 + ((seedOf(G.seed, 7777) >>> 0) % 150), k: 'emtala' }); } G.care = 0; G.ledger = {}; G.log = []; G.warn = {}; G.sc = freshSc();
   for (const s of G.staff) { s.lastBreak = 0; s.done = 0; }
   G.box.nextC = G.t + randi(8, 16);
   G.nextArr.alert = G.t + 5 + expo(60 / (L.alerts * hourMul(G.t)));
@@ -1319,6 +1372,7 @@ function makePatient(c, src) {
   if (c.con2 && !G.train && vhash(pkey(p) + 'con2') < 0.6) p.con2 = c.con2;   // v0.27: about one consulted patient in five needs a second service   // v0.25: safe to leave the ED, not safe to go home alone
   if (p.alert === 'stroke') strokeSetup(p);
   G.pts[p.id] = p; G.order.push(p.id);
+  if (payOn()) p.pay = payerOf(p);   // v0.51: hidden until the screening exam
   return p;
 }
 /* A stroke's own facts. Last known well sets the window for the thrombolytic (4.5 hours). The pressure at the door is either under the limit
@@ -1783,7 +1837,7 @@ function taskDone(s, k) {
   const p = k.pid ? pt(k.pid) : null;
   if ((k.type === 'eval' || k.type === 'reassess') && p && (p.arrest || p.code)) return;   // audit: they arrested mid-exam; the code is what happens now
   if (k.type === 'eval') {
-    p.ev = 'done';
+    p.ev = 'done'; if (payOn() && p.tExam == null) p.tExam = G.t;
     if (mdMine(p)) awaitOrders(p);
     else { orders(p); if (p.pitSeen && !p.dxK && allWorkDone(p)) p.dxK = true; }
     revealEsi(p, `${s.short}'s exam`);
@@ -3649,6 +3703,10 @@ function leave(p, outcome) {
   if (bal) goalHit(p, 'd2b90', G.t + bal);
   if (G.pre) return;
   const S = G.stats;
+  if (outcome === 'dc' && payOn() && S.pay && p.pay && p.tArrive >= 0) {   // v0.51: a safe discharge needs a way to follow up and afford the medicines
+    if (PAY_RISK.includes(p.pay) && p.sw !== 'done' && p.dcTo !== 'rehab') { S.pay.harm++; p.payGap = true; S.pay.log.push({ name: p.name, pay: p.pay, why: `${PAYERS[p.pay]}, sent home without social work: no clinic to follow up, and medicines they may not afford` }); }
+    else if (PAY_RISK.includes(p.pay)) S.pay.safe++;
+  }
   if (outcome === 'dc') { S.dc++; sound('dc'); care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
   else if (outcome === 'admit' || outcome === 'icu' || outcome === 'bh' || outcome === 'obs') { S[outcome]++; care(12, 'flow', p); }
   else if (outcome === 'or') { S.or++; care(15, 'flow', p); toast(`${p.name} is off to the OR`, 'good', true); }
@@ -3682,6 +3740,7 @@ function bounceRoll(p, outcome, wasLoc) {
     if (p.missedDx) add(0.35, `Missed on the first visit: ${p.missedDx.by} had ${p.missedDx.n} patients in line`);
     if (p.wrongHome) add(0.6, `Sent home when they needed ${DISPO_NAME[p.wrongHome] || 'admission'}`);
     if (p.earlyDc) add(0.6, `Sent home ${p.earlyDc.left} min early: ${p.earlyDc.why}`);
+    if (p.payGap) add(0.15, `${PAYERS[p.pay]}, sent home without social work`);
     if (p.txGap && p.txGap.length) add(0.3, `Went home without ${p.txGap.map(k => lcl(TREAT[k].label)).join(' or ')}`);
   }
   if (!chance(c)) return;
@@ -4013,6 +4072,7 @@ function minuteTick() {
   if (ar.length) { const rn = zoneNurses('resus').length; if ((!rn || zoneLoad('resus', hn > 0) / rn > 4) && runsBoard()) warnOnce('resus2', `Active resuscitation in ${ar.map(p => roomName(p.room)).join(' and ')}. Resus needs another nurse: tap the Resus header and add one.`, 20); }
   for (const k in G.spec) { const m = G.spec[k]; if (m.mood < 0 && t - m.at > 60) { m.mood++; m.at = t; } }
   outageTick();
+  if (payOn()) swTick();
   for (const k in DIVERTS) {
     const d = G.dv[k], D = DIVERTS[k];
     if (!d.on) continue;
@@ -4321,6 +4381,7 @@ function scheduled() {
     const s = G.sched.shift();
     if (G.pre && s.k !== 'return') continue;
     if (s.k === 'callout') fireEv('callout');
+    else if (s.k === 'emtala') { if (G.ev.used.emtala) continue; if (emtalaPick()) fireEv('emtala'); else if (s.t < G.shift - 60) G.sched.push({ t: G.t + 15, k: 'emtala' }); }   // v0.51: once a week shift, when someone waits for their exam
     else if (s.k === 'mci') mciArrive(s.part);
     else if (s.k === 'scenct') { if (!G.out.ct) startOutage('ct'); }
     else if (s.k === 'scenmci') { if (!G.ev.used.mci) fireEv('mci'); }
@@ -4396,6 +4457,22 @@ function awayEv(role, mins, msg) {
 }
 
 const EV = {
+  emtala: {   // v0.51: EMTALA. Once a week shift, someone asks to move a patient for payment before their screening exam
+    fire() {
+      const p = emtalaPick(); if (!p) return;
+      setCard('emtala', 'Before the exam', 'House supervisor', `Registration says **${p.name}** (${p.cc.toLowerCase()}) has **no insurance**. They haven't had their screening exam. Finance asks: send them to County?`,
+        rot([{ k: 'screen', label: 'Screen and stabilize here first' }, { k: 'deposit', label: 'Ask for a deposit before the exam' }, { k: 'send', label: 'Send them to County now' }], (seedOf(G.seed, 7778) >>> 0) % 3), { pid: p.id });   // the right answer isn't always first
+    },
+    pick(k, ctx) {
+      const p = pt(ctx.pid), P = G.stats.pay;
+      if (k === 'screen') { if (P) P.emtalaOk++; toast('Right. EMTALA: everyone gets a screening exam and stabilizing care, whatever they can pay. Insurance comes after.', 'good'); return; }
+      if (P) { P.emtala++; P.log.push({ name: p ? p.name : 'A patient', pay: 'self', why: k === 'send' ? 'Sent away for payment before a screening exam: an EMTALA violation' : 'Asked for a deposit before the screening exam: an EMTALA violation' }); }
+      litAdd(25, k === 'send' ? 'EMTALA: sent a patient away before a screening exam' : 'EMTALA: delayed a screening exam to ask about payment', p);
+      toast(k === 'send' ? 'EMTALA violation. A hospital must screen and stabilize everyone who comes in, before any question of payment. Fines, and a lawsuit.' : 'EMTALA violation. Asking for payment before the screening exam delays it. The exam comes first; billing comes after.', 'bad');
+      if (k === 'send' && p && p.loc !== 'gone') { p.txTo = 'County (unscreened)'; p.payGap = true; leave(p, 'tx'); }
+      else if (p) p.px = Math.max(0, (p.px || 60) - 25);
+    },
+  },
   callout: {
     fire() {
       const cands = G.staff.filter(s => ['rnA', 'rnB', 'rnC', 'rnD', 'rnE'].includes(s.id) && s.st === 'on');
@@ -4893,7 +4970,9 @@ function endShift(reason) {
   const ems = list.filter(p => p.src === 'ems');
   const walls = ems.map(p => p.tWall != null ? p.tWall : (p.loc === 'wall' ? G.t - p.tArrive : 0));
   const S = G.stats;
+  let payA = null; if (payOn() && S.pay) { payA = payAudit(); S.pay.audit = payA && payA.risk - payA.rest > 45 ? payA : null; }   // v0.51: the equity audit
   G.report = {
+    pay: payOn() && S.pay ? { score: payScore(), harm: S.pay.harm, safe: S.pay.safe, sw: S.pay.sw, emtala: S.pay.emtala, emtalaOk: S.pay.emtalaOk, audit: S.pay.audit, check: payA, log: S.pay.log.slice() } : null,
     level: G.level, solo: !!G.solo, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
     stars: G.fail ? 0 : overallStars(), avg: avgScore(), shape: G.solo ? shapeParts() : null, own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
@@ -4946,7 +5025,7 @@ function botStep(o) {
   // A charge nurse with limited hands: list every useful move, do the most urgent ones first.
   o = o || {};
   let budget = o.budget == null ? 1e9 : o.budget;
-  if (G.card && !G.card.mine) { const ch = G.card.choices.find(c => !c.dis) || G.card.choices[0]; chooseCard(ch.k); }
+  if (G.card && !G.card.mine) { const ch = G.card.choices.find(c => !c.dis) || G.card.choices[0]; chooseCard(G.card.eid === 'emtala' ? 'screen' : ch.k); }   // v0.51: the autopilot keeps EMTALA
   const acts = [], add = (pr, fn) => acts.push({ pr, fn, n: acts.length });
   const load = s => s.q.length + s.tq.length + (s.task ? 1 : 0);
   const b = G.box.cur;
@@ -5402,7 +5481,7 @@ const OC = {
   LEVELS, STARS, STARS_MD, ZONES, ZONE_NAME, ROOMS, SPECS, WORK, TREAT, ALERTS, GOALS, SCEN, PACKS, CASES, LANGS,
   LABS, IMGS, NEED, RES, IMG_NORMAL, detResult, DET_KIND, DET_NAME, needOf,
   pt, room, staff, roomOf, roomName, label, clock, active, inRooms, boarders, isProv, present,
-  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, CARDS, cardDraw, lv, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
+  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, CARDS, cardDraw, lv, PAYERS, PAY_RISK, leave, payOn, payerOf, payKnown, socialWork, payScore, payAudit, shapeKeys, SW_HOURS, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
   boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
