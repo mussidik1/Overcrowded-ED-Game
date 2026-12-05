@@ -1763,7 +1763,7 @@ function helpHTML() {
 <li><b>Where they go.</b> Gray-zone patients get a risk score; you pick home, observation or admit. Call the consult once results are back. Admits wait for a bed upstairs (the <b>Beds</b> chip). Transfers need a hospital that accepts and the right transport.</li>
 <li><b>Also.</b> A language tag needs an interpreter, bleeding trauma massive transfusion, a positive screen isolation. Rehab rides go through the unit secretary (<b>UC</b>).</li>
 <li><b>Divert.</b> Match it to what broke (CT, STEMI, Trauma, Internal Disaster) and lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
-<li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. Your grade adds Diagnoses, Radio and Legal; direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
+<li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
 </ol>`;
 }
 function helpMD() {
@@ -3474,6 +3474,25 @@ function litHTML(R) {
   const miss = (R.dxLog || []).map(d => `<li><b>${esc(d.name)}</b>: ${d.said === 'no diagnosis called' ? 'no diagnosis called' : `you called ${esc(d.said)}`}. It was <b>${esc(d.dx)}</b>${d.must ? ' (must not miss)' : ''}.${dxWhy(d)}</li>`).join('');
   return `<div class="litbox"><div class="lit-row"><div><b>${R.acc}%</b><small>Orders and diagnoses right</small></div><div><b>${R.dxRight} of ${R.dxRight + R.dxWrong}</b><small>Diagnoses right</small></div><div class="${L >= 50 ? 'bad' : L >= 25 ? 'warn' : ''}"><b>${L}%</b><small>Legal risk at its peak · ${stage}</small></div></div>${miss ? `<h4>Diagnoses to review</h4><ul class="dxmiss">${miss}</ul>` : ''}${(R.litLog || []).length ? `<details><summary>What raised your legal risk</summary><ul>${R.litLog.map(x => `<li>+${x.n}: ${esc(x.why)}</li>`).join('')}</ul></details>` : ''}${R.lawCalls ? `<p class="hint">Lawyers called ${R.lawCalls} time${R.lawCalls > 1 ? 's' : ''}.</p>` : ''}</div>`;
 }
+/* v0.48: the score shape. One side per score, 0 at the centre and 100 at the edge, so a full pentagon is a perfect shift. The dashed
+   outline is your best shift on this level, if there is one. Plain SVG, no animation, readable without colour (each side is labelled). */
+function shapeSVG(S, best, avg) {
+  const K = E.SHAPE, n = K.length, W = 380, H = 290, cx = W / 2, cy = 150, R = 100;
+  const pt = (r, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const val = k => Math.max(0, Math.min(100, S[k] == null ? 0 : S[k]));
+  const poly = f => K.map((k, i) => pt(R * f(k) / 100, i).map(x => x.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (const r of [25, 50, 75, 100]) g += `<polygon points="${poly(() => r)}" class="sh-ring${r === 100 ? ' sh-full' : ''}"/>`;
+  K.forEach((k, i) => { const [x, y] = pt(R, i); g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="sh-ring"/>`; });
+  if (best && K.every(k => typeof best[k] === 'number' || best[k] == null)) g += `<polygon points="${poly(k => Math.max(0, Math.min(100, best[k] || 0)))}" class="sh-best"/>`;
+  g += `<polygon points="${poly(val)}" class="sh-fill"/>`;
+  K.forEach((k, i) => { const v = S[k]; const [x, y] = pt(R * val(k) / 100, i), [lx, ly] = pt(R + 22, i), anc = Math.abs(lx - cx) < 8 ? 'middle' : lx < cx ? 'end' : 'start';
+    g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" class="sh-dot ${v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'}"/>`
+      + `<text x="${lx.toFixed(1)}" y="${(ly + (ly < cy - 40 ? -6 : ly > cy + 40 ? 10 : 0)).toFixed(1)}" text-anchor="${anc}" class="sh-lab">${E.SHAPE_NAME[k]}<tspan x="${lx.toFixed(1)}" dy="16" class="sh-val">${v == null ? '—' : v + '%'}</tspan></text>`; });
+  g += `<text x="${cx}" y="${cy + 8}" text-anchor="middle" class="sh-avg">${avg}</text>`;
+  const desc = K.map(k => `${E.SHAPE_NAME[k]} ${S[k] == null ? 'not graded' : S[k] + '%'}`).join(', ');
+  return `<figure class="shape"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Score shape: ${desc}. Shape score ${avg}.">${g}</svg><figcaption>A full pentagon is 100. A weak side shrinks the shape more than an average would.${best ? ' Dashed: your best shift on this level.' : ''}</figcaption></figure>`;
+}
 function scoreCardsHTML(R, led, LED) {
   if (!R.sc) return '';
   const st = v => '★'.repeat(E.scoreStars(v)) + '☆'.repeat(3 - E.scoreStars(v));
@@ -3484,6 +3503,14 @@ function scoreCardsHTML(R, led, LED) {
   const card = (name, v, extra) => `<div class="scard ${v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'}"><span>${name}</span><b>${v == null ? '—' : v + '%'}</b>${v == null ? '<i>not graded</i>' : `<i aria-label="${E.scoreStars(v)} of 3 stars">${st(v)}</i>`}${extra || ''}</div>`;
   const dept = `<div class="scards">${card('Patients', R.sc.patients, `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`)}${card('Clinical', R.sc.clinical, why('clinical', false, R.sc.clinical))}${card(R.solo ? 'Flow' : 'Admin', R.sc.admin, why('admin', false, R.sc.admin))}${card('Staff', R.sc.staff, '')}</div>`;
   const sh = R.stars | 0, shift = `<p class="shift-stars"><b>This shift: <span aria-label="${sh} of 3 stars">${'★'.repeat(sh)}${'☆'.repeat(3 - sh)}</span></b> ${R.pace && R.pace.stars === sh && sh < 3 ? 'capped by your pace (below)' : R.mustCap && sh <= 2 && (R.avg | 0) >= 85 ? `capped at two: ${esc(R.mustCap)}` : R.seenCap && R.seenCap.stars === sh && sh < 3 ? 'capped by the patients you saw (below)' : R.mode === 'md' ? `from the average of your own scores below (${R.avg | 0})` : 'from the four scores below'}</p>`;   // R4.13-04
+  if (R.solo && R.shape) {   // v0.48: the score shape, five sides; a full pentagon is 100
+    const S = R.shape, o = R.own || {}, sub = [o.clinical != null ? `orders ${o.clinical}%` : '', o.dx != null ? `diagnoses ${o.dx}%` : '', o.radio != null ? `radio ${o.radio}%` : ''].filter(Boolean).join(' · ');
+    const sn = R.seenCap ? `<p class="hint pace"><b>Patients whose care you directed:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';
+    const side = { patients: `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`, clinical: S.clinical == null ? '' : `<small>${sub}</small>${why('clinical', true, S.clinical)}`,
+      flow: why('admin', false, S.flow), staff: `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`, legal: `<small>Legal risk peaked at ${R.litPeak != null ? R.litPeak : R.lit}%</small>` };
+    return shift.replace(/from the average of your own scores below \((\d+)\)/, 'from the shape below ($1)') + sn + shapeSVG(S, R.prevShape, R.avg | 0)
+      + `<div class="scards">${E.SHAPE.map(k => card(E.SHAPE_NAME[k], S[k], side[k])).join('')}</div>`;
+  }
   if (R.mode === 'md' && R.own) {   // Phase 6 (R5-03): the attending's stars come from the attending's own four; the department's are context
     const o = R.own, B = R.boxC || {};
     const sn = R.seenCap ? `<p class="hint pace"><b>${R.solo ? 'Patients whose care you directed' : 'Patients you saw'}:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';   // round 13: the workload cap
@@ -3585,6 +3612,8 @@ function showReport() {
   clearToasts(); hush();
   store('oc-save', null);
   const bm = R.solo ? 'ed' : R.mode === 'md' ? 'md' : 'rn';
+  if (R.solo && R.shape && !R.prevShape) { try { const b = JSON.parse(store('oc-shape-' + R.level) || 'null'); if (b && typeof b === 'object') R.prevShape = b; } catch (e) { /* a bad stored shape is ignored */ } }   // v0.48: the best shape so far, drawn dashed
+  if (R.solo && R.shape && !R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-shape-' + R.level, JSON.stringify(R.shape));
   if (!R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-best4-' + bestPre(bm) + R.level, String(R.avg));
   if (!R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + bestPre(bm) + R.level) || -1))) store('oc-bests-' + bestPre(bm) + R.level, String(R.stars | 0));
   const at = Date.now();
