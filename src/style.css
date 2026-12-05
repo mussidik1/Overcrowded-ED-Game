@@ -1338,3 +1338,12 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 .wcard .up { color: var(--good); } .wcard .cost { color: #B4232F; }
 .wcard.none { background: #fff; }
 .week-held { margin: 4px 0; }
+/* v0.51: insurance */
+.pay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; font-family: var(--ui); font-size: 14px; }
+.pay-chip { border: 1.5px solid #9AA5B4; border-radius: 999px; padding: 3px 10px; font: 700 13px var(--ui); background: #F4F6F8; }
+.pay-chip.risk { border-color: var(--warn); background: #FFF6E5; }
+.pay-row .small { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid var(--accent); background: #fff; color: var(--accent); font-weight: 700; }
+.pay-row .small[disabled] { border-color: #CBD2DA; color: var(--ink-3); }
+.pay-line { margin: 6px 0; }
+.pay-rep { margin: 4px 0 12px; } .pay-rep summary { font: 700 15px var(--ui); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.pay-log { margin: 4px 0; padding-left: 18px; font-size: 14px; }
