@@ -1317,3 +1317,14 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 .shape .sh-val { font: 700 15px var(--ui); fill: var(--ink); letter-spacing: 0; text-transform: none; }
 .shape .sh-avg { font: 700 26px var(--ui); fill: var(--ink); }
 .shape figcaption { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+/* v0.49: the week */
+.weekbox { border: 2px solid var(--app); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; background: #fff; }
+.weekbox.lost { border-color: var(--bad); }
+.weekbox h3 { margin: 0 0 6px; font: 700 17px var(--ui); }
+.weekbox.lost h3 { color: var(--bad); }
+.week-days { list-style: none; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.week-days li { border: 1.5px solid #CBD2DA; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; font-family: var(--ui); }
+.week-days li b { font-size: 13px; } .week-days li span { font-size: 14px; color: var(--ink-2); }
+.week-days li.done { border-color: var(--good); } .week-days li.next { border-color: var(--accent); background: #EEF3FC; }
+.weekbox .big { width: 100%; margin-top: 4px; }
+.lvl.week-day { cursor: default; }

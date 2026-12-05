@@ -83,7 +83,16 @@ const LEVELS = {
   rush: { name: 'Five-Minute Rush', blurb: 'Two packed hours, 07:00 to 09:00. About five minutes.', walk: 8.5, ems: 4.4, alerts: 1.7, consult: [14, 22], events: [16, 26], callouts: 1, board: 1.1, sickMax: 1, boarders: 5, shift: 120 },
   // Orientation: no random arrivals, events, or bad luck. The UI's preceptor brings in one scripted patient at a time.
   train: { name: 'Orientation', blurb: 'A preceptor walks you through it.', walk: 0, ems: 0, alerts: 0, consult: [30, 40], events: [1e9, 1e9], callouts: 0, board: 0.2, sickMax: 0, boarders: 0, shift: 720, train: true },
+  // v0.49 (roguelite step 1b): the week. Shorter shifts played back to back; `pace` runs the clock faster, so an 8-hour shift takes
+  // about 9 minutes at 1x and the double about 14. Not class-code levels (CODE_LV stays rush, easy, med, hard).
+  w8: { name: 'Monday', blurb: '8 hours, 07:00 to 15:00. A normal day.', walk: 4.8, ems: 2.4, alerts: 0.7, consult: [32, 50], events: [40, 60], callouts: 1, board: 1, sickMax: 2, boarders: 3, shift: 480, pace: 2.2, week: true },
+  w8b: { name: 'Wednesday', blurb: '8 hours, busy. More ambulances, sicker patients.', walk: 5.8, ems: 2.9, alerts: 0.9, consult: [28, 44], events: [34, 54], callouts: 1, board: 1.1, sickMax: 2, boarders: 4, shift: 480, pace: 2.2, week: true },
+  hell: { name: 'Friday', blurb: 'The hell shift: 8 hours, everything at once, and one disaster.', walk: 6.4, ems: 3.2, alerts: 1.05, consult: [24, 38], events: [28, 44], callouts: 2, board: 1.2, sickMax: 3, boarders: 5, shift: 480, pace: 2.2, week: true },
+  w16: { name: 'Saturday', blurb: 'The double: 16 hours, 07:00 to 23:00. The night crew takes over at 19:00; you stay.', relief: 720, walk: 4.8, ems: 2.4, alerts: 0.7, consult: [32, 50], events: [40, 60], callouts: 1, board: 1, sickMax: 2, boarders: 3, shift: 960, pace: 2.8, week: true },
 };
+/* v0.49: a week ends when a side of the score shape falls under COLLAPSE at the end of a shift (or the shift fails). Under WARN during a
+   shift, the game warns that side by name. */
+const WEEK = ['w8', 'w8b', 'hell'], WEEK_X = 'w16', HELL_SCEN = ['mci', 'ct', 'short', 'board'], COLLAPSE = 40, WARN = 50;
 
 /* Preset scenarios for teaching: one named problem, at a set point in the shift. */
 const SCENS = {
@@ -897,6 +906,8 @@ function shapeScore(parts) {
   let a = 0; for (let i = 0; i < v.length; i++) a += v[i] * v[(i + 1) % v.length];
   return Math.round(Math.sqrt(a / v.length));
 }
+// v0.49: the sides of the shape under a limit, weakest first (a side with nothing graded is skipped)
+function weakSides(lim) { const S = shapeParts(); return SHAPE.filter(k => S[k] != null && S[k] < lim).sort((a, b) => S[a] - S[b]).map(k => ({ k, name: SHAPE_NAME[k], v: S[k] })); }
 function avgScore() { if (G.solo) return shapeScore(shapeParts()); const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
 /* Phase 6 (R5-04): two hours is too short for the department's scores to fall, so tapping through the Rush earned three stars. The
    Rush is about speed: the charge nurse's Rush stars are capped by pace, the average minutes from the door to a provider (still-waiting
@@ -909,7 +920,7 @@ const paced = () => G.level === 'rush' && G.mode !== 'md';
    the Rush: 5, 4 and 3 (2.5, 2.0 and 1.5 an hour, the top of a busy real shift: the game is meant to be a rush). */
 const SEEN_FOR = { shift: [30, 24, 18], rush: [5, 4, 3] };
 // v0.42 (the owner: a lighter own list on harder levels, with the board to run too): patients you see yourself for 3, 2 and 1 stars
-const SEEN_SOLO = { rush: [3, 2, 1], easy: [14, 11, 8], med: [11, 8, 6], hard: [8, 6, 4] };   // the owner, Nov 28, 2026: 2.5, 2.0 and 1.5 patients an hour
+const SEEN_SOLO = { rush: [3, 2, 1], easy: [14, 11, 8], med: [11, 8, 6], hard: [8, 6, 4], w8: [8, 6, 4], w8b: [7, 5, 4], hell: [6, 4, 3], w16: [14, 11, 8] };   // v0.49: the week's shifts, by their hours and load   // the owner, Nov 28, 2026: 2.5, 2.0 and 1.5 patients an hour
 const seenLim = () => (G.solo ? SEEN_SOLO[G.level] || SEEN_SOLO.med : SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift']);
 const seenStars = n => { const L = seenLim(); return n >= L[0] ? 3 : n >= L[1] ? 2 : n >= L[2] ? 1 : 0; };
 function overallStars() {
@@ -3974,6 +3985,9 @@ function minuteTick() {
     if (d.unjust === 10) toast(`${D.name} is still on and nothing is broken. Ambulances are driving past you.`, 'bad');
     if (d.unjust > 20) G.ev.regionDue = true;
   }
+  // v0.49: the double. At 19:00 the night crew takes over the staff jobs (fresh legs: morale back up, breaks reset); the player stays on
+  const RL = LEVELS[G.level].relief;
+  if (RL && t >= RL && !G.ev.relief) { G.ev.relief = true; for (const s of G.staff) if (present(s)) { s.morale = Math.max(s.morale, 80); s.lastBreak = t; } toast('19:00: the night crew takes over. Fresh staff, same patients. You stay on.', 'info'); }
   if (staffSat() < 20 && runsBoard()) endShift('walkout');   // the attending doesn't run staffing
 }
 /* ---------- keeping people informed ---------- */
@@ -5349,7 +5363,7 @@ const OC = {
   LEVELS, STARS, STARS_MD, ZONES, ZONE_NAME, ROOMS, SPECS, WORK, TREAT, ALERTS, GOALS, SCEN, PACKS, CASES, LANGS,
   LABS, IMGS, NEED, RES, IMG_NORMAL, detResult, DET_KIND, DET_NAME, needOf,
   pt, room, staff, roomOf, roomName, label, clock, active, inRooms, boarders, isProv, present,
-  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
+  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
   boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
