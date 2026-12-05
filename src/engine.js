@@ -93,6 +93,38 @@ const LEVELS = {
 /* v0.49: a week ends when a side of the score shape falls under COLLAPSE at the end of a shift (or the shift fails). Under WARN during a
    shift, the game warns that side by name. */
 const WEEK = ['w8', 'w8b', 'hell'], WEEK_X = 'w16', HELL_SCEN = ['mci', 'ct', 'short', 'board'], COLLAPSE = 40, WARN = 50;
+/* v0.50 (roguelite step 2): cards. Between the week's shifts the player picks one of three; it holds for the rest of the week. Each one
+   changes a rule and costs something. fx: multipliers on the level's walk, ems, alerts, board (time until a bed upstairs frees) and consult
+   (minutes between radio calls); adds to boarders, callouts and start morale; lit multiplies legal risk added; staff adds to the roster,
+   drop takes people off it. Nothing here gives a clinical answer. */
+const CARDS = {
+  travel: { name: 'Travel nurse', up: 'One more nurse all shift (Quinn, agency).', cost: 'The regulars resent the pay gap: staff morale starts 6 lower.', fx: { staff: [{ id: 'rnQ', role: 'rn', name: 'Quinn', zones: [], float: true, tag: 'agency' }], morale: -6 } },
+  pizza: { name: 'Pizza at huddle', up: 'Staff morale starts 12 higher.', cost: 'The budget comes from somewhere: one tech is cut (Dev).', fx: { morale: 12, drop: ['pct4'] } },
+  hosp: { name: 'Hospitalist push', up: 'Beds upstairs free up a quarter faster.', cost: 'You start with two more boarders.', fx: { board: 0.75, boarders: 2 } },
+  locum: { name: 'Locum doctor', up: 'One more doctor all shift (Dr. Haas).', cost: 'The schedule is thin elsewhere: one more call-out.', fx: { staff: [{ id: 'md4', role: 'md', name: 'Dr. Haas', short: 'Haas' }], callouts: 1 } },
+  quiet: { name: 'Quiet radio', up: 'A quarter fewer ambulances.', cost: 'A fifth more walk-ins.', fx: { ems: 0.75, walk: 1.2 } },
+  huddle: { name: 'Skip the huddle', up: 'Two fewer boarders at the start.', cost: 'Nobody got a word in: staff morale starts 8 lower.', fx: { boarders: -2, morale: -8 } },
+  risk: { name: 'Risk manager on call', up: 'Each legal hit counts a quarter less.', cost: 'Medical direction calls come a quarter more often.', fx: { lit: 0.75, consult: 0.8 } },
+};
+const cardsOf = () => (Array.isArray(G.cards) ? G.cards.filter(k => CARDS[k]) : []);
+// the level with this shift's cards applied (the plain level when there are none, so a shift without cards is unchanged)
+let LVC = null, LVG = null, LVK = '';
+function lv() {
+  const L = LEVELS[G.level] || LEVELS.med, C = cardsOf(); if (!C.length) return L;
+  const key = G.level + ':' + C.join(','); if (LVG === G && LVK === key && LVC) return LVC;
+  const X = Object.assign({}, L, { consult: L.consult.slice() });
+  for (const k of C) { const f = CARDS[k].fx;
+    for (const m of ['walk', 'ems', 'alerts', 'board']) if (f[m]) X[m] *= f[m];
+    if (f.consult) X.consult = X.consult.map(v => Math.round(v * f.consult));
+    for (const a of ['boarders', 'callouts']) if (f[a]) X[a] = Math.max(0, X[a] + f[a]); }
+  LVC = X; LVG = G; LVK = key; return X;
+}
+// three different cards for a night of the week, the same for everyone on that week's seed; ones already held are left out
+function cardDraw(seed, i, have) {
+  const keys = Object.keys(CARDS).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
+  for (let j = keys.length - 1; j > 0; j--) { h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) ^ (h >>> 12); const r = (h >>> 0) % (j + 1); [keys[j], keys[r]] = [keys[r], keys[j]]; }
+  return keys.slice(0, 3);
+}
 
 /* Preset scenarios for teaching: one named problem, at a set point in the shift. */
 const SCENS = {
@@ -565,6 +597,7 @@ const LIT_STEPS = [
 function litAdd(n, why, p) {
   if (G.pre || G.mode !== 'md' || G.train || !n || (G.over && G.fail)) return;   // a fired attending gets no reason added after the firing (R6.9-02)
   if (n > 0) { let list = 0; for (const id in G.pts) if (G.pts[id].mine) list++; n *= 30 / Math.max(30, list); }   // R5.15-06: a mistake weighs its share of the list: past 30 patients each one counts a little less, so the level doesn't decide the grade
+  if (n > 0) for (const k of cardsOf()) if (CARDS[k].fx.lit) n *= CARDS[k].fx.lit;   // v0.50: the risk manager's card
   G.lit = Math.max(0, Math.min(100, (G.lit || 0) + n));
   if (G.lit > (G.litPeak || 0)) G.litPeak = G.lit;   // v0.36 (R5.13-08): the grade reads the shift's peak, so an early mistake doesn't fade by 19:00
   if (n > 0) (G.stats.litLog = G.stats.litLog || []).push({ t: G.t, n, why: (p ? p.name + ': ' : '') + why, who: p ? p.name : null });
@@ -1011,19 +1044,25 @@ function newGame(level, seed, opts) {
     solo: !!opts.solo && !L.train,   // v0.42 (the owner, Nov 30, 2026): one mode. The player runs the board and directs the care of the patients they choose
     scen: SCENS[opts.scen] && !L.train ? opts.scen : 'none',
     wx: WX[opts.wx] && !L.train ? opts.wx : 'clear', wxAir: [],
+    cards: Array.isArray(opts.cards) && !L.train ? opts.cards.filter(k => CARDS[k]).slice(0, 6) : [],   // v0.50: the week's cards
   };
   bedInit();
   if (G.wx === 'fog') G.wxAir = WX.fog.air.map(x => x.slice());
   if (G.wx === 'storm') { const a = randi(60, 200), b = randi(330, 520); G.wxAir = [[a, a + randi(60, 100)], [b, b + randi(60, 100)]]; }
   G.staff = ROSTER.map(mkStaff);
+  for (const k of cardsOf()) { const f = CARDS[k].fx;   // v0.50: a card's people join or leave the roster, and its morale applies to everyone
+    if (f.drop) G.staff = G.staff.filter(x => !f.drop.includes(x.id));
+    if (f.staff) for (const r of f.staff) if (!G.staff.some(x => x.id === r.id)) G.staff.push(mkStaff(r));
+    if (f.morale) for (const x of G.staff) x.morale = clamp(x.morale + f.morale, 0, 100); }
   for (const r of G.rooms) if (r.z === 'ft') r.closed = true;  // Fast Track opens at 09:00
   for (const k in SPECS) G.spec[k] = { mood: 0, at: 0 };
-  G.nextArr.walk = G.t + expo(60 / (L.walk * hourMul(G.t)));
-  G.nextArr.ems = G.t + expo(60 / (L.ems * hourMul(G.t)));
+  const LX = lv();
+  G.nextArr.walk = G.t + expo(60 / (LX.walk * hourMul(G.t)));
+  G.nextArr.ems = G.t + expo(60 / (LX.ems * hourMul(G.t)));
   // You inherit a department that has been running all night.
   let guard = 0;
   while (G.t < 0 && guard++ < 2000) { step(0.25); botStep({}); }
-  seedBoarders(L.boarders + (G.scen === 'board' ? 5 : 0));
+  seedBoarders(LX.boarders + (G.scen === 'board' ? 5 : 0));
   startShift();
   return G;
 }
@@ -1045,7 +1084,7 @@ function seedBoarders(n) {
   }
 }
 function startShift() {
-  const L = LEVELS[G.level];
+  const L = lv();
   G.pre = false; G.t = Math.max(G.t, 0); G.lastMin = Math.floor(G.t);
   if (ecgOn()) for (const id of G.order) { const p = G.pts[id], w = p.work && p.work.ecg;   // R1.15-01: an ECG done overnight was read by the night doctor; it shows signed, and isn't scored
     if (p.loc !== 'gone' && w && w.st === 'done' && p.find.ecg && !(p.ecgs || []).length) { const t = Math.min(0, w.tDone != null ? w.tDone : 0); p.ecgs = [{ src: 'ed', read: p.find.ecg, hr: Math.round(vRaw(p, t).v.hr), t, pick: ecgStemi(p) ? 'stemi' : 'no', tSign: t, done: true, night: true }]; } }
@@ -1388,7 +1427,7 @@ let SUBKEY = null, SUBN = 0;
 function sub(fn) { const s = (rnd() * 2147483647) | 0 || 1, keep = G.rng, k0 = SUBKEY, n0 = SUBN; G.rng = s; SUBKEY = s; SUBN = 0; try { fn(); } finally { G.rng = keep; SUBKEY = k0; SUBN = n0; } }
 const pkey = p => (p && (p.hk || p.id)) || '';
 function arrivals0() {
-  const L = LEVELS[G.level], t = G.t, hm = hourMul(t);
+  const L = lv(), t = G.t, hm = hourMul(t);
   let guard = 0;
   inStream('rngA', () => { while (t >= G.nextArr.walk && guard++ < 5) { sub(spawnWalk); G.nextArr.walk += expo(60 / (L.walk * (wxOf().walk || 1) * hm)); } });
   const surge = (G.mods.surge > t ? 1.6 : 1) * (1 + 0.12 * G.region.hosps.filter(h => h.st !== 'open').length);
@@ -2966,7 +3005,7 @@ function bedInit() {
   G.hosp = {}; for (const h of HOSPS) G.hosp[h.k] = { full: !G.train && chance(0.15) ? randi(60, 240) : -1e9 };
 }
 function bedOut(k) {   // how long until the next person upstairs goes home: few before 10:00, most around midday
-  const L = LEVELS[G.level], t = G.t, tod = t < 180 ? 1.6 : t < 540 ? 0.8 : 1.1;
+  const L = lv(), t = G.t, tod = t < 180 ? 1.6 : t < 540 ? 0.8 : 1.1;
   return UNITS[k].out * L.board * (G.scen === 'board' ? 1.6 : 1) * tod * (0.6 + rnd() * 0.8);
 }
 function bedGive(p) {
@@ -4191,7 +4230,7 @@ const TRAIN_SCENS = { train: TRAIN_SCEN,
 const scenOf = c => (TRAIN_SCENS[c.sc] || (SCEN[c.pk || G.pack] || SCEN.national)[c.sc] || SCEN.national[c.sc] || SCEN.national[0]);
 function surveyMul() { return G.mods.survey > G.t ? 2 : 1; }
 function boxTick(dt) {
-  const b = G.box, L = LEVELS[G.level];
+  const b = G.box, L = lv();
   if (G.t >= b.nextC) { b.q.push({ kind: 'consult', sc: nextScen(), pk: G.pack, unit: 'Medic ' + randi(2, 49), id: ++b.seq }); b.nextC = G.t + randi(L.consult[0], L.consult[1]); }
   if (!b.cur && b.q.length) { const c = b.q.shift(); c.ring = c.kind === 'notify' ? 20 : 10; c.left = c.ring; c.t0 = G.t; b.cur = c; sound('ring'); }
   if (b.cur && !b.cur.taken) { b.cur.left -= dt; if (b.cur.left <= 0) missBox(); }
@@ -4295,7 +4334,7 @@ function eventsTick0() {
   if (G.card || G.train) return;
   if (G.ev.regionDue && !G.ev.regionFired) { G.ev.regionFired = true; fireEv('region'); return; }
   if (G.t < G.ev.next) return;
-  const L = LEVELS[G.level];
+  const L = lv();
   G.ev.next = G.t + randi(L.events[0], L.events[1]);
   const pool = Object.keys(EV).filter(k => EV[k].w && EV[k].w() > 0);
   if (pool.length) fireEv(wpick(pool, k => EV[k].w()));
@@ -4389,7 +4428,7 @@ const EV = {
     },
   },
   sick: {
-    w: () => (G.t > 25 && G.t < G.shift - 40 && G.ev.sick < LEVELS[G.level].sickMax) ? 1.1 : 0,
+    w: () => (G.t > 25 && G.t < G.shift - 40 && G.ev.sick < lv().sickMax) ? 1.1 : 0,
     fire() {
       const pool = G.staff.filter(s => s.st === 'on' && !s.tag && s.id !== 'rnF' && s.id !== G.me);   // the player never calls out sick on themselves
       if (!pool.length) return;
@@ -5363,7 +5402,7 @@ const OC = {
   LEVELS, STARS, STARS_MD, ZONES, ZONE_NAME, ROOMS, SPECS, WORK, TREAT, ALERTS, GOALS, SCEN, PACKS, CASES, LANGS,
   LABS, IMGS, NEED, RES, IMG_NORMAL, detResult, DET_KIND, DET_NAME, needOf,
   pt, room, staff, roomOf, roomName, label, clock, active, inRooms, boarders, isProv, present,
-  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
+  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, CARDS, cardDraw, lv, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
   boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
