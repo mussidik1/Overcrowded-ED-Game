@@ -34,8 +34,17 @@ with sync_playwright() as pw:
     ok(page.is_visible('#report .weekbox') and 'shift 2 of 3' in page.inner_text('#report .weekbox'), 'the summary shows the week, shift 2 of 3 next')
     ok(J("JSON.parse(localStorage.getItem('oc-run')).res.length") == 1, 'the week remembers Monday')
     page.locator('#report .weekbox').screenshot(path=f'{OUT}/week_box.png')
+    # v0.50: a card before Wednesday
+    nc = page.locator('#report .wcard').count()
+    ok(nc == 4 and not page.is_visible('#report [data-act="weekGo"]'), f'three cards and No card are offered before Wednesday, and Next shift waits for the pick ({nc})')
+    ok('+ ' in page.inner_text('#report .week-cards') and '− ' in page.inner_text('#report .week-cards'), 'each card says what it gives and what it costs')
+    page.locator('#report .week-cards').screenshot(path=f'{OUT}/week_cards.png')
+    first = page.get_attribute('#report .wcard >> nth=0', 'data-arg')
+    page.click('#report .wcard >> nth=0'); page.wait_for_timeout(300)
+    ok(page.is_visible('#report [data-act="weekGo"]') and 'Your cards' in page.inner_text('#report .weekbox'), 'after the pick: Next shift, and the card is listed')
     page.click('#report [data-act="weekGo"]'); page.wait_for_timeout(600)
     ok(J("OC.G.level") == 'w8b' and J("OC.G.week.i") == 1, 'Next shift: Wednesday')
+    ok(J("OC.G.cards.join()") == first, f'Wednesday plays with the card ({first})')
     # a collapse: legal risk at its peak makes Legal 20%
     J("OC.G.litPeak = 80; OC.G.lit = 10")
     J(FF); ok(to_report(page), 'Wednesday ends on its summary')

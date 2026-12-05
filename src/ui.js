@@ -1763,7 +1763,7 @@ function helpHTML() {
 <li><b>Where they go.</b> Gray-zone patients get a risk score; you pick home, observation or admit. Call the consult once results are back. Admits wait for a bed upstairs (the <b>Beds</b> chip). Transfers need a hospital that accepts and the right transport.</li>
 <li><b>Also.</b> A language tag needs an interpreter, bleeding trauma massive transfusion, a positive screen isolation. Rehab rides go through the unit secretary (<b>UC</b>).</li>
 <li><b>Divert.</b> Match it to what broke (CT, STEMI, Trauma, Internal Disaster) and lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
-<li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
+<li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Before each shift after Monday, pick one of three <b>cards</b>: each changes a rule and costs something, and holds for the rest of the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
 </ol>`;
 }
 function helpMD() {
@@ -3231,6 +3231,9 @@ const ACT = {
   restart: () => { const now = performance.now(); if (!U.armR || now - U.armR > 3000) { U.armR = now; render(); return; } U.armR = 0; start(U.lvl); },
   menu: () => { if (unsentGuard()) return; save(true); showTitle(); },
   weekGo: () => { if (U.scene === 'report' && unsentGuard()) return; U.weekArm = 0; weekStart(); },   // v0.49: start or go on with the week
+  weekCard: a => { const r = runGet(); if (!cardDue(r) || (a !== 'none' && !E.cardDraw(r.seed, r.i, runCards(r)).includes(a))) return;   // v0.50: one of the three offered, or none
+    r.cards = runCards(r).concat(a === 'none' ? [] : [a]); r.pick = r.i; runSet(r); U.week = r;
+    const box = document.querySelector('.weekbox'); if (box) { box.outerHTML = weekBoxHTML(r); const b = document.querySelector('.weekbox [data-act="weekGo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } } },
   weekDouble: () => { const r = runGet(); if (!r || !r.end || r.end.lost || r.dbl) return; r.dbl = true; r.end = null; runSet(r); weekStart(); },
   weekNew: () => { const r = runGet(); if (r && runNext(r) && r.res.length && !U.weekArm) { U.weekArm = 1; ACT.tmenu('week'); return; }
     U.weekArm = 0; runSet(null); U.week = null; if (U.scene === 'title') ACT.tmenu('week'); else { if (unsentGuard()) return; showTitle(); ACT.tmenu('week'); } },
@@ -3398,14 +3401,17 @@ function runGet() {
 const runSet = r => store('oc-run', r ? JSON.stringify(r) : null);
 const runLevels = r => (r && r.dbl ? E.WEEK.concat(E.WEEK_X) : E.WEEK);
 const runNext = r => (r && !r.end && r.i < runLevels(r).length ? runLevels(r)[r.i] : null);
+const runCards = r => (r && Array.isArray(r.cards) ? r.cards.filter(k => E.CARDS[k]) : []);
+const cardDue = r => !!(runNext(r) && r.i > 0 && r.pick !== r.i);   // v0.50: a card to pick before every shift after the first
 function weekStart() {
   let r = runGet(); if (!r || r.end) { r = { v: 1, seed: dayNum(), day: dayNum(), i: 0, res: [], end: null, dbl: false }; runSet(r); }
-  const lvl = runNext(r); if (!lvl) return;
+  const lvl = runNext(r); if (!lvl || cardDue(r)) return;
   const seed = mixSeed(r.seed, r.i), keep = U.scen;
   U.scen = lvl === 'hell' ? E.HELL_SCEN[seed % E.HELL_SCEN.length] : 'none';
-  U.weekGo = { seed: r.seed, i: r.i };
+  U.weekGo = { seed: r.seed, i: r.i, cards: runCards(r) };
   start(lvl, null, 0, { seed, code: null });
   U.scen = keep;
+  const C = runCards(r); if (C.length) toast(`Your cards: ${C.map(k => E.CARDS[k].name).join(', ')}.`, 'info');
   U.weekWarn = {}; U.weekT = 0;
 }
 // a finished shift of the week: record it once, and end the week on a collapse or a failed shift
@@ -3422,9 +3428,11 @@ function weekBoxHTML(r) {
   if (!r) return '';
   const L = runLevels(r), cells = L.map((k, i) => { const x = r.res[i]; return `<li class="${x ? 'done' : i === r.i && !r.end ? 'next' : ''}"><b>${esc(E.LEVELS[k].name)}</b><span>${x ? `${x.avg} · ${'★'.repeat(x.stars)}${'☆'.repeat(3 - x.stars)}` : i === r.i && !r.end ? 'next' : '—'}</span></li>`; }).join('');
   const total = r.res.reduce((n, x) => n + (x.avg | 0), 0), nx = runNext(r);
-  const btn = nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
+  const C = runCards(r), held = C.length ? `<p class="hint week-held">Your cards: ${C.map(k => `<b>${esc(E.CARDS[k].name)}</b>`).join(', ')}.</p>` : '';
+  const pick = cardDue(r) ? `<h4 class="week-pick-h">Pick a card for ${esc(E.LEVELS[nx].name)}</h4><p class="hint">It holds for the rest of the week. Each one helps and costs.</p><div class="week-cards">${E.cardDraw(r.seed, r.i, C).map(k => { const K = E.CARDS[k]; return `<button type="button" class="wcard" data-act="weekCard" data-arg="${k}"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></button>`; }).join('')}<button type="button" class="wcard none" data-act="weekCard" data-arg="none"><b>No card</b><span>Play it straight.</span></button></div>` : '';
+  const btn = pick ? '' : nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
     : r.end && !r.end.lost && !r.dbl ? `<button type="button" class="big act" data-act="weekDouble">Pick up the double (16 hours)</button>` : `<button type="button" class="big" data-act="weekNew">New week</button>`;
-  return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.COLLAPSE}% at the end of a shift ends the week.</p>${btn}</div>`;
+  return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.COLLAPSE}% at the end of a shift ends the week.</p>${held}${pick}${btn}</div>`;
 }
 // during a week shift: warn once per side when it falls under the warning line (after the first hour, when the scores mean something)
 function weekWatch() {
@@ -3442,7 +3450,7 @@ function start(lvl, lesson, chapter, code) {
   U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = 1;
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
-  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null });
+  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, cards: U.weekGo ? U.weekGo.cards || [] : [] });
   if (U.weekGo) { g().week = { seed: U.weekGo.seed, i: U.weekGo.i }; U.weekGo = null; }   // v0.49: this shift is a night of the week (kept in the save)
   if (lesson) g().tr.lesson = lesson;   // kept with the game, so a saved lesson resumes as that lesson
   else if (lvl === 'train' && chapter > 0) { const C = chList(chMode())[chapter]; if (C) { g().tr.step = C.at; g().tr.need = 1; } }   // a later chapter: the Next button is already known

@@ -1328,3 +1328,13 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 .week-days li.done { border-color: var(--good); } .week-days li.next { border-color: var(--accent); background: #EEF3FC; }
 .weekbox .big { width: 100%; margin-top: 4px; }
 .lvl.week-day { cursor: default; }
+/* v0.50: the week's cards */
+.week-pick-h { margin: 8px 0 2px; font: 700 15px var(--ui); }
+.week-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 6px 0; }
+.wcard { text-align: left; border: 2px solid #CBD2DA; border-radius: 10px; background: #FAFBFC; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; min-height: 44px; }
+.wcard:hover, .wcard:focus-visible { border-color: var(--accent); }
+.wcard b { font: 700 15px var(--ui); }
+.wcard span { font: 400 13.5px/1.3 var(--body); color: var(--ink-2); }
+.wcard .up { color: var(--good); } .wcard .cost { color: #B4232F; }
+.wcard.none { background: #fff; }
+.week-held { margin: 4px 0; }
