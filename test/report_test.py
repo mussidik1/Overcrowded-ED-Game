@@ -80,9 +80,10 @@ with sync_playwright() as pw:
     ok('10 minutes' in rep, 'the summary names the 10-minute signature target')
     ok('Clinical accuracy' not in rep and 'Orders and diagnoses right' in rep, 'the second "clinical" number is named for what it counts (R5.13-09)')
     ok('Legal risk peaked at' in rep and 'Legal risk at its peak' in rep, 'Legal is labelled as the shift\'s peak risk')
-    ok('from the average of your own scores' in rep or 'capped by the patients you saw' in rep, 'the stars say where they come from')
+    ok('from the shape below' in rep or 'from the average of your own scores' in rep or 'capped by the patients you saw' in rep, 'the stars say where they come from')
     cards = J("[...document.querySelectorAll('#report .scards')[0].querySelectorAll('.scard')].map(c => c.innerText.replace(/\\n/g, ' | '))")
-    ok(len(cards) == 4 and not any('The Box' in c for c in cards[:1]), f'the Clinical card never blames the Box ({cards[0]})')
+    clin = [c for c in cards if c.upper().startswith('CLINICAL')]   # v0.48: five sides of the score shape
+    ok(len(cards) == 5 and clin and 'The Box' not in clin[0], f'the Clinical card never blames the Box ({clin[:1]})')
     J("OCUI.showTitle()"); page.wait_for_timeout(300)
     J("OCUI.U.sheet = { type: 'help' }; OCUI.render()"); page.wait_for_timeout(300)
     help_md = page.inner_text('#sheet')

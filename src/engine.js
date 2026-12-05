@@ -882,7 +882,22 @@ function mdScores() {
 }
 const gradeParts = () => { if (G.solo) { const m = mdScores(), s = scores(); return [s.patients, s.admin, s.staff, m.clinical, m.dx, m.radio, m.legal]; }   // v0.42: one grade, the department's and your own
   if (G.mode === 'md') { const m = mdScores(); return [m.clinical, m.dx, m.radio, m.legal]; } const s = scores(); return [s.patients, s.clinical, s.admin, s.staff]; };
-function avgScore() { const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
+/* v0.48 (the owner, Dec 5, 2026: the score shape): the one-mode game is graded on five sides, drawn as a pentagon. Clinical folds in your
+   orders, diagnoses and radio calls (the mean of those graded). A full pentagon is 100. The score is the shape's filled area as a share of
+   the full one: sqrt(mean of v[i] * v[i+1]) around the shape, so equal sides score their value and one weak side costs more than its
+   share of a plain average (a lopsided shift can't hide a hole). A side with nothing to grade yet is left out. */
+const SHAPE = ['patients', 'clinical', 'flow', 'staff', 'legal'];
+const SHAPE_NAME = { patients: 'Patients', clinical: 'Clinical', flow: 'Flow', staff: 'Staff', legal: 'Legal' };
+function shapeParts() {
+  const m = mdScores(), s = scores(), c = [m.clinical, m.dx, m.radio].filter(x => x != null);
+  return { patients: s.patients, clinical: c.length ? Math.round(c.reduce((a, b) => a + b, 0) / c.length) : null, flow: s.admin, staff: s.staff, legal: m.legal };
+}
+function shapeScore(parts) {
+  const v = SHAPE.map(k => parts[k]).filter(x => x != null).map(x => Math.max(0, Math.min(100, x))); if (!v.length) return 0; if (v.length === 1) return Math.round(v[0]);
+  let a = 0; for (let i = 0; i < v.length; i++) a += v[i] * v[(i + 1) % v.length];
+  return Math.round(Math.sqrt(a / v.length));
+}
+function avgScore() { if (G.solo) return shapeScore(shapeParts()); const v = gradeParts().filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
 /* Phase 6 (R5-04): two hours is too short for the department's scores to fall, so tapping through the Rush earned three stars. The
    Rush is about speed: the charge nurse's Rush stars are capped by pace, the average minutes from the door to a provider (still-waiting
    patients count to the end). 15 or under keeps three stars, 25 two, 40 one. */
@@ -4827,7 +4842,7 @@ function endShift(reason) {
   const S = G.stats;
   G.report = {
     level: G.level, solo: !!G.solo, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
-    stars: G.fail ? 0 : overallStars(), avg: avgScore(), own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
+    stars: G.fail ? 0 : overallStars(), avg: avgScore(), shape: G.solo ? shapeParts() : null, own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
     expired: S.expired + deadHere.length,   // audit R5-02: the dead who haven't left yet count too, whenever they arrived (R6.8-01)
     noTeam: S.noTeam || 0, lyticLate: S.lyticLate || 0,
@@ -5334,7 +5349,7 @@ const OC = {
   LEVELS, STARS, STARS_MD, ZONES, ZONE_NAME, ROOMS, SPECS, WORK, TREAT, ALERTS, GOALS, SCEN, PACKS, CASES, LANGS,
   LABS, IMGS, NEED, RES, IMG_NORMAL, detResult, DET_KIND, DET_NAME, needOf,
   pt, room, staff, roomOf, roomName, label, clock, active, inRooms, boarders, isProv, present,
-  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
+  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
   boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
