@@ -1763,7 +1763,7 @@ function helpHTML() {
 <li><b>Where they go.</b> Gray-zone patients get a risk score; you pick home, observation or admit. Call the consult once results are back. Admits wait for a bed upstairs (the <b>Beds</b> chip). Transfers need a hospital that accepts and the right transport.</li>
 <li><b>Also.</b> A language tag needs an interpreter, bleeding trauma massive transfusion, a positive screen isolation. Rehab rides go through the unit secretary (<b>UC</b>).</li>
 <li><b>Divert.</b> Match it to what broke (CT, STEMI, Trauma, Internal Disaster) and lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
-<li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
+<li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
 </ol>`;
 }
 function helpMD() {
@@ -3230,6 +3230,10 @@ const ACT = {
   resumeSave: () => resumeSave(),
   restart: () => { const now = performance.now(); if (!U.armR || now - U.armR > 3000) { U.armR = now; render(); return; } U.armR = 0; start(U.lvl); },
   menu: () => { if (unsentGuard()) return; save(true); showTitle(); },
+  weekGo: () => { if (U.scene === 'report' && unsentGuard()) return; U.weekArm = 0; weekStart(); },   // v0.49: start or go on with the week
+  weekDouble: () => { const r = runGet(); if (!r || !r.end || r.end.lost || r.dbl) return; r.dbl = true; r.end = null; runSet(r); weekStart(); },
+  weekNew: () => { const r = runGet(); if (r && runNext(r) && r.res.length && !U.weekArm) { U.weekArm = 1; ACT.tmenu('week'); return; }
+    U.weekArm = 0; runSet(null); U.week = null; if (U.scene === 'title') ACT.tmenu('week'); else { if (unsentGuard()) return; showTitle(); ACT.tmenu('week'); } },
   // From the report: one tap runs the same shift again (a class shift as the same class shift). A class code from another version
   // can't be replayed: say so instead of quietly starting a different shift.
   again: () => { if (unsentGuard()) return; U.armR = 0; const R = lastReport(), c = R && R.R && R.R.code ? E.readCode(R.R.code) : null; if (R && R.R && R.R.code && (!c || c.stale)) { res({ ok: false, why: `Class code ${R.R.code} was made on another version of the game, so it can’t be replayed. Ask your instructor for a new code.` }); return; } start(U.lvl, null, null, c); },
@@ -3326,13 +3330,16 @@ function titleHTML() {
   if (U.tm === 'about') return aboutHTML(store('oc-seen-about') ? head('About Code Black') : '');
   const wxs = `<div class="packs wxp"><span id="wxLab">Weather</span><div class="segs s5">${Object.entries(E.WX).map(([k, W]) => `<button type="button" class="seg${(U.wx || 'clear') === k ? ' on' : ''}" data-act="weather" data-arg="${k}" aria-pressed="${(U.wx || 'clear') === k}">${esc(W.name.split(' ')[0])}</button>`).join('')}</div><select class="wx-sel" data-pick="weather" aria-labelledby="wxLab">${Object.entries(E.WX).map(([k, W]) => `<option value="${k}"${(U.wx || 'clear') === k ? ' selected' : ''}>${esc(W.name)}</option>`).join('')}</select><small>${esc(E.WX[U.wx || 'clear'].blurb)}</small></div>`;
   if (U.tm === 'play') return `<div class="card t-sub-menu">${head('Play a shift', role + ', 07:00 to 19:00. <small class="t-warn">A teaching game, not clinical guidance. No licensed clinician has reviewed it yet.</small>')}<div class="levels">${lv}<button type="button" class="lvl t-go cc-go" data-act="classCode"><span class="dot" style="background:#4F5A6B"></span><span><b>Class code</b><small>Play your instructor's shift, or make one for a class.</small></span><span class="t-chev" aria-hidden="true">›</span></button></div>${scens}${wxs}<div class="packs pkp"><span id="pkLab">Radio calls</span><div class="segs">${packs}</div><select class="pk-sel" data-pick="pack" aria-labelledby="pkLab">${Object.entries(E.PACKS).map(([k, P]) => `<option value="${k}"${U.pack === k ? ' selected' : ''}>${esc(P.name)}</option>`).join('')}</select><small>${esc(E.PACKS[U.pack].note)}</small></div></div>`;
+  if (U.tm === 'week') { const r = runGet(), nx = runNext(r);
+    return `<div class="card t-sub-menu">${head('Run a week', 'Monday, Wednesday, Friday: three short shifts, harder each time. Your score shape carries the week: a side under ' + E.COLLAPSE + '% at the end of a shift ends it. <small class="t-warn">A teaching game, not clinical guidance.</small>')}<div class="levels">${E.WEEK.map(k => `<div class="lvl week-day"><span class="dot" style="background:${k === 'hell' ? 'var(--bad)' : k === 'w8b' ? 'var(--warn)' : 'var(--good)'}"></span><span><b>${esc(E.LEVELS[k].name)}</b><small>${esc(E.LEVELS[k].blurb)}</small></span></div>`).join('')}</div>${r && (r.res.length || r.end) ? weekBoxHTML(r) : ''}${!r || !(r.res.length || r.end) ? `<button type="button" class="big act" data-act="weekGo">Start today’s week</button>` : ''}${r && nx && r.res.length ? `<button type="button" class="big t-quit" data-act="weekNew">${U.weekArm ? 'Tap again to give up this week' : 'Give up this week'}</button>` : ''}<p class="hint">Today’s week is the same for everyone playing this version today.</p></div>`; }
   if (U.tm === 'learn') return `<div class="card t-sub-menu">${head('Learn', 'Start with Orientation, then the Lessons. <small class="t-warn">A teaching game, not clinical guidance. Written with AI: <b>no licensed clinician has reviewed it yet</b>.</small>')}${modes}<div class="levels">${train}${lessons}</div><div class="t-links"><button type="button" data-act="help">How to play</button><button type="button" data-act="words">What the words mean</button></div></div>`;
   if (U.tm === 'set') return `<div class="card t-sub-menu">${head('Settings')}<div class="t-sets">${set('view', 'Board', U.view === 'map' ? 'floor plan' : 'list')}${U.view === 'map' ? set('three', 'Floor', U.three ? '3D' : 'flat') : ''}${U.view === 'map' && U.three ? set('cam3d', '3D view', U.cam3d === 'angled' ? 'angled' : 'top-down') : ''}${U.view === 'map' && U.three ? set('q3d', '3D detail', Q3D_NAME[U.q3d]) : ''}${set('sound', 'Sound', U.sound ? 'on' : 'off')}${set('plain', 'Plain words', PLAIN() ? 'on' : 'off')}${document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches ? set('fullscreen', 'Full screen', document.fullscreenElement ? 'on' : 'off') : ''}</div>${IOS_TIP ? '<p class="t-tip">On an iPhone, add this page to your Home Screen (Share, then Add to Home Screen) to play full screen.</p>' : ''}</div>`;
   const stars = ['easy', 'med', 'hard'].reduce((n, k) => n + (bestOf(k) ? bestStars(k) : 0), 0);
   const learnBadge = store(trainedKey(U.mode)) ? '<span class="best">Done ✓</span>' : chD ? `<span class="best">${chD} of ${chN}</span>` : fresh ? '<span class="best go">Start here</span>' : '';
   const play = row('play', DOT.med, 'Play a shift', 'Four shifts, plus class scenarios.', stars ? `<span class="best">${stars} ★</span>` : '');
   const learn = row('learn', 'var(--accent)', 'Learn', 'Orientation, then short lessons by condition.', learnBadge);
-  return `<div class="card t-main">${replaceHTML()}${staleClassHTML()}${brand}<p class="t-sub">Run a 32-bed ED, and direct the care of the patients you choose.</p>${rankLine('ed')}<div class="levels">${resume}${fresh ? learn + play : play + learn}${row('set', '#6B7280', 'Settings', '')}</div><div class="t-links"><button type="button" data-act="help">How to play</button>${lastReport() ? '<button type="button" data-act="lastReport">Last summary</button>' : ''}<button type="button" data-act="tmenu" data-arg="about">About</button></div></div>`;
+  const wr = runGet(), wnx = runNext(wr), week = row('week', '#B5126F', 'Run a week', 'Three short shifts in a row. Don’t let the shape collapse.', wnx && wr.i > 0 ? `<span class="best">Day ${wr.i + 1}</span>` : '');
+  return `<div class="card t-main">${replaceHTML()}${staleClassHTML()}${brand}<p class="t-sub">Run a 32-bed ED, and direct the care of the patients you choose.</p>${rankLine('ed')}<div class="levels">${resume}${fresh ? learn + play + week : play + week + learn}${row('set', '#6B7280', 'Settings', '')}</div><div class="t-links"><button type="button" data-act="help">How to play</button>${lastReport() ? '<button type="button" data-act="lastReport">Last summary</button>' : ''}<button type="button" data-act="tmenu" data-arg="about">About</button></div></div>`;
 }
 function clearToasts() { const b = $('#toasts'); if (b) b.innerHTML = ''; TQ.length = 0; clearTimeout(toastPump.t); msgOn(false); }
 /* ---------- the first-visit page (v0.22): what this is, who it's for, privacy, credits. Later it's About on the menu. ---------- */
@@ -3376,6 +3383,55 @@ function replaceHTML() {
   const d = U.replaceAsk && readSave(); if (!d) return '';
   return `<div class="t-note" role="alertdialog" aria-labelledby="rpQ"><p id="rpQ">Starting a new shift replaces your saved one (${esc(d.G.mode === 'md' ? 'Attending' : 'Charge nurse')}, ${esc((E.LEVELS[d.G.level] || {}).name || '')}, paused at ${esc(E.clock(d.G.t))}).</p><button type="button" data-act="replaceNo">Keep my shift</button> <button type="button" data-act="replaceGo">Start the new one</button></div>`;
 }
+/* ---------- v0.49: the week (roguelite step 1b) ----------
+   Three short shifts in a row: Monday (8 hours), Wednesday (8 hours, busy), Friday (the hell shift: 8 hours and one disaster). The week
+   ends if a side of the score shape is under 40% at the end of a shift, or a shift fails. Survive it and the double (16 hours) is on offer.
+   Today's week is the same for everyone on this version: its seed is the date. The run lives in 'oc-run', apart from the shift's save. */
+const dayNum = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const mixSeed = (a, b) => { let h = (a | 0) ^ Math.imul(b + 1, 0x9E3779B1); h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35); return ((h ^ (h >>> 16)) >>> 0) % 2147483647; };
+function runGet() {
+  try { const r = JSON.parse(store('oc-run') || 'null');
+    if (r && r.v === 1 && Number.isFinite(r.seed) && Number.isInteger(r.i) && r.i >= 0 && r.i <= E.WEEK.length + 1 && Array.isArray(r.res) && r.res.length <= E.WEEK.length + 1) return r;
+  } catch (e) { /* a broken run starts again */ }
+  return null;
+}
+const runSet = r => store('oc-run', r ? JSON.stringify(r) : null);
+const runLevels = r => (r && r.dbl ? E.WEEK.concat(E.WEEK_X) : E.WEEK);
+const runNext = r => (r && !r.end && r.i < runLevels(r).length ? runLevels(r)[r.i] : null);
+function weekStart() {
+  let r = runGet(); if (!r || r.end) { r = { v: 1, seed: dayNum(), day: dayNum(), i: 0, res: [], end: null, dbl: false }; runSet(r); }
+  const lvl = runNext(r); if (!lvl) return;
+  const seed = mixSeed(r.seed, r.i), keep = U.scen;
+  U.scen = lvl === 'hell' ? E.HELL_SCEN[seed % E.HELL_SCEN.length] : 'none';
+  U.weekGo = { seed: r.seed, i: r.i };
+  start(lvl, null, 0, { seed, code: null });
+  U.scen = keep;
+  U.weekWarn = {}; U.weekT = 0;
+}
+// a finished shift of the week: record it once, and end the week on a collapse or a failed shift
+function weekRecord(R, G) {
+  const w = G.week, r = runGet(); if (!w || !r || r.end || w.seed !== r.seed || w.i !== r.i || runNext(r) !== R.level) return null;
+  const S = R.shape || {}, weak = E.SHAPE.filter(k => S[k] != null && S[k] < E.COLLAPSE).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
+  r.res.push({ lvl: R.level, avg: R.avg | 0, stars: R.stars | 0, shape: S });
+  r.i++;
+  if (R.fail || weak.length) r.end = { why: R.fail === 'fired' ? 'You were let go' : R.fail ? 'The staff walked out' : `The department collapsed: ${weak.join(', ')}` , lost: true };
+  else if (r.i >= runLevels(r).length) r.end = { why: r.dbl ? 'You survived the week and the double' : 'You survived the week', lost: false };
+  runSet(r); return r;
+}
+function weekBoxHTML(r) {
+  if (!r) return '';
+  const L = runLevels(r), cells = L.map((k, i) => { const x = r.res[i]; return `<li class="${x ? 'done' : i === r.i && !r.end ? 'next' : ''}"><b>${esc(E.LEVELS[k].name)}</b><span>${x ? `${x.avg} · ${'★'.repeat(x.stars)}${'☆'.repeat(3 - x.stars)}` : i === r.i && !r.end ? 'next' : '—'}</span></li>`; }).join('');
+  const total = r.res.reduce((n, x) => n + (x.avg | 0), 0), nx = runNext(r);
+  const btn = nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
+    : r.end && !r.end.lost && !r.dbl ? `<button type="button" class="big act" data-act="weekDouble">Pick up the double (16 hours)</button>` : `<button type="button" class="big" data-act="weekNew">New week</button>`;
+  return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.COLLAPSE}% at the end of a shift ends the week.</p>${btn}</div>`;
+}
+// during a week shift: warn once per side when it falls under the warning line (after the first hour, when the scores mean something)
+function weekWatch() {
+  const G = g(); if (!G || !G.week || G.over || G.pre || G.t < 60 || G.t - (U.weekT || 0) < 5) return;
+  U.weekT = G.t; U.weekWarn = U.weekWarn || {};
+  for (const s of E.weakSides(E.WARN)) if (!U.weekWarn[s.k]) { U.weekWarn[s.k] = 1; toast(`Week warning: ${s.name} is at ${s.v}%. Under ${E.COLLAPSE}% at the end of the shift ends the week.`, 'alert'); }
+}
 function start(lvl, lesson, chapter, code) {
   if (!U.replaceGo && U.scene === 'title' && readSave()) { U.replaceAsk = [lvl, lesson, chapter, code]; U.tm = 'main'; showTitle(); const b = document.querySelector('#title [data-act="replaceNo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } return; }
   U.replaceAsk = null;
@@ -3387,6 +3443,7 @@ function start(lvl, lesson, chapter, code) {
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
   E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null });
+  if (U.weekGo) { g().week = { seed: U.weekGo.seed, i: U.weekGo.i }; U.weekGo = null; }   // v0.49: this shift is a night of the week (kept in the save)
   if (lesson) g().tr.lesson = lesson;   // kept with the game, so a saved lesson resumes as that lesson
   else if (lvl === 'train' && chapter > 0) { const C = chList(chMode())[chapter]; if (C) { g().tr.step = C.at; g().tr.need = 1; } }   // a later chapter: the Next button is already known
   $('#title').hidden = true; $('#report').hidden = true;
@@ -3441,7 +3498,7 @@ function reportHTML(R, ledger, at) {
   const LED = { ecg: 'ECGs you signed', dx: 'Diagnoses you called', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
   const rows = Object.entries(led).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${LED[k] || k}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${Math.round(v)}</td></tr>`).join('');
   const t = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' && !R.solo ? 'Attending shift summary' : 'Shift summary'}</h2>${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
+  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' && !R.solo ? 'Attending shift summary' : 'Shift summary'}</h2>${U.week && U.scene === 'report' && R.level && E.LEVELS[R.level] && E.LEVELS[R.level].week ? weekBoxHTML(U.week) : ''}${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
 <p class="rep-meta">${R.solo ? 'The whole ED' : R.mode === 'md' ? 'Attending' : 'Charge nurse'} · ${esc(L.name)}${R.scen && R.scen !== 'none' ? ' · ' + esc(E.SCENS[R.scen].name) : ''} · ${new Date(at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · Name: <span class="rep-name">&nbsp;</span></p>${R.code || R.realSec ? `<p class="rep-meta rep-class">${R.code ? `Class code <b>${esc(R.code)}</b>` : ''}${R.code && R.realSec ? ' · ' : ''}${R.realSec ? esc(realTxt(R).replace(/^played/, 'Played')) : ''}${R.bedFirst ? ` · ${R.bedFirst} bedded before registration` : ''}</p>` : ''}
 <p class="rep-note">A teaching game, not clinical guidance. No licensed clinician has reviewed its clinical content yet.</p>
 ${cbSendHTML(R, at)}${mmHTML(R)}${mdReportHTML(R, t)}
@@ -3571,7 +3628,7 @@ const RANKS = {
   ed: ['Orientee', 'Team lead', 'Shift lead', 'Flow coordinator', 'Department lead', 'ED director', 'Chief of emergency services'],   // v0.42: the one-mode game's single rank
 };
 const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
-const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9 };   // points per star
+const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9, w8: 2, w8b: 3, hell: 4, w16: 5 };   // points per star (v0.49: the week's shifts by their minutes and load)
 // R5.15-05: the attending's Rush is two hours with no legal build-up and a low workload cap, so it earns half (rounded down): 3 or 2 stars give 1 point
 const rankGain = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
@@ -3617,6 +3674,7 @@ function showReport() {
   if (!R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-best4-' + bestPre(bm) + R.level, String(R.avg));
   if (!R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + bestPre(bm) + R.level) || -1))) store('oc-bests-' + bestPre(bm) + R.level, String(R.stars | 0));
   const at = Date.now();
+  U.week = G.week ? weekRecord(R, G) || runGet() : null;   // v0.49: a night of the week
   U.career = careerAdd(R, at);
   U.cbName = ''; U.leaveAsk = null;
   saveRep({ v: 1, R: Object.assign({}, R, { ver: GAME_V, mdSeen: (G.stats.md || {}).seen || 0, mdHarm: (G.stats.md || {}).harm || 0, mdDied: (R.md || {}).died || 0, mdArrestOpen: (R.md || {}).arrestLeft || 0, mdCodeLost: (R.md || {}).codeLost || 0, mdContra: (G.stats.md || {}).contra || 0, mdUnneeded: (G.stats.md || {}).unneeded || 0 }), led: G.ledger, at });   // a full or blocked store: the summary and Send still work now (U.lastRep)
@@ -3671,8 +3729,9 @@ function frameBody(now) {
   const G = g();
   if (G && U.scene === 'game' && !isPaused() && !G.over && !U.hold && !(U.freeze && !U.ff)) {   // U.freeze: test harness, turn-based play
     if (!U.ff && !G.train) { const S = G.stats; S.realSec = (S.realSec || 0) + dt; const sp = S.spdSec || (S.spdSec = {}); sp[U.speed] = (sp[U.speed] || 0) + dt; }   // real time played, for the summary
-    let left = dt * (U.ff || U.speed) * BASE;
+    let left = dt * (U.ff || U.speed) * BASE * ((E.LEVELS[(g() || {}).level] || {}).pace || 1);   // v0.49: the week's short shifts run a faster clock
     while (left > 1e-6) { const s = Math.min(0.1, left); E.step(s); left -= s; if (G.card || G.over) break; if (U.ff && coachWaitDone()) { U.ff = 0; U.hold = true; break; } }
+    weekWatch();
     save(false);
   } else if (G && U.scene === 'title') {
     demoAcc += dt;

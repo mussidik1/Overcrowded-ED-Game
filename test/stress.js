@@ -4,7 +4,7 @@ OC.hooks.toast = () => {}; OC.hooks.sound = () => {};
 // v0.10: the five-minute shift, and every scenario, get the same treatment; vitals must always be numbers.
 const RUNS = [['rn', 'easy'], ['rn', 'med'], ['rn', 'hard'], ['md', 'med'], ['md', 'hard'], ['rn', 'rush'], ['md', 'rush'],
   ['rn', 'med', 'ct'], ['rn', 'med', 'mci'], ['rn', 'med', 'board'], ['rn', 'med', 'short'], ['rn', 'rush', 'mci'], ['md', 'med', 'board'],
-  ['solo', 'easy'], ['solo', 'med'], ['solo', 'hard'], ['solo', 'rush'], ['solo', 'med', 'mci']];   // v0.42: the one-mode game: the board and the calls together
+  ['solo', 'easy'], ['solo', 'med'], ['solo', 'hard'], ['solo', 'rush'], ['solo', 'med', 'mci'], ['solo', 'w8'], ['solo', 'w8b'], ['solo', 'hell', 'ct'], ['solo', 'w16']];   // v0.49: the week's shifts   // v0.42: the one-mode game: the board and the calls together
 let badVitals = 0;
 const vitalsOK = () => {
   for (const p of Object.values(OC.G.pts)) {
