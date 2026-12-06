@@ -13,7 +13,7 @@
   - ts: O positive, antibody screen negative
   - vbg: pH 7.39, pCO2 42
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
-- **Treatments the key requires:** needle, ctube
+- **Treatments the key requires:** o2, needle, ctube
 - **Disposition:** admission. **Consult:** Trauma Surgery
 - **Diagnosis choices shown:** Tension pneumothorax (right) · Cardiac tamponade · Massive hemothorax · Simple pneumothorax
 - **Must not miss:** yes
@@ -46,10 +46,10 @@
 - **Right drugs for meds (any fills the slot):** Hypertonic saline (hts), Mannitol (mannitol)
 - **Fine add-ons:** Levetiracetam (levet), Fentanyl (fent)
 - **Harm (scored as a harm, with the reason the player sees):**
-  - Tenecteplase (tnk): it isn't safe for this patient (the case's lesson says why)
-  - Heparin (heparin): it isn't safe for this patient (the case's lesson says why)
-  - Enoxaparin (enox): it isn't safe for this patient (the case's lesson says why)
-  - Aspirin (asa): it isn't safe for this patient (the case's lesson says why)
+  - Tenecteplase (tnk): a head injury that is getting worse may be bleeding inside the skull, and a clot buster makes it bleed faster
+  - Heparin (heparin): a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster
+  - Enoxaparin (enox): a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster
+  - Aspirin (asa): a head injury that is getting worse may be bleeding inside the skull, and aspirin adds to the bleeding
 - **Disposition:** the OR. **Consult:** Neurosurgery
 - **Diagnosis choices shown:** Epidural hematoma (right) · Subdural hematoma · Subarachnoid hemorrhage · Concussion
 - **Must not miss:** yes

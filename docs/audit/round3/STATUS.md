@@ -15,7 +15,7 @@ Round 3 re-reviewed the round-2 fixes. The six reports are in this folder; the f
 Not fixed in round 3:
 - **R2.3-04:** three commits still record the accidental `node_modules` symlink (`eb88030`, `46033b8`, `d1da54a`). The current tree is clean, and `.gitignore` now stops a repeat. Removing it from history needs a force-push, which the session's permission check refused. Closed, won't fix: the owner chose to leave it (Nov 24, 2026). The link holds only a folder path from a throwaway cloud machine, and rewriting `main` and `3d` would change every commit id since round 2.
 - **R6.3-08:** fixed after release. The README said three clinicians reviewed v0.15. The owner confirmed they were not real people (Nov 24, 2026); the v0.16 paragraph now says they were AI reviewers role-playing those parts.
-- **R6.3-11:** some contraindication reasons are generic. The worst ones were fixed under R1.3-04.
+- **R6.3-11:** some contraindication reasons were generic. The worst ones were fixed under R1.3-04; the last four cases (the STEMI mimic and the epidural hematoma) got their own in v0.54.0, and `rules28.js` now fails if any harm falls back to the generic reason.
 - **Lows and nitpicks:** the remaining ones in the six reports go to the phases in `docs/PRO_AUDIT.md`.
 
 The round-3 fixes were treated as bug fixes under the six-reviewer rule: each one answers a finding. So no round 4 was run before the merge.

@@ -22,3 +22,9 @@ assert(OC.RXOK.bbod.meds.includes('glucagon') && OC.CONTRA.bbod.includes('metop'
 assert(OC.RXOK.adrenal.meds.join() === 'hydrocort' && OC.ALSO.adrenal.includes('dexa'), 'adrenal crisis: hydrocortisone; dexamethasone is a fine add-on, not the first choice');
 assert(OC.RXREQ.sickle.abx.length === 2 && OC.CASES.find(c => c.k === 'sickle').tr.includes('blood'), 'acute chest syndrome: ceftriaxone plus azithromycin, and a transfusion');
 assert(OC.HCG_CASES.has('storm'), 'thyroid storm in a woman of childbearing age needs a pregnancy test');
+
+// v0.54 (R6.3-11): every harm in every case has its own reason, never the generic one
+{ const gen = OC.contraWhy({ ck: 'none' }, 'asa'), miss = [];
+  for (const k in OC.CONTRA) for (const d of OC.CONTRA[k]) for (const x of d === '@bleed' ? ['heparin', 'asa'] : [d]) if (OC.contraWhy({ ck: k }, x) === gen) miss.push(k + ':' + x);
+  assert(miss.length === 0, `every harm has its own reason (generic: ${miss.join(' ') || 'none'})`); }
+assert(!/pericard/i.test(OC.contraWhy({ ck: 'pericard' }, 'heparin')) && !/epidural|hematoma/i.test(OC.contraWhy({ ck: 'edh' }, 'tnk')), 'the new reasons don\'t name the diagnosis');
