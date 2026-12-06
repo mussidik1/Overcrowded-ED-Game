@@ -604,7 +604,7 @@ const H3D = {
   drag: () => { U.mapDrag = performance.now() + 250; },
   live: () => U.scene === 'game' && !U.paused && !U.modal,
   on: () => floor3d() && (U.scene === 'game' || U.scene === 'title'),
-  fail: (err, why) => { D3.failed = true; off3d(); if (why === 'lost') toast('The 3D floor stopped. Showing the flat map; reload to get 3D back.', 'bad'); },
+  fail: (err, why) => { D3.failed = true; off3d(); if (why === 'lost') { U.noFloorSaid = true; toast('The 3D floor stopped. Showing the list board; reload to get 3D back.', 'bad'); } },
   tap(kind, id, cx, cy, far) {
     let n = null;
     if (kind === 'room') n = document.getElementById('mroom-' + id);

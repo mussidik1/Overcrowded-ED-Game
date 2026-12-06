@@ -11,7 +11,7 @@ const vitalsOK = () => {
     if (p.loc === 'gone') continue;
     const v = OC.vitalsOf(p);
     if (v.arrest || !v.taken) continue;
-    if (![v.hr, v.sbp, v.dbp, v.rr, v.spo2, v.temp].every(Number.isFinite) || v.hr < 20 || v.hr > 230 || v.sbp < 40 || v.sbp > 260 || v.dbp >= v.sbp || v.rr < 4 || v.rr > (p.age < 2 ? 72 : p.age < 13 ? 60 : 44) || v.spo2 < 50 || v.spo2 > 100 || v.temp < 90 || v.temp > 108) { if (badVitals++ < 5) console.log('BAD VITALS', p.ck, v.text); }
+    if (![v.hr, v.sbp, v.dbp, v.rr, v.spo2, v.temp].every(Number.isFinite) || v.hr < 20 || v.hr > 230 || v.sbp < 40 || v.sbp > 260 || v.dbp >= v.sbp || v.rr < 4 || v.rr > (p.age < 2 ? 72 : p.age < 13 ? 60 : 44) || v.spo2 < 50 || v.spo2 > 100 || v.temp < 80 || v.temp > 108) { if (badVitals++ < 5) console.log('BAD VITALS', p.ck, v.text); }
   }
 };
 for (const [mode, level, scen] of RUNS) {

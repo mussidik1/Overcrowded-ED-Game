@@ -63,3 +63,75 @@
 | Errors (write them here) | |
 | Signed off (initials, date) | |
 
+### Thyroid storm `storm`
+
+- **Presents as:** Fever, heart racing, agitated. Age 20 to 60, female only. ESI 1. Arrives walking in or by ambulance.
+- **Vitals at the door:** HR 170, BP 169/67, RR 26, SpO2 94%, Temp 105.2°F
+- **Exam:** Hot, sweaty, shaking and confused. A swollen thyroid, bulging eyes. Stopped her thyroid pills weeks ago.
+- **Workup the key requires:** tft, cbc, bmp, lft, hcg, ecg. **Allowed, not required:** trop, bcx, ua, cxr, lact, gluc, udip
+- **Results:**
+  - tft: TSH under 0.01, free T4 7.8 (very high)
+  - cbc: WBC 11.4, Hgb 13.2, platelets 260
+  - bmp: Na 137, K 3.8, creatinine 1.1, glucose 168
+  - lft: AST 88, ALT 96, bilirubin 2.1
+  - hcg: Not pregnant
+  - trop: Troponin below the cutoff
+  - bcx: Sent. Results in 1 to 2 days
+  - ua: No blood, no infection
+  - cxr: Clear lungs
+  - lact: Lactate 1.1 (normal)
+  - gluc: Glucose 104
+  - udip: Negative: no blood, no infection
+  - ECG (written reading; the attending sees only the tracing): Sinus tachycardia 152
+- **Treatments the key requires:** meds, fluids
+  - meds: Propranolol (propran) **and** Propylthiouracil (PTU) (ptu) or Methimazole (methim) **and** Hydrocortisone 100 mg IV (hydrocort) or Dexamethasone (dexa)
+- **Fine add-ons:** Acetaminophen (apap), Esmolol drip (esmolol)
+- **Harm (scored as a harm, with the reason the player sees):**
+  - Aspirin (asa): aspirin frees more thyroid hormone into the blood
+- **Disposition:** the ICU. **Consult:** Critical Care
+- **Diagnosis choices shown:** Thyroid storm (right) · Sepsis · Stimulant toxicity · Heat stroke
+- **Must not miss:** yes
+- **Why (shown after the call):** Thyroid tests confirm it, but treat on the picture: a beta blocker for the heart, PTU or methimazole to stop new hormone, a steroid, fluids and cooling. ICU.
+- **Lesson pearl:** Fever, a racing heart, confusion and a goiter: thyroid storm. Treat before the labs come back.
+- **Lesson pitfall:** Give PTU or methimazole before any iodine. Avoid aspirin: it frees more hormone into the blood.
+
+| Review | |
+|---|---|
+| Correct as written | ☐ |
+| Errors (write them here) | |
+| Signed off (initials, date) | |
+
+### Adrenal crisis `adrenal`
+
+- **Presents as:** Vomiting, weak, light-headed; takes steroids. Age 30 to 80. ESI 1. Arrives walking in or by ambulance.
+- **Vitals at the door:** HR 134, BP 61/34, RR 25, SpO2 95%, Temp 100.0°F
+- **Exam:** Dry and weak, the belly sore all over. On prednisone for years for lupus; ran out a week ago.
+- **Workup the key requires:** bmp, gluc, cbc. **Allowed, not required:** lact, ua, bcx, cxr, lft, trop, udip, hcg
+- **Results:**
+  - bmp: Na 126, K 5.8, creatinine 1.6, glucose 58
+  - gluc: Glucose 56
+  - cbc: WBC 9.8, Hgb 12.9, platelets 240
+  - lact: Lactate 1.1 (normal)
+  - ua: No blood, no infection
+  - bcx: Sent. Results in 1 to 2 days
+  - cxr: Clear lungs
+  - lft: Liver tests normal
+  - trop: Troponin below the cutoff
+  - udip: Negative: no blood, no infection
+  - hcg: Not done: male patient
+- **Treatments the key requires:** fluids, meds
+- **Right drugs for meds (any fills the slot):** Hydrocortisone 100 mg IV (hydrocort)
+- **Fine add-ons:** Dexamethasone (dexa), Dextrose (d50), Ondansetron (ondan)
+- **Disposition:** the ICU. **Consult:** Critical Care
+- **Diagnosis choices shown:** Adrenal crisis (right) · Septic shock · Gastroenteritis · Diabetic ketoacidosis
+- **Must not miss:** yes
+- **Why (shown after the call):** Low sodium, high potassium and a low sugar in someone off long-term steroids: hydrocortisone 100 mg IV now, saline, and dextrose. Don’t wait for a cortisol level. ICU.
+- **Lesson pearl:** Shock that won’t answer fluids in someone on long-term steroids: adrenal crisis.
+- **Lesson pitfall:** Hydrocortisone first; never wait for a cortisol level. It also replaces the salt hormone, which dexamethasone doesn’t.
+
+| Review | |
+|---|---|
+| Correct as written | ☐ |
+| Errors (write them here) | |
+| Signed off (initials, date) | |
+

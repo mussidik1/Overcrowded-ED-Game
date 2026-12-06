@@ -61,3 +61,37 @@
 | Errors (write them here) | |
 | Signed off (initials, date) | |
 
+### Eclampsia `eclampsia`
+
+- **Presents as:** Pregnant, had a seizure. Age 18 to 40, female only. ESI 1. Arrives by ambulance.
+- **Vitals at the door:** HR 110, BP 187/120, RR 22, SpO2 95%
+- **Exam:** 34 weeks pregnant. Seized for a minute on the way in, now drowsy. Swollen hands and face, brisk reflexes.
+- **Workup the key requires:** cbc, lft, bmp, ua. **Allowed, not required:** coag, gluc, ts, hcg, udip
+- **Results:**
+  - cbc: WBC 10.2, Hgb 11.4, platelets 92
+  - lft: AST 142, ALT 128
+  - bmp: Na 136, K 4.0, creatinine 1.1
+  - ua: Protein 3+
+  - coag: INR 1.0
+  - gluc: Glucose 104
+  - ts: O positive, antibody screen negative
+  - hcg: Not pregnant
+  - udip: Negative: no blood, no infection
+  - lab: Platelets 92, AST 142, protein 3+ in the urine
+- **Treatments the key requires:** meds, bp
+  - meds: Magnesium sulfate (mag)
+- **Right drugs for bp (any fills the slot):** Labetalol (labet), Hydralazine (hydral), Nicardipine drip (nicard)
+- **Fine add-ons:** Lorazepam (loraz), Midazolam (midaz)
+- **Disposition:** admission. **Consult:** OB/GYN
+- **Diagnosis choices shown:** Eclampsia (right) · Status epilepticus · Hypoglycemia · Subarachnoid hemorrhage
+- **Must not miss:** yes
+- **Why (shown after the call):** Magnesium sulfate stops and prevents the seizures. Labetalol or hydralazine brings the pressure under 160/110. Labs check for HELLP (low platelets, a strained liver). OB delivers.
+- **Lesson pearl:** A seizure after 20 weeks of pregnancy, or up to 6 weeks after delivery: eclampsia until proven otherwise.
+- **Lesson pitfall:** Magnesium is the seizure medicine here, not lorazepam alone. Bring a pressure of 160/110 down within the hour.
+
+| Review | |
+|---|---|
+| Correct as written | ☐ |
+| Errors (write them here) | |
+| Signed off (initials, date) | |
+

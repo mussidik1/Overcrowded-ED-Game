@@ -23,3 +23,28 @@
 | Errors (write them here) | |
 | Signed off (initials, date) | |
 
+### ACE inhibitor angioedema `angio`
+
+- **Presents as:** Tongue swelling, hard to talk. Age 45 to 85. ESI 1. Arrives walking in or by ambulance.
+- **Vitals at the door:** HR 102, BP 169/94, RR 21, SpO2 96%
+- **Exam:** Tongue and lips swollen, voice thick. No hives, no itch, no wheeze. Takes lisinopril for blood pressure.
+- **Workup the key requires:** none. **Allowed, not required:** cbc, bmp
+- **Results:**
+  - cbc: WBC 8.1, Hgb 13.8, platelets 241
+  - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
+- **Treatments the key requires:** meds
+- **Right drugs for meds (any fills the slot):** Icatibant (icatibant)
+- **Fine add-ons:** Epinephrine 0.5 mg IM (epiim), Diphenhydramine (diphen), Methylprednisolone (methylpred), Famotidine (famot)
+- **Disposition:** the ICU. **Consult:** Critical Care
+- **Diagnosis choices shown:** ACE inhibitor angioedema (right) · Anaphylaxis · Peritonsillar abscess · Ludwig’s angina
+- **Must not miss:** yes
+- **Why (shown after the call):** No test helps. This swelling isn’t an allergy (it comes from bradykinin), so epinephrine and antihistamines often fail. Stop the lisinopril, give icatibant, and get ready for a hard airway. ICU.
+- **Lesson pearl:** Swelling of the tongue and lips, no hives, on an ACE inhibitor (a "-pril"): bradykinin angioedema.
+- **Lesson pitfall:** Epinephrine and steroids often don’t work here. Watch the airway: a hoarse voice or drooling means planning an awake fiberoptic intubation early.
+
+| Review | |
+|---|---|
+| Correct as written | ☐ |
+| Errors (write them here) | |
+| Signed off (initials, date) | |
+
