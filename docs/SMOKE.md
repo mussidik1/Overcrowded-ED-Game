@@ -24,14 +24,14 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 
 ## End and resume
 - [ ] Leave mid-shift through the menu; **Resume your shift** brings it back at the same time.
-- [ ] Sideways on the flat floor plan (3D floor off): a tap between two staff at the nurses' station opens **Which one?**; a tap on a room opens the room; the waiting meter sits in the left rail above Next; every label on the floor is readable.
+- [ ] Sideways on the 3D floor: a tap on a room opens the room; a tap on a person selects them; the waiting meter sits in the left rail above Next; every label on the floor is readable.
 - [ ] On the list board, scroll to the end: the meter (left) and Next (right) share one row and cover neither the last room nor the radio log.
 - [ ] As the attending, call one diagnosis wrong and sign one ECG wrong, then end the shift: the summary shows why for each, and the ECG's tracing.
 - [ ] Finish a Five-Minute Rush; the end-of-shift report shows scores, stars and the M&M lines. As charge nurse it shows the pace line (door to provider); the menu shows the career rank and the report says what the shift added.
 - [ ] Attending: the report's four scores are your own (Clinical, Diagnoses, Radio, Legal). During the shift a diagnosis card keeps your call with no right or wrong, and a wrong consultant doesn't name the right one.
 - [ ] With a shift saved, start a different one: it asks before replacing the saved shift; "Keep my shift" goes back.
 - [ ] In a shift, the phone's back button closes an open card, or opens the pause menu.
-- [ ] Sideways: the top strip buttons are easy to tap (about 44 px). On the flat floor plan, labels read at 12 px or more and a tap near a small target still reaches it.
+- [ ] Sideways: the top strip buttons are easy to tap (about 44 px). On the 3D floor, labels are readable and a tap near a person still reaches them.
 - [ ] Sideways on the list board: the top block scrolls away with the rooms, and Menu stays in the corner.
 - [ ] Attending, Manic Monday: a message says the charge nurse put a patient on your list; the card has See this patient and Next says "On your list: see them". Leave one: after 45 minutes it looks worse, and after an hour it goes to another doctor.
 - [ ] Attending, any shift: an ECG card says Requires Physician Signature and shows a 12-lead with no reading; STEMI / No STEMI (and Repeat ECG on Arrival for an ambulance ECG) sign it; tapping the tracing opens it full screen and it can be read sideways.
@@ -52,7 +52,7 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] The Words glossary opens and searches.
 
 ## Platform
-- [ ] 3D floor on: it draws and rooms can be tapped. 3D off: the flat map shows.
+- [ ] The 3D floor draws and rooms can be tapped. Settings has no Floor switch. Opened from a file (file://), the board is the list, with a message.
 - [ ] Turn the phone sideways and back; the layout follows.
 - [ ] Airplane mode, then reload: the game still opens (offline).
 - [ ] Reduced motion on (phone setting): figures stop walking, nothing blinks.

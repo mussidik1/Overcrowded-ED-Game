@@ -1,5 +1,5 @@
 """Phase 4 (R5-06, R1-16, R3-05): the 3D floor's loop stops when 3D is switched off and starts again when it's back on; a lost WebGL
-context falls back to the flat map with a message instead of a blank floor. Served over http, like map3d_test.py, but short."""
+context falls back (the list board for players, the flat map under the tests' switch) with a message instead of a blank floor. Served over http, like map3d_test.py, but short."""
 import os, sys, threading, http.server, functools, socket
 from playwright.sync_api import sync_playwright
 from _browser import launch, ok, checks, errors, finish
@@ -34,6 +34,24 @@ with sync_playwright() as pw:
         ok('3D floor stopped' in page.inner_text('body'), 'and says so')
         ok(not J("OC3D._running()"), 'and the 3D loop stops')
     else: checks.append('skip this browser has no WEBGL_lose_context')
+    # v0.54: what a player gets (no test switch): a lost context falls back to the list board, not a flat map
+    ctx = b.new_context(viewport={'width': 844, 'height': 390})
+    ctx.add_init_script("try { localStorage.setItem('oc-flat', '0'); localStorage.setItem('oc-seen-first', '1'); } catch (e) {}")
+    page = ctx.new_page(); J = page.evaluate
+    page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    page.goto(url); page.wait_for_timeout(800)
+    J("window.OCUI.start('easy')"); page.wait_for_timeout(500)
+    J("(() => { const U = window.OCUI.U; U.modal = null; U.paused = false; U.view = 'map'; })()")
+    ok(J("window.OCUI.U.three") is True, 'served, the floor plan is 3D with no setting to turn it off')
+    for _ in range(480):
+        if J("!!(window.OC3D && window.OC3D.ready())"): break
+        page.wait_for_timeout(500)
+    lost = J("!!(window.OC3D && window.OC3D.ready()) && OC3D._loseContext()"); page.wait_for_timeout(1500)
+    if lost:
+        ok(J("window.OCUI.U.view") == 'list', 'a lost WebGL context falls back to the list board')
+        ok('Showing the list board' in page.inner_text('body'), 'and says so')
+    else: checks.append('skip no 3D floor or no WEBGL_lose_context here')
+    ctx.close()
     b.close()
 srv.shutdown()
 finish()
