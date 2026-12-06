@@ -103,3 +103,41 @@
 | Errors (write them here) | |
 | Signed off (initials, date) | |
 
+### Beta-blocker overdose `bbod`
+
+- **Presents as:** Overdose on heart pills, slow and dizzy. Age 18 to 70. ESI 1. Arrives by ambulance.
+- **Vitals at the door:** HR 30, BP 57/32, RR 25, SpO2 93%
+- **Exam:** Took a bottle of metoprolol an hour ago. Pale, cold, slow to answer.
+- **Workup the key requires:** bmp, gluc, ecg. **Allowed, not required:** tox, apaplev, sal, vbg, cbc, trop
+- **Results:**
+  - bmp: Na 139, K 4.6, creatinine 1.0, glucose 62
+  - gluc: Glucose 60
+  - tox: Screen negative
+  - apaplev: Acetaminophen not detected
+  - sal: Salicylate not detected
+  - vbg: pH 7.39, pCO2 42
+  - cbc: WBC 8.1, Hgb 13.8, platelets 241
+  - trop: Troponin below the cutoff
+  - ECG (written reading; the attending sees only the tracing): Sinus bradycardia, rate 38
+- **Treatments the key requires:** meds, pressor
+- **Right drugs for meds (any fills the slot):** Glucagon (glucagon)
+- **Right drugs for pressor (any fills the slot):** Norepinephrine drip (norepi), Push-dose epinephrine (pushepi)
+- **Fine add-ons:** Atropine (atropine), Calcium chloride (calc), Calcium gluconate (calcgluc), Dextrose (d50), Regular insulin 10 units IV (insreg), Insulin drip (insdrip), Activated charcoal (charcoal)
+- **Harm (scored as a harm, with the reason the player sees):**
+  - Metoprolol (metop): it slows the heart further
+  - Esmolol drip (esmolol): it slows the heart further
+  - Labetalol (labet): it slows the heart and drops the pressure further
+  - Diltiazem (dilt): it slows the heart and drops the pressure further
+- **Disposition:** the ICU. **Consult:** Critical Care
+- **Diagnosis choices shown:** Beta-blocker overdose (right) · Calcium channel blocker overdose · Complete heart block · Hypothermia
+- **Must not miss:** yes
+- **Why (shown after the call):** An ECG and a fingerstick (this poisoning drops the sugar). Glucagon, then high-dose insulin with dextrose, and a pressor if the pressure won’t come up. ICU.
+- **Lesson pearl:** Slow, low and cold, with a low sugar, after an overdose: a beta blocker.
+- **Lesson pitfall:** Atropine rarely holds it. Glucagon and high-dose insulin do; give dextrose with the insulin and check the sugar often.
+
+| Review | |
+|---|---|
+| Correct as written | ☐ |
+| Errors (write them here) | |
+| Signed off (initials, date) | |
+

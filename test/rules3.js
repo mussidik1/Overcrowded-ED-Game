@@ -223,7 +223,7 @@ const heard = [], hook0 = OC.hooks.toast; OC.hooks.toast = (m, k, routine) => he
 for (const sd of [601, 602, 603]) {
   OC.newGame('hard', sd); let since = 0;
   while (!OC.G.over) { OC.step(0.1); since += 0.1; if (OC.G.card) OC.botStep({ budget: 0 }); if (since >= 1) { since = 0; OC.botStep({ budget: 1, acc: 0.7 });
-    for (const l of OC.G.log) if (l.t > OC.G.t - 1 && /left for the cath lab/.test(l.msg)) { cathMsg++; if (/artery opens about \d+ min later/.test(l.msg)) cathOk++; } } }
+    for (const l of OC.G.log) if (l.t > OC.G.t - 1 && /left for the cath lab/.test(l.msg)) { cathMsg++; const m = l.msg.match(/cath lab (\d+) min after arrival/); if (/artery opens about \d+ min later/.test(l.msg) || (m && +m[1] >= 90)) cathOk++; } } }
   R = OC.G.report;
   { const by = {}; for (const id of OC.G.order) { const p = OC.G.pts[id]; if (p.tArrive >= 0) { (by[p.ck] = by[p.ck] || []).push(p.tArrive); arrivals++; } }
     for (const k in by) { const a = by[k].sort((x, y) => x - y); for (let i = 1; i < a.length; i++) if (a[i] - a[i - 1] < 45) closePairs++; } }

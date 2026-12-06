@@ -74,6 +74,18 @@ Every written reading the game draws, the case it belongs to, whether it is a ST
 
   ![Diffuse ST elevation with PR depression](ecg/diffuse-st-elevation-with-pr-depression.png)
 
+- **Sinus tachycardia 152** (storm): not a STEMI. A regular rhythm with no ST elevation in two neighbouring leads. Not a STEMI.
+
+  ![Sinus tachycardia 152](ecg/sinus-tachycardia-152.png)
+
+- **Sinus bradycardia, rate 42** (hypotherm): not a STEMI. A regular rhythm with no ST elevation in two neighbouring leads. Not a STEMI.
+
+  ![Sinus bradycardia, rate 42](ecg/sinus-bradycardia-rate-42.png)
+
+- **Sinus bradycardia, rate 38** (bbod): not a STEMI. A regular rhythm with no ST elevation in two neighbouring leads. Not a STEMI.
+
+  ![Sinus bradycardia, rate 38](ecg/sinus-bradycardia-rate-38.png)
+
 
 | Review | |
 |---|---|

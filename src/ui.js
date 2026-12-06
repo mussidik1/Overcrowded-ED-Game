@@ -2121,7 +2121,7 @@ const radioStep = n => ({
   auto: () => { const c = g().box.cur; let sc = U.modal && U.modal.sc; if (c && c.kind === 'consult') { if (!c.taken) { const r = E.boxTake(me()); sc = r.sc; } E.boxDecide(sc ? (sc.opts ? sc.r : sc.a) : true); } U.modal = null; U.sheet = null; },
 });
 // v0.28: lessons for the attending sit under body systems, in the order of the EM Model.
-const LESSON_SYS = [['cardio', 'Cardiovascular'], ['resp', 'Respiratory'], ['neuro', 'Nervous system'], ['gi', 'Abdominal and GI'], ['endo', 'Endocrine and metabolic'], ['gu', 'Renal and genitourinary'], ['obgyn', 'Obstetrics and gynecology'], ['infect', 'Infections and sepsis'], ['tox', 'Toxicology'], ['trauma', 'Trauma'], ['ems', 'EMS medical direction']];
+const LESSON_SYS = [['cardio', 'Cardiovascular'], ['resp', 'Respiratory'], ['neuro', 'Nervous system'], ['gi', 'Abdominal and GI'], ['endo', 'Endocrine and metabolic'], ['gu', 'Renal and genitourinary'], ['obgyn', 'Obstetrics and gynecology'], ['infect', 'Infections and sepsis'], ['tox', 'Toxicology'], ['trauma', 'Trauma'], ['env', 'Environmental'], ['heme', 'Blood and sickle cell'], ['ems', 'EMS medical direction']];
 const LESSONS = {
   radio: { name: 'Giving medical direction', sys: 'ems', blurb: 'Take the report, give a clear order, hear it read back, know when to say no.', steps: [
     { id: 'm0', next: true, title: 'Medical direction', text: `Paramedics work from **protocols**. Some steps need a **doctor’s order** by radio: **medical direction**.\nYour order is a medical order. You’re responsible for it, just like one you write in the ED.` },

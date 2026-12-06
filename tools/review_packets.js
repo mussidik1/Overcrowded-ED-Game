@@ -15,7 +15,7 @@ function patient(k) {
   p.prov = OC.G.me; p.mine = true; p.ev = 'done'; if (OC.awaitOrders) OC.awaitOrders(p); return p;
 }
 const SYS = { core: 'Core cases (v0.1 to v0.28)', cardio: 'Cardiovascular', endo: 'Endocrine and metabolic', neuro: 'Neurology', infect: 'Infections',
-  obgyn: 'Obstetrics and gynecology', gu: 'Genitourinary', gi: 'Gastrointestinal', tox: 'Toxicology', resp: 'Respiratory' };
+  obgyn: 'Obstetrics and gynecology', gu: 'Genitourinary', gi: 'Gastrointestinal', tox: 'Toxicology', resp: 'Respiratory', trauma: 'Trauma', env: 'Environmental', heme: 'Blood and sickle cell' };
 const skip = c => /^(mci|ret)/.test(c.k) || c.src === 'm' || c.ift === 'only';
 const by = {};
 for (const c of OC.CASES) { if (skip(c)) continue; const s = c.sys || (OC.LESSON_CASE[c.k] || {}).sys || 'core'; (by[s] = by[s] || []).push(c); }

@@ -79,7 +79,7 @@
 ### Strep throat `strep`
 
 - **Presents as:** Sore throat. Age 5 to 40. ESI 4. Arrives walking in.
-- **Vitals at the door:** HR 99, BP 130/76, RR 16, SpO2 98%, Temp 101.6°F
+- **Vitals at the door:** HR 115, BP 108/63, RR 20, SpO2 98%, Temp 101.6°F
 - **Exam:** Red throat, white patches on the tonsils, tender neck glands. No cough.
 - **Workup the key requires:** strep
 - **Results:**
@@ -357,7 +357,7 @@
 ### COPD flare `copd`
 
 - **Presents as:** Short of breath. Age 55 to 85. ESI 1. Arrives by ambulance.
-- **Vitals at the door:** HR 117, BP 162/94, RR 25, SpO2 87%, wheezing
+- **Vitals at the door:** HR 118, BP 159/94, RR 25, SpO2 87%, wheezing
 - **Exam:** Wheezing, long breath out, neck muscles working. Drowsy.
 - **Workup the key requires:** vbg, cxr. **Allowed, not required:** cbc, bmp, bnp, resp, trop
 - **Results:**
@@ -698,7 +698,7 @@
 ### Dehydration `dehyd`
 
 - **Presents as:** Weak and dizzy. Age 65 to 95. ESI 3. Arrives by ambulance.
-- **Vitals at the door:** HR 105, BP 106/62, RR 18, SpO2 97%
+- **Vitals at the door:** HR 104, BP 107/62, RR 18, SpO2 97%
 - **Exam:** Dry mouth. Dizzy on standing, and the pulse jumps. Belly soft.
 - **Workup the key requires:** bmp. **Allowed, not required:** cbc, ua, udip
 - **Results:**
@@ -827,7 +827,7 @@
 ### A-fib with rapid rate `afib`
 
 - **Presents as:** Racing heart. Age 55 to 90. ESI 2. Arrives walking in or by ambulance.
-- **Vitals at the door:** HR 163, BP 115/77, RR 20, SpO2 95%
+- **Vitals at the door:** HR 163, BP 113/77, RR 20, SpO2 95%
 - **Exam:** Fast, irregular pulse. Lungs clear. Blood pressure holding.
 - **Workup the key requires:** bmp, trop, ecg. **Allowed, not required:** cbc, bnp, coag, cxr
 - **Results:**
@@ -1190,7 +1190,7 @@
 ### Subdural hematoma `tfall`
 
 - **Presents as:** Fell down stairs, on a blood thinner. Age 70 to 95. ESI 1. Arrives by EMS alert (trauma alert).
-- **Vitals at the door:** HR 53, BP 179/94, RR 14, SpO2 96%, GCS 12
+- **Vitals at the door:** HR 52, BP 181/94, RR 14, SpO2 96%, GCS 12
 - **Exam:** Bruise over the temple. Getting sleepier. One pupil larger than the other.
 - **Workup the key requires:** coag, cbc, cthead, ctcs. **Allowed, not required:** bmp, ts, gluc
 - **Results:**

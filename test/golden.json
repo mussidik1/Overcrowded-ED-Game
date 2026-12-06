@@ -1,11 +1,11 @@
 {
- "version": "0.41.0",
+ "version": "0.52.0",
  "shifts": {
   "rn/rush/none": {
    "arrivals": 28,
-   "arrivalsHash": "f3b94d7a",
-   "seen": 28,
-   "dc": 7,
+   "arrivalsHash": "eb3a39cc",
+   "seen": 27,
+   "dc": 6,
    "adm": 6,
    "proc": 4,
    "tx": 0,
@@ -13,253 +13,253 @@
    "ama": 0,
    "expired": 0,
    "left": 22,
-   "care": 556,
-   "wait": 21,
+   "care": 455,
+   "wait": 23,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "0d5318aa"
+   "stateHash": "2b43a69b"
   },
   "rn/easy/none": {
-   "arrivals": 84,
-   "arrivalsHash": "f68ab99b",
-   "seen": 83,
+   "arrivals": 83,
+   "arrivalsHash": "c6ab7811",
+   "seen": 82,
    "dc": 50,
-   "adm": 26,
+   "adm": 24,
    "proc": 6,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 3,
-   "care": 1609,
+   "care": 1553,
    "wait": 14,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "eb181622"
+   "stateHash": "1ed3971a"
   },
   "rn/med/none": {
-   "arrivals": 103,
-   "arrivalsHash": "f3a4488c",
-   "seen": 103,
-   "dc": 53,
-   "adm": 30,
+   "arrivals": 108,
+   "arrivalsHash": "c23cf6c4",
+   "seen": 108,
+   "dc": 52,
+   "adm": 33,
    "proc": 14,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 5,
-   "care": 2334,
+   "left": 7,
+   "care": 2376,
    "wait": 18,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "87be01ae"
+   "stateHash": "04341320"
   },
   "rn/hard/none": {
-   "arrivals": 128,
-   "arrivalsHash": "393e4b27",
-   "seen": 127,
-   "dc": 54,
-   "adm": 36,
-   "proc": 13,
+   "arrivals": 123,
+   "arrivalsHash": "c72d6a23",
+   "seen": 122,
+   "dc": 56,
+   "adm": 38,
+   "proc": 12,
    "tx": 0,
    "lwbs": 0,
-   "ama": 0,
+   "ama": 1,
    "expired": 0,
-   "left": 25,
-   "care": 1893,
-   "wait": 29,
+   "left": 21,
+   "care": 1754,
+   "wait": 20,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "827a9436"
+   "stateHash": "c5e51593"
   },
   "md/rush/none": {
    "arrivals": 27,
-   "arrivalsHash": "89ee1e81",
+   "arrivalsHash": "8817d3a9",
    "seen": 26,
-   "dc": 7,
-   "adm": 6,
+   "dc": 9,
+   "adm": 5,
    "proc": 4,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 21,
-   "care": 249,
+   "left": 20,
+   "care": 283,
    "wait": 25,
    "stars": 2,
    "fail": null,
-   "lit": 16,
-   "acc": 82,
-   "stateHash": "fec35416"
+   "lit": 14,
+   "acc": 78,
+   "stateHash": "15401ae0"
   },
   "md/easy/none": {
-   "arrivals": 77,
-   "arrivalsHash": "7197431d",
-   "seen": 77,
-   "dc": 47,
-   "adm": 18,
+   "arrivals": 84,
+   "arrivalsHash": "20823602",
+   "seen": 83,
+   "dc": 53,
+   "adm": 23,
    "proc": 6,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 10,
-   "care": 1261,
-   "wait": 19,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 81,
-   "acc": 67,
-   "stateHash": "81d21c76"
+   "left": 5,
+   "care": 1655,
+   "wait": 20,
+   "stars": 1,
+   "fail": null,
+   "lit": 46,
+   "acc": 71,
+   "stateHash": "1da3562e"
   },
   "md/med/none": {
-   "arrivals": 71,
-   "arrivalsHash": "8788444d",
-   "seen": 71,
-   "dc": 38,
-   "adm": 16,
-   "proc": 6,
+   "arrivals": 85,
+   "arrivalsHash": "04735e85",
+   "seen": 85,
+   "dc": 43,
+   "adm": 19,
+   "proc": 9,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 1,
-   "left": 13,
-   "care": 765,
+   "left": 15,
+   "care": 819,
    "wait": 25,
    "stars": 0,
    "fail": "fired",
-   "lit": 78,
-   "acc": 67,
-   "stateHash": "2a6f266b"
+   "lit": 80,
+   "acc": 71,
+   "stateHash": "ab7179b2"
   },
   "md/hard/none": {
-   "arrivals": 106,
-   "arrivalsHash": "297c5bdf",
-   "seen": 106,
-   "dc": 49,
-   "adm": 25,
-   "proc": 10,
+   "arrivals": 84,
+   "arrivalsHash": "4f2f51ad",
+   "seen": 84,
+   "dc": 31,
+   "adm": 22,
+   "proc": 5,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
-   "expired": 1,
-   "left": 27,
-   "care": 1066,
-   "wait": 39,
+   "expired": 3,
+   "left": 29,
+   "care": 413,
+   "wait": 40,
    "stars": 0,
    "fail": "fired",
-   "lit": 81,
-   "acc": 83,
-   "stateHash": "2e9f4094"
+   "lit": 83,
+   "acc": 79,
+   "stateHash": "4bfde97a"
   },
   "rn/med/ct": {
-   "arrivals": 108,
-   "arrivalsHash": "c5f712bb",
-   "seen": 108,
-   "dc": 53,
+   "arrivals": 104,
+   "arrivalsHash": "e91bb10f",
+   "seen": 104,
+   "dc": 51,
    "adm": 34,
-   "proc": 12,
-   "tx": 1,
+   "proc": 14,
+   "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 7,
-   "care": 2223,
-   "wait": 20,
+   "left": 4,
+   "care": 2174,
+   "wait": 19,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "b3a1dda4"
+   "stateHash": "1e2326e0"
   },
   "rn/med/mci": {
    "arrivals": 116,
-   "arrivalsHash": "f252694c",
+   "arrivalsHash": "f2299a32",
    "seen": 116,
    "dc": 56,
-   "adm": 34,
-   "proc": 15,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 0,
-   "expired": 0,
-   "left": 9,
-   "care": 2473,
-   "wait": 18,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "d83de00d"
-  },
-  "rn/med/board": {
-   "arrivals": 106,
-   "arrivalsHash": "5f5b9be4",
-   "seen": 106,
-   "dc": 54,
-   "adm": 32,
-   "proc": 14,
-   "tx": 0,
-   "lwbs": 0,
-   "ama": 1,
-   "expired": 0,
-   "left": 8,
-   "care": 2325,
-   "wait": 20,
-   "stars": 2,
-   "fail": null,
-   "lit": 0,
-   "acc": null,
-   "stateHash": "11b7ae0d"
-  },
-  "rn/med/short": {
-   "arrivals": 111,
-   "arrivalsHash": "225a93a0",
-   "seen": 111,
-   "dc": 56,
-   "adm": 30,
-   "proc": 14,
+   "adm": 36,
+   "proc": 17,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
    "left": 6,
-   "care": 2374,
-   "wait": 19,
+   "care": 2521,
+   "wait": 20,
    "stars": 2,
    "fail": null,
    "lit": 0,
    "acc": null,
-   "stateHash": "ec98c7f2"
+   "stateHash": "0ce19da1"
   },
-  "md/med/board": {
-   "arrivals": 97,
-   "arrivalsHash": "74203db9",
-   "seen": 97,
-   "dc": 54,
-   "adm": 24,
-   "proc": 13,
+  "rn/med/board": {
+   "arrivals": 110,
+   "arrivalsHash": "f4e42e14",
+   "seen": 110,
+   "dc": 55,
+   "adm": 25,
+   "proc": 15,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 3,
+   "expired": 0,
+   "left": 17,
+   "care": 1904,
+   "wait": 20,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "23beb948"
+  },
+  "rn/med/short": {
+   "arrivals": 111,
+   "arrivalsHash": "eb549fa0",
+   "seen": 111,
+   "dc": 56,
+   "adm": 32,
+   "proc": 16,
    "tx": 0,
    "lwbs": 0,
    "ama": 0,
    "expired": 0,
-   "left": 14,
-   "care": 1420,
+   "left": 5,
+   "care": 2320,
+   "wait": 18,
+   "stars": 2,
+   "fail": null,
+   "lit": 0,
+   "acc": null,
+   "stateHash": "9f9046d7"
+  },
+  "md/med/board": {
+   "arrivals": 105,
+   "arrivalsHash": "70809800",
+   "seen": 105,
+   "dc": 57,
+   "adm": 27,
+   "proc": 15,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 11,
+   "care": 1799,
    "wait": 25,
-   "stars": 0,
-   "fail": "fired",
-   "lit": 77,
-   "acc": 68,
-   "stateHash": "e7eabde2"
+   "stars": 1,
+   "fail": null,
+   "lit": 57,
+   "acc": 72,
+   "stateHash": "76e37dfd"
   }
  },
  "streams": {
@@ -268,21 +268,21 @@
    "sameWalkIns": true,
    "sameFacts": true,
    "hash": "68c9fbb9",
-   "walkHash": "bc5da068"
+   "walkHash": "bd5cbb0e"
   },
   "rn/hard": {
    "sameEarlyArrivals": true,
    "sameWalkIns": true,
    "sameFacts": true,
-   "hash": "5c8ccf85",
-   "walkHash": "5da6e2ec"
+   "hash": "3e0cfd7c",
+   "walkHash": "378102cb"
   },
   "md/med": {
    "sameEarlyArrivals": true,
    "sameWalkIns": true,
    "sameFacts": true,
    "hash": "68c9fbb9",
-   "walkHash": "497b9465"
+   "walkHash": "d3139c3e"
   }
  },
  "codes": [
@@ -628,7 +628,6 @@
   },
   "uti": {
    "tests": [
-    "hcg",
     "ua"
    ],
    "treats": [
@@ -2075,6 +2074,229 @@
     "enox",
     "heparin"
    ]
+  },
+  "tension": {
+   "tests": [],
+   "treats": [
+    "o2",
+    "needle",
+    "ctube"
+   ],
+   "dx": "Tension pneumothorax",
+   "ok": null,
+   "also": null,
+   "contra": []
+  },
+  "edh": {
+   "tests": [
+    "cbc",
+    "coag",
+    "cthead",
+    "ts"
+   ],
+   "treats": [
+    "meds"
+   ],
+   "dx": "Epidural hematoma",
+   "ok": {
+    "meds": [
+     "hts",
+     "mannitol"
+    ]
+   },
+   "also": [
+    "levet",
+    "fent"
+   ],
+   "contra": [
+    "asa",
+    "enox",
+    "heparin",
+    "tnk"
+   ]
+  },
+  "storm": {
+   "tests": [
+    "bmp",
+    "cbc",
+    "hcg",
+    "lft",
+    "tft"
+   ],
+   "treats": [
+    "meds=propran+ptu/methim+hydrocort/dexa",
+    "fluids"
+   ],
+   "dx": "Thyroid storm",
+   "ok": null,
+   "also": [
+    "apap",
+    "esmolol"
+   ],
+   "contra": [
+    "asa"
+   ]
+  },
+  "adrenal": {
+   "tests": [
+    "bmp",
+    "cbc",
+    "gluc"
+   ],
+   "treats": [
+    "fluids",
+    "meds"
+   ],
+   "dx": "Adrenal crisis",
+   "ok": {
+    "meds": [
+     "hydrocort"
+    ]
+   },
+   "also": [
+    "dexa",
+    "d50",
+    "ondan"
+   ],
+   "contra": []
+  },
+  "heat": {
+   "tests": [
+    "bmp",
+    "ck",
+    "gluc"
+   ],
+   "treats": [
+    "cool",
+    "fluids"
+   ],
+   "dx": "Exertional heat stroke",
+   "ok": null,
+   "also": null,
+   "contra": [
+    "ibu",
+    "ketor"
+   ]
+  },
+  "hypotherm": {
+   "tests": [
+    "bmp",
+    "cbc",
+    "gluc"
+   ],
+   "treats": [
+    "warm",
+    "fluids"
+   ],
+   "dx": "Accidental hypothermia",
+   "ok": null,
+   "also": null,
+   "contra": [
+    "atropine"
+   ]
+  },
+  "angio": {
+   "tests": [],
+   "treats": [
+    "meds"
+   ],
+   "dx": "ACE inhibitor angioedema",
+   "ok": {
+    "meds": [
+     "icatibant"
+    ]
+   },
+   "also": [
+    "epiim",
+    "diphen",
+    "methylpred",
+    "famot"
+   ],
+   "contra": []
+  },
+  "eclampsia": {
+   "tests": [
+    "bmp",
+    "cbc",
+    "lft",
+    "ua"
+   ],
+   "treats": [
+    "meds=mag",
+    "bp"
+   ],
+   "dx": "Eclampsia",
+   "ok": {
+    "bp": [
+     "labet",
+     "hydral",
+     "nicard"
+    ]
+   },
+   "also": [
+    "loraz",
+    "midaz"
+   ],
+   "contra": []
+  },
+  "bbod": {
+   "tests": [
+    "bmp",
+    "gluc"
+   ],
+   "treats": [
+    "meds",
+    "pressor"
+   ],
+   "dx": "Beta-blocker overdose",
+   "ok": {
+    "meds": [
+     "glucagon"
+    ],
+    "pressor": [
+     "norepi",
+     "pushepi"
+    ]
+   },
+   "also": [
+    "atropine",
+    "calc",
+    "calcgluc",
+    "d50",
+    "insreg",
+    "insdrip",
+    "charcoal"
+   ],
+   "contra": [
+    "dilt",
+    "esmolol",
+    "labet",
+    "metop"
+   ]
+  },
+  "sickle": {
+   "tests": [
+    "bmp",
+    "cbc",
+    "cxr",
+    "ts"
+   ],
+   "treats": [
+    "o2",
+    "abx=ctx+azith",
+    "meds",
+    "blood"
+   ],
+   "dx": "Acute chest syndrome",
+   "ok": {
+    "meds": [
+     "morph",
+     "hydro",
+     "fent"
+    ]
+   },
+   "also": null,
+   "contra": []
   }
  },
  "codeKey": {
@@ -2123,7 +2345,7 @@
   "cause:coronary": "Run the code; with a pulse back, a 12-lead ECG and cardiology",
   "cause:gluc": "Dextrose IV now, while CPR goes on",
   "cause:look": "A quick ultrasound in the pulse check, and a blood gas, with CPR on",
-  "hcg": "apapod appy chole dissect dka gastro mesisch mpe od pe salod sbo stone syncope tcaod uti"
+  "hcg": "apapod appy chole dissect dka gastro mesisch mpe od pe salod sbo stone storm syncope tcaod uti"
  },
  "radioKey": {
   "national": [
@@ -2421,6 +2643,11 @@
  },
  "drugRules": {
   "ALSO": {
+   "adrenal": [
+    "d50",
+    "dexa",
+    "ondan"
+   ],
    "afib": [
     "apixa",
     "enox",
@@ -2442,6 +2669,12 @@
     "ns",
     "pred"
    ],
+   "angio": [
+    "diphen",
+    "epiim",
+    "famot",
+    "methylpred"
+   ],
    "apapod": [
     "ondan"
    ],
@@ -2456,6 +2689,15 @@
    "asthma": [
     "mag"
    ],
+   "bbod": [
+    "atropine",
+    "calc",
+    "calcgluc",
+    "charcoal",
+    "d50",
+    "insdrip",
+    "insreg"
+   ],
    "cpmod": [
     "fent",
     "hydro",
@@ -2469,8 +2711,16 @@
    "dissect": [
     "nicard"
    ],
+   "eclampsia": [
+    "loraz",
+    "midaz"
+   ],
    "ectopic": [
     "rhogam"
+   ],
+   "edh": [
+    "fent",
+    "levet"
    ],
    "etoh": [
     "lr",
@@ -2577,6 +2827,10 @@
     "ntg",
     "ondan"
    ],
+   "storm": [
+    "apap",
+    "esmolol"
+   ],
    "tcaod": [
     "loraz",
     "midaz"
@@ -2601,6 +2855,12 @@
     "apap"
    ],
    "asthma": [
+    "metop"
+   ],
+   "bbod": [
+    "dilt",
+    "esmolol",
+    "labet",
     "metop"
    ],
    "chb": [
@@ -2635,8 +2895,18 @@
    "ectopic": [
     "@bleed"
    ],
+   "edh": [
+    "asa",
+    "enox",
+    "heparin",
+    "tnk"
+   ],
    "gib": [
     "@bleed"
+   ],
+   "heat": [
+    "ibu",
+    "ketor"
    ],
    "hyperk": [
     "kcl",
@@ -2645,6 +2915,9 @@
    "hypogly": [
     "insdrip",
     "insreg"
+   ],
+   "hypotherm": [
+    "atropine"
    ],
    "lvo": [
     "asa",
@@ -2726,6 +2999,9 @@
     "metop",
     "morph",
     "ntg"
+   ],
+   "storm": [
+    "asa"
    ],
    "stroke": [
     "asa",
@@ -3013,6 +3289,38 @@
      ],
      [
       "colch"
+     ]
+    ]
+   },
+   "storm": {
+    "meds": [
+     [
+      "propran"
+     ],
+     [
+      "ptu",
+      "methim"
+     ],
+     [
+      "hydrocort",
+      "dexa"
+     ]
+    ]
+   },
+   "eclampsia": {
+    "meds": [
+     [
+      "mag"
+     ]
+    ]
+   },
+   "sickle": {
+    "abx": [
+     [
+      "ctx"
+     ],
+     [
+      "azith"
      ]
     ]
    }
