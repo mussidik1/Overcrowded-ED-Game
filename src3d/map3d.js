@@ -704,6 +704,7 @@ function frame(now) {
   for (const R2 of Object.values(ROOM)) { R2.tint.material.opacity = R2.tintOn === 'blink' ? 0.18 + 0.14 * blink : R2.tintOn === 'fl' ? 0.26 + 0.16 * blink : R2.tintOn === 'on' ? 0.3 : 0; }
   labels();
   placeSpots();
+  if (R.getContext().isContextLost()) return;   // v0.54: a frame between the loss and its event made three.js throw (a shader log reads null)
   R.info.reset(); R.render(S, CAM); R.autoClear = false; R.clearDepth(); R.render(HUD, CAM); R.autoClear = true;
 }
 

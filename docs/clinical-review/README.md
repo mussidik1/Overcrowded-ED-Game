@@ -1,6 +1,6 @@
 # Clinical review packets
 
-Built by `node tools/review_packets.js` from the game's own data (v0.52.0). Re-run it after any clinical change.
+Built by `node tools/review_packets.js` from the game's own data (v0.54.0). Re-run it after any clinical change.
 
 Each condition lists what the player sees (presentation, vitals, exam, results), the answer key (workup, drugs, harms and the reason shown, disposition, consult, diagnosis choices) and the lesson text. Mark errors in the box under each one. A condition is signed off when its box has your initials and the date.
 

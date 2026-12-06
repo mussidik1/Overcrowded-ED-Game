@@ -228,8 +228,8 @@
   - meds: Ibuprofen (ibu) or Ketorolac (ketor) or Aspirin (asa) **and** Colchicine (colch)
 - **Fine add-ons:** Acetaminophen (apap), Ondansetron (ondan)
 - **Harm (scored as a harm, with the reason the player sees):**
-  - Heparin (heparin): it isn't safe for this patient (the case's lesson says why)
-  - Enoxaparin (enox): it isn't safe for this patient (the case's lesson says why)
+  - Heparin (heparin): without a confirmed heart attack, a blood thinner can bleed into the sac around the heart
+  - Enoxaparin (enox): without a confirmed heart attack, a blood thinner can bleed into the sac around the heart
 - **Disposition:** discharge home
 - **Diagnosis choices shown:** Acute pericarditis (right) · Anterior STEMI · Pulmonary embolism · Aortic dissection
 - **Must not miss:** no

@@ -5571,8 +5571,10 @@ Object.assign(CONTRA_WHY, {
   storm: { asa: 'aspirin frees more thyroid hormone into the blood' },
   heat: { ibu: 'the kidneys are already strained, and it won’t bring this temperature down', ketor: 'the kidneys are already strained, and it won’t bring this temperature down' },
   hypotherm: { atropine: 'a slow heart from cold answers to rewarming, not atropine' },
-  bbod: { metop: 'it slows the heart further', esmolol: 'it slows the heart further', labet: 'it slows the heart and drops the pressure further', dilt: 'it slows the heart and drops the pressure further' },
+  bbod: { metop: 'it slows the heart further', esmolol: 'it slows the heart further', labet: 'it slows the heart and drops the pressure further', dilt: 'it slows the heart and drops the pressure further' },  edh: { tnk: 'a head injury that is getting worse may be bleeding inside the skull, and a clot buster makes it bleed faster', heparin: 'a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster', enox: 'a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster', asa: 'a head injury that is getting worse may be bleeding inside the skull, and aspirin adds to the bleeding' },
 });
+// v0.54 (R6.3-11): the STEMI mimic's blood thinners had only the generic reason
+CONTRA_WHY.pericard = Object.assign({}, CONTRA_WHY.pericard, { heparin: 'without a confirmed heart attack, a blood thinner can bleed into the sac around the heart', enox: 'without a confirmed heart attack, a blood thinner can bleed into the sac around the heart' });
 
 /* v0.29.1: every case, old or new, is checked once at load. Data that points at something missing (a drug, a test, a specialist)
    or that can't be finished stops the game here, with a list, instead of surfacing in somebody's shift. */
