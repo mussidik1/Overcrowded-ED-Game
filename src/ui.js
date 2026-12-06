@@ -101,7 +101,9 @@ const mine = p => !!(p && DOC() && p.mine && (E.G.solo || p.prov === E.G.me));
 // or massive transfusion is running; MTP stays an order on the sheet. The charge nurse and Orientation keep the plain hint.
 const mtpHid = p => !!(p && DOC() && !(E.G && E.G.train) && !p.dxK && !p.bb);
 function head(title, sub) { return `<div class="sh-h"><div><h3>${title}</h3>${sub ? `<div class="sh-sub">${sub}</div>` : ''}</div></div>`; }
-const PLAIN = () => store('oc-plain') !== '0';   // plain words under results and radio calls; on unless switched off
+const DEPTH = () => { const d = store('oc-depth'); return d === 'story' || d === 'clinician' ? d : 'standard'; };   // v0.52: the depth setting
+const depthNow = () => { try { const G = U.scene === 'game' && g(); if (G && G.solo) return G.depth || 'standard'; } catch (e) { /* no game yet */ } return DEPTH(); };
+const PLAIN = () => { const d = depthNow(); return d === 'story' ? true : d === 'clinician' ? false : store('oc-plain') !== '0'; };   // Story always explains, Clinician never does   // plain words under results and radio calls; on unless switched off
 const Q3D_NAME = { auto: 'auto', high: 'sharp', med: 'balanced', low: 'battery saver' };
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return null; }
 
@@ -1775,6 +1777,7 @@ function helpHTML() {
 <li><b>Also.</b> A language tag needs an interpreter, bleeding trauma massive transfusion, a positive screen isolation. Rehab rides go through the unit secretary (<b>UC</b>).</li>
 <li><b>Divert.</b> Match it to what broke (CT, STEMI, Trauma, Internal Disaster) and lift it once fixed. ED Full and No Monitored Beds are for when you’re full.</li>
 <li><b>Run a week.</b> Monday, Wednesday, Friday: three short shifts, about 9 minutes each, harder each time. A side of your score shape under 40% at the end of a shift ends the week. Patients have <b>insurance</b>, shown only after their screening exam (EMTALA); send uninsured and Medicaid patients home with <b>Social work</b>, and a sixth side, <b>Payer</b>, scores the patients' money. Before each shift after Monday, pick one of three <b>cards</b>: each changes a rule and costs something, and holds for the rest of the week. Survive it and you can pick up the double: 16 hours.</li><li><b>Scores.</b> On top: Patients, Clinical (your patients), Flow, Staff. At the end they make a <b>score shape</b>: five sides (Patients, Clinical, Flow, Staff, Legal); a full pentagon is 100, and a weak side shrinks it. Direct too few patients and your stars are capped. The meter ${meterAt()} counts patients waiting; tap it for the list.</li>
+<li><b>Depth and credentials.</b> Settings has Depth: Story explains everything and is gentler but earns no rank; Clinician hides the plain words and grades harder for more rank. Each rank unlocks a card for your weeks (Credentials, on the menu).</li>
 </ol>`;
 }
 function helpMD() {
@@ -2736,7 +2739,7 @@ function renderModal(G) {
     const lines = ['You run the **whole ED**: rooms, staff, the radio.', 'Tap a patient, then **Direct their care** to write their orders and make the calls. Providers run everyone else.', `**Next**${U.view === 'map' && U.rails ? ', bottom left,' : ''} jumps to the most urgent thing.`];   // v0.42: it opens only on a one-mode shift
     h = `<div class="mc-who">${esc(E.LEVELS[G.level].name)} · your first shift</div><h3>Three things to know</h3><ol class="first">${lines.map(x => `<li>${fmt(x)}</li>`).join('')}</ol><div class="mc-ch"><button type="button" class="go" data-act="modalOk"><b>Start the shift</b></button><button type="button" data-act="firstHelp"><b>How to play</b><small>The full guide</small></button>${store(trainedKey('rn')) ? '' : '<button type="button" data-act="firstTrain"><b>Do Orientation first</b><small>A preceptor walks you through it</small></button>'}</div>`;
   } else if (U.scene === 'game' && U.paused && !U.sheet) {
-    h = `<div class="mc-who">${lessonKey() ? 'Lesson: ' + esc(LESSONS[lessonKey()].name) : esc(E.LEVELS[G.level].name)}${G.scen && G.scen !== 'none' && E.SCENS[G.scen] ? ' · ' + esc(E.SCENS[G.scen].name) + ' scenario' : ''} · ${E.clock()}</div><h3>Menu</h3><p>The shift is paused and saved on this device.</p><div class="mc-ch"><button type="button" data-act="resume"><b>Resume</b></button><button type="button" data-act="restart"><b>${U.armR && performance.now() - U.armR < 3000 ? 'Tap again to restart' : 'Restart this shift'}</b></button><button type="button" data-act="menu"><b>Main menu</b></button><button type="button" data-act="help"><b>How to play</b></button><button type="button" data-act="words"><b>What the words mean</b></button><button type="button" data-act="sound"><b>Sound: ${U.sound ? 'on' : 'off'}</b></button><button type="button" data-act="plain"><b>Plain words: ${PLAIN() ? 'on' : 'off'}</b></button><button type="button" data-act="view"><b>${U.view === 'map' ? 'Switch to the list board' : 'Switch to the floor plan'}</b></button>${U.view === 'map' ? `<button type="button" data-act="three"><b>${U.three ? '3D floor: on' : '3D floor: off'}</b></button>` : ''}${U.view === 'map' && U.three ? `<button type="button" data-act="q3d"><b>3D detail: ${Q3D_NAME[U.q3d]}</b></button>` : ''}${document.fullscreenEnabled ? `<button type="button" data-act="fullscreen"><b>${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</b></button>` : ''}</div>`;
+    h = `<div class="mc-who">${lessonKey() ? 'Lesson: ' + esc(LESSONS[lessonKey()].name) : esc(E.LEVELS[G.level].name)}${G.scen && G.scen !== 'none' && E.SCENS[G.scen] ? ' · ' + esc(E.SCENS[G.scen].name) + ' scenario' : ''} · ${E.clock()}</div><h3>Menu</h3><p>The shift is paused and saved on this device.</p><div class="mc-ch"><button type="button" data-act="resume"><b>Resume</b></button><button type="button" data-act="restart"><b>${U.armR && performance.now() - U.armR < 3000 ? 'Tap again to restart' : 'Restart this shift'}</b></button><button type="button" data-act="menu"><b>Main menu</b></button><button type="button" data-act="help"><b>How to play</b></button><button type="button" data-act="words"><b>What the words mean</b></button><button type="button" data-act="sound"><b>Sound: ${U.sound ? 'on' : 'off'}</b></button>${depthNow() === 'standard' ? `<button type="button" data-act="plain"><b>Plain words: ${PLAIN() ? 'on' : 'off'}</b></button>` : ''}<button type="button" data-act="view"><b>${U.view === 'map' ? 'Switch to the list board' : 'Switch to the floor plan'}</b></button>${U.view === 'map' ? `<button type="button" data-act="three"><b>${U.three ? '3D floor: on' : '3D floor: off'}</b></button>` : ''}${U.view === 'map' && U.three ? `<button type="button" data-act="q3d"><b>3D detail: ${Q3D_NAME[U.q3d]}</b></button>` : ''}${document.fullscreenEnabled ? `<button type="button" data-act="fullscreen"><b>${document.fullscreenElement ? 'Leave full screen' : 'Full screen'}</b></button>` : ''}</div>`;
   }
   if (h && U.modal && (U.modal.type === 'scen' || U.modal.type === 'result')) h += '<p class="rep-note">A teaching game, not clinical guidance: follow your own protocols. No licensed clinician has reviewed it yet.</p>';   // QA3-7: radio calls give doses
   if (h && TR()) h = coachHTML('in') + h;
@@ -3232,6 +3235,9 @@ const ACT = {
   pause: () => { U.paused = !U.paused; if (U.paused) { U.sheet = null; save(true); hush(); } },   // the menu: it closes any open card so it can show
   resume: () => { U.paused = false; },
   speed: () => { U.speed = SPEEDS[(SPEEDS.indexOf(U.speed) + 1) % SPEEDS.length]; toast(`${U.speed}× speed`, 'info'); },
+  recapLearn: () => { U.mode = 'rn'; showTitle(); ACT.tmenu('learn'); },
+  recapPlay: () => { showTitle(); ACT.tmenu('play'); },
+  depth: () => { const o = ['story', 'standard', 'clinician'], d = o[(o.indexOf(DEPTH()) + 1) % 3]; store('oc-depth', d === 'standard' ? null : d); if (U.scene === 'title') setH($('#title'), titleHTML()); },
   plain: () => { store('oc-plain', PLAIN() ? '0' : '1'); if (U.scene === 'title') setH($('#title'), titleHTML()); },
   sound: () => { U.sound = !U.sound; store('oc-sound', U.sound ? '1' : '0'); if (U.sound) ensureAudio(); else hush(); if (U.scene === 'title') setH($('#title'), titleHTML()); },
   help: () => { U.sheet = { type: 'help' }; },
@@ -3243,7 +3249,7 @@ const ACT = {
   restart: () => { const now = performance.now(); if (!U.armR || now - U.armR > 3000) { U.armR = now; render(); return; } U.armR = 0; start(U.lvl); },
   menu: () => { if (unsentGuard()) return; save(true); showTitle(); },
   weekGo: () => { if (U.scene === 'report' && unsentGuard()) return; U.weekArm = 0; weekStart(); },   // v0.49: start or go on with the week
-  weekCard: a => { const r = runGet(); if (!cardDue(r) || (a !== 'none' && !E.cardDraw(r.seed, r.i, runCards(r)).includes(a))) return;   // v0.50: one of the three offered, or none
+  weekCard: a => { const r = runGet(); if (!cardDue(r) || (a !== 'none' && !E.cardDraw(r.seed, r.i, runCards(r), runPool(r)).includes(a))) return;   // v0.50: one of the three offered, or none
     r.cards = runCards(r).concat(a === 'none' ? [] : [a]); r.pick = r.i; runSet(r); U.week = r;
     const box = document.querySelector('.weekbox'); if (box) { box.outerHTML = weekBoxHTML(r); const b = document.querySelector('.weekbox [data-act="weekGo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } } },
   weekDouble: () => { const r = runGet(); if (!r || !r.end || r.end.lost || r.dbl) return; r.dbl = true; r.end = null; runSet(r); weekStart(); },
@@ -3346,15 +3352,17 @@ function titleHTML() {
   const wxs = `<div class="packs wxp"><span id="wxLab">Weather</span><div class="segs s5">${Object.entries(E.WX).map(([k, W]) => `<button type="button" class="seg${(U.wx || 'clear') === k ? ' on' : ''}" data-act="weather" data-arg="${k}" aria-pressed="${(U.wx || 'clear') === k}">${esc(W.name.split(' ')[0])}</button>`).join('')}</div><select class="wx-sel" data-pick="weather" aria-labelledby="wxLab">${Object.entries(E.WX).map(([k, W]) => `<option value="${k}"${(U.wx || 'clear') === k ? ' selected' : ''}>${esc(W.name)}</option>`).join('')}</select><small>${esc(E.WX[U.wx || 'clear'].blurb)}</small></div>`;
   if (U.tm === 'play') return `<div class="card t-sub-menu">${head('Play a shift', role + ', 07:00 to 19:00. <small class="t-warn">A teaching game, not clinical guidance. No licensed clinician has reviewed it yet.</small>')}<div class="levels">${lv}<button type="button" class="lvl t-go cc-go" data-act="classCode"><span class="dot" style="background:#4F5A6B"></span><span><b>Class code</b><small>Play your instructor's shift, or make one for a class.</small></span><span class="t-chev" aria-hidden="true">›</span></button></div>${scens}${wxs}<div class="packs pkp"><span id="pkLab">Radio calls</span><div class="segs">${packs}</div><select class="pk-sel" data-pick="pack" aria-labelledby="pkLab">${Object.entries(E.PACKS).map(([k, P]) => `<option value="${k}"${U.pack === k ? ' selected' : ''}>${esc(P.name)}</option>`).join('')}</select><small>${esc(E.PACKS[U.pack].note)}</small></div></div>`;
   if (U.tm === 'week') { const r = runGet(), nx = runNext(r);
-    return `<div class="card t-sub-menu">${head('Run a week', 'Monday, Wednesday, Friday: three short shifts, harder each time. Your score shape carries the week: a side under ' + E.COLLAPSE + '% at the end of a shift ends it. <small class="t-warn">A teaching game, not clinical guidance.</small>')}<div class="levels">${E.WEEK.map(k => `<div class="lvl week-day"><span class="dot" style="background:${k === 'hell' ? 'var(--bad)' : k === 'w8b' ? 'var(--warn)' : 'var(--good)'}"></span><span><b>${esc(E.LEVELS[k].name)}</b><small>${esc(E.LEVELS[k].blurb)}</small></span></div>`).join('')}</div>${r && (r.res.length || r.end) ? weekBoxHTML(r) : ''}${!r || !(r.res.length || r.end) ? `<button type="button" class="big act" data-act="weekGo">Start today’s week</button>` : ''}${r && nx && r.res.length ? `<button type="button" class="big t-quit" data-act="weekNew">${U.weekArm ? 'Tap again to give up this week' : 'Give up this week'}</button>` : ''}<p class="hint">Today’s week is the same for everyone playing this version today.</p></div>`; }
+    return `<div class="card t-sub-menu">${head('Run a week', 'Monday, Wednesday, Friday: three short shifts, harder each time. Your score shape carries the week: a side under ' + E.collapseAt(r && !r.end ? runDepth(r) : DEPTH()) + '% at the end of a shift ends it. <small class="t-warn">A teaching game, not clinical guidance.</small>')}<div class="levels">${E.WEEK.map(k => `<div class="lvl week-day"><span class="dot" style="background:${k === 'hell' ? 'var(--bad)' : k === 'w8b' ? 'var(--warn)' : 'var(--good)'}"></span><span><b>${esc(E.LEVELS[k].name)}</b><small>${esc(E.LEVELS[k].blurb)}</small></span></div>`).join('')}</div>${r && (r.res.length || r.end) ? weekBoxHTML(r) : ''}${!r || !(r.res.length || r.end) ? `<button type="button" class="big act" data-act="weekGo">Start today’s week</button>` : ''}${r && nx && r.res.length ? `<button type="button" class="big t-quit" data-act="weekNew">${U.weekArm ? 'Tap again to give up this week' : 'Give up this week'}</button>` : ''}<p class="hint">Today’s week is the same for everyone at your rank playing this version today.</p><div class="t-links"><button type="button" data-act="tmenu" data-arg="cred">Credentials: ${credPool().length} of ${Object.keys(E.CARDS).length} cards</button></div></div>`; }
+  if (U.tm === 'cred') return credHTML(head);
   if (U.tm === 'learn') return `<div class="card t-sub-menu">${head('Learn', 'Start with Orientation, then the Lessons. <small class="t-warn">A teaching game, not clinical guidance. Written with AI: <b>no licensed clinician has reviewed it yet</b>.</small>')}${modes}<div class="levels">${train}${lessons}</div><div class="t-links"><button type="button" data-act="help">How to play</button><button type="button" data-act="words">What the words mean</button></div></div>`;
-  if (U.tm === 'set') return `<div class="card t-sub-menu">${head('Settings')}<div class="t-sets">${set('view', 'Board', U.view === 'map' ? 'floor plan' : 'list')}${U.view === 'map' ? set('three', 'Floor', U.three ? '3D' : 'flat') : ''}${U.view === 'map' && U.three ? set('cam3d', '3D view', U.cam3d === 'angled' ? 'angled' : 'top-down') : ''}${U.view === 'map' && U.three ? set('q3d', '3D detail', Q3D_NAME[U.q3d]) : ''}${set('sound', 'Sound', U.sound ? 'on' : 'off')}${set('plain', 'Plain words', PLAIN() ? 'on' : 'off')}${document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches ? set('fullscreen', 'Full screen', document.fullscreenElement ? 'on' : 'off') : ''}</div>${IOS_TIP ? '<p class="t-tip">On an iPhone, add this page to your Home Screen (Share, then Add to Home Screen) to play full screen.</p>' : ''}</div>`;
+  if (U.tm === 'set') return `<div class="card t-sub-menu">${head('Settings')}<div class="t-sets">${set('view', 'Board', U.view === 'map' ? 'floor plan' : 'list')}${U.view === 'map' ? set('three', 'Floor', U.three ? '3D' : 'flat') : ''}${U.view === 'map' && U.three ? set('cam3d', '3D view', U.cam3d === 'angled' ? 'angled' : 'top-down') : ''}${U.view === 'map' && U.three ? set('q3d', '3D detail', Q3D_NAME[U.q3d]) : ''}${set('sound', 'Sound', U.sound ? 'on' : 'off')}${set('depth', 'Depth', E.DEPTHS[DEPTH()])}${DEPTH() === 'standard' ? set('plain', 'Plain words', PLAIN() ? 'on' : 'off') : ''}</div><p class="t-tip depth-tip">${esc(DEPTH_TIP[DEPTH()])}</p><div class="t-sets">${document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches ? set('fullscreen', 'Full screen', document.fullscreenElement ? 'on' : 'off') : ''}</div>${IOS_TIP ? '<p class="t-tip">On an iPhone, add this page to your Home Screen (Share, then Add to Home Screen) to play full screen.</p>' : ''}</div>`;
   const stars = ['easy', 'med', 'hard'].reduce((n, k) => n + (bestOf(k) ? bestStars(k) : 0), 0);
   const learnBadge = store(trainedKey(U.mode)) ? '<span class="best">Done ✓</span>' : chD ? `<span class="best">${chD} of ${chN}</span>` : fresh ? '<span class="best go">Start here</span>' : '';
   const play = row('play', DOT.med, 'Play a shift', 'Four shifts, plus class scenarios.', stars ? `<span class="best">${stars} ★</span>` : '');
   const learn = row('learn', 'var(--accent)', 'Learn', 'Orientation, then short lessons by condition.', learnBadge);
   const wr = runGet(), wnx = runNext(wr), week = row('week', '#B5126F', 'Run a week', 'Three short shifts in a row. Don’t let the shape collapse.', wnx && wr.i > 0 ? `<span class="best">Day ${wr.i + 1}</span>` : '');
-  return `<div class="card t-main">${replaceHTML()}${staleClassHTML()}${brand}<p class="t-sub">Run a 32-bed ED, and direct the care of the patients you choose.</p>${rankLine('ed')}<div class="levels">${resume}${fresh ? learn + play + week : play + week + learn}${row('set', '#6B7280', 'Settings', '')}</div><div class="t-links"><button type="button" data-act="help">How to play</button>${lastReport() ? '<button type="button" data-act="lastReport">Last summary</button>' : ''}<button type="button" data-act="tmenu" data-arg="about">About</button></div></div>`;
+  const first = fresh && !store('oc-first-done') && !bestOf('rush') ? `<button type="button" class="lvl first-go" data-act="start" data-arg="rush"><span class="dot" style="background:${DOT.rush}"></span><span><b>Try a five-minute shift</b><small>Jump straight in. A short recap after shows what to learn next.</small></span><span class="best go">New</span></button>` : '';   // v0.52: the micro-shift opening
+  return `<div class="card t-main">${replaceHTML()}${staleClassHTML()}${brand}<p class="t-sub">Run a 32-bed ED, and direct the care of the patients you choose.</p>${rankLine('ed')}<div class="levels">${resume}${first}${fresh ? learn + play + week : play + week + learn}${row('set', '#6B7280', 'Settings', '')}</div><div class="t-links"><button type="button" data-act="help">How to play</button>${lastReport() ? '<button type="button" data-act="lastReport">Last summary</button>' : ''}<button type="button" data-act="tmenu" data-arg="cred">Credentials</button><button type="button" data-act="tmenu" data-arg="about">About</button></div></div>`;
 }
 function clearToasts() { const b = $('#toasts'); if (b) b.innerHTML = ''; TQ.length = 0; clearTimeout(toastPump.t); msgOn(false); }
 /* ---------- the first-visit page (v0.22): what this is, who it's for, privacy, credits. Later it's About on the menu. ---------- */
@@ -3414,13 +3422,15 @@ const runSet = r => store('oc-run', r ? JSON.stringify(r) : null);
 const runLevels = r => (r && r.dbl ? E.WEEK.concat(E.WEEK_X) : E.WEEK);
 const runNext = r => (r && !r.end && r.i < runLevels(r).length ? runLevels(r)[r.i] : null);
 const runCards = r => (r && Array.isArray(r.cards) ? r.cards.filter(k => E.CARDS[k]) : []);
+const runPool = r => (r && Array.isArray(r.pool) ? r.pool : null);   // a week started before v0.52 draws from every card
+const runDepth = r => (r && (r.depth === 'story' || r.depth === 'clinician') ? r.depth : 'standard');
 const cardDue = r => !!(runNext(r) && r.i > 0 && r.pick !== r.i);   // v0.50: a card to pick before every shift after the first
 function weekStart() {
-  let r = runGet(); if (!r || r.end) { r = { v: 1, seed: dayNum(), day: dayNum(), i: 0, res: [], end: null, dbl: false }; runSet(r); }
+  let r = runGet(); if (!r || r.end) { r = { v: 1, seed: dayNum(), day: dayNum(), i: 0, res: [], end: null, dbl: false, depth: DEPTH(), pool: credPool() }; runSet(r); }   // v0.52: the week keeps its depth and card pool
   const lvl = runNext(r); if (!lvl || cardDue(r)) return;
   const seed = mixSeed(r.seed, r.i), keep = U.scen;
   U.scen = lvl === 'hell' ? E.HELL_SCEN[seed % E.HELL_SCEN.length] : 'none';
-  U.weekGo = { seed: r.seed, i: r.i, cards: runCards(r) };
+  U.weekGo = { seed: r.seed, i: r.i, cards: runCards(r), depth: runDepth(r) };
   start(lvl, null, 0, { seed, code: null });
   U.scen = keep;
   const C = runCards(r); if (C.length) toast(`Your cards: ${C.map(k => E.CARDS[k].name).join(', ')}.`, 'info');
@@ -3429,7 +3439,7 @@ function weekStart() {
 // a finished shift of the week: record it once, and end the week on a collapse or a failed shift
 function weekRecord(R, G) {
   const w = G.week, r = runGet(); if (!w || !r || r.end || w.seed !== r.seed || w.i !== r.i || runNext(r) !== R.level) return null;
-  const S = R.shape || {}, weak = E.SHAPE.filter(k => S[k] != null && S[k] < E.COLLAPSE).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
+  const S = R.shape || {}, lim = E.collapseAt(R.depth), weak = E.SHAPE.filter(k => S[k] != null && S[k] < lim).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
   r.res.push({ lvl: R.level, avg: R.avg | 0, stars: R.stars | 0, shape: S });
   r.i++;
   if (R.fail || weak.length) r.end = { why: R.fail === 'fired' ? 'You were let go' : R.fail ? 'The staff walked out' : `The department collapsed: ${weak.join(', ')}` , lost: true };
@@ -3441,16 +3451,16 @@ function weekBoxHTML(r) {
   const L = runLevels(r), cells = L.map((k, i) => { const x = r.res[i]; return `<li class="${x ? 'done' : i === r.i && !r.end ? 'next' : ''}"><b>${esc(E.LEVELS[k].name)}</b><span>${x ? `${x.avg} · ${'★'.repeat(x.stars)}${'☆'.repeat(3 - x.stars)}` : i === r.i && !r.end ? 'next' : '—'}</span></li>`; }).join('');
   const total = r.res.reduce((n, x) => n + (x.avg | 0), 0), nx = runNext(r);
   const C = runCards(r), held = C.length ? `<p class="hint week-held">Your cards: ${C.map(k => `<b>${esc(E.CARDS[k].name)}</b>`).join(', ')}.</p>` : '';
-  const pick = cardDue(r) ? `<h4 class="week-pick-h">Pick a card for ${esc(E.LEVELS[nx].name)}</h4><p class="hint">It holds for the rest of the week. Each one helps and costs.</p><div class="week-cards">${E.cardDraw(r.seed, r.i, C).map(k => { const K = E.CARDS[k]; return `<button type="button" class="wcard" data-act="weekCard" data-arg="${k}"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></button>`; }).join('')}<button type="button" class="wcard none" data-act="weekCard" data-arg="none"><b>No card</b><span>Play it straight.</span></button></div>` : '';
+  const pick = cardDue(r) ? `<h4 class="week-pick-h">Pick a card for ${esc(E.LEVELS[nx].name)}</h4><p class="hint">It holds for the rest of the week. Each one helps and costs.</p><div class="week-cards">${E.cardDraw(r.seed, r.i, C, runPool(r)).map(k => { const K = E.CARDS[k]; return `<button type="button" class="wcard" data-act="weekCard" data-arg="${k}"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></button>`; }).join('')}<button type="button" class="wcard none" data-act="weekCard" data-arg="none"><b>No card</b><span>Play it straight.</span></button></div>` : '';
   const btn = pick ? '' : nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
     : r.end && !r.end.lost && !r.dbl ? `<button type="button" class="big act" data-act="weekDouble">Pick up the double (16 hours)</button>` : `<button type="button" class="big" data-act="weekNew">New week</button>`;
-  return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.COLLAPSE}% at the end of a shift ends the week.</p>${held}${pick}${btn}</div>`;
+  return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.collapseAt(runDepth(r))}% at the end of a shift ends the week.${runDepth(r) !== 'standard' ? ` Depth: <b>${E.DEPTHS[runDepth(r)]}</b>.` : ''}</p>${held}${pick}${btn}</div>`;
 }
 // during a week shift: warn once per side when it falls under the warning line (after the first hour, when the scores mean something)
 function weekWatch() {
   const G = g(); if (!G || !G.week || G.over || G.pre || G.t < 60 || G.t - (U.weekT || 0) < 5) return;
   U.weekT = G.t; U.weekWarn = U.weekWarn || {};
-  for (const s of E.weakSides(E.WARN)) if (!U.weekWarn[s.k]) { U.weekWarn[s.k] = 1; toast(`Week warning: ${s.name} is at ${s.v}%. Under ${E.COLLAPSE}% at the end of the shift ends the week.`, 'alert'); }
+  for (const s of E.weakSides(E.WARN)) if (!U.weekWarn[s.k]) { U.weekWarn[s.k] = 1; toast(`Week warning: ${s.name} is at ${s.v}%. Under ${E.collapseAt(G.depth)}% at the end of the shift ends the week.`, 'alert'); }
 }
 function start(lvl, lesson, chapter, code) {
   if (!U.replaceGo && U.scene === 'title' && readSave()) { U.replaceAsk = [lvl, lesson, chapter, code]; U.tm = 'main'; showTitle(); const b = document.querySelector('#title [data-act="replaceNo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } return; }
@@ -3462,7 +3472,7 @@ function start(lvl, lesson, chapter, code) {
   U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = 1;
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
-  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, cards: U.weekGo ? U.weekGo.cards || [] : [] });
+  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, depth: lesson || lvl === 'train' || (code && code.code) ? undefined : U.weekGo && U.weekGo.depth ? U.weekGo.depth : DEPTH(), cards: U.weekGo ? U.weekGo.cards || [] : [] });
   if (U.weekGo) { g().week = { seed: U.weekGo.seed, i: U.weekGo.i }; U.weekGo = null; }   // v0.49: this shift is a night of the week (kept in the save)
   if (lesson) g().tr.lesson = lesson;   // kept with the game, so a saved lesson resumes as that lesson
   else if (lvl === 'train' && chapter > 0) { const C = chList(chMode())[chapter]; if (C) { g().tr.step = C.at; g().tr.need = 1; } }   // a later chapter: the Next button is already known
@@ -3513,13 +3523,27 @@ function realTxt(R) {
   const parts = ['1', '2', '3', '4'].filter(k => sp[k] > 0.5).map(k => `${k}× ${Math.round(sp[k] / tot * 100)}%`);
   return `played in ${m}:${String(s).padStart(2, '0')}${parts.length ? ' (' + parts.join(', ') + ')' : ''}`;
 }
+// v0.52: after the first five-minute shift, the strongest and weakest sides of the shape, a tip for the weak one, and where to go next
+const RECAP_TIP = {
+  patients: 'Room waiting patients sooner: tap a patient in the waiting room, then an empty room. A long wait is where patients get hurt.',
+  clinical: 'Direct a patient’s care (Direct their care on their card), then order what the case needs and make the call.',
+  flow: 'Keep beds turning over: send EVS to dirty rooms and get admitted patients upstairs.',
+  staff: 'Spread the work: assign each new patient to the provider and nurse with the fewest.',
+  legal: 'Sign every ECG, and answer the radio and the alerts before they pile up.',
+  payer: 'Before an uninsured or Medicaid patient goes home, send social work.',
+};
+function recapHTML(R) {
+  const S = R.shape || {}, ks = E.SHAPE.filter(k => S[k] != null); if (!ks.length) return '';
+  const hi = ks.reduce((a, k) => (S[k] > S[a] ? k : a), ks[0]), lo = ks.reduce((a, k) => (S[k] < S[a] ? k : a), ks[0]);
+  return `<div class="recap" role="status"><h3>Your first shift</h3><p>Best side: <b>${esc(E.SHAPE_NAME[hi])}</b> (${S[hi]}%). Weakest: <b>${esc(E.SHAPE_NAME[lo])}</b> (${S[lo]}%).</p>${hi !== lo ? `<p><b>Next time:</b> ${esc(RECAP_TIP[lo] || '')}</p>` : ''}<p>Orientation teaches the board step by step. Or try a full shift, or a week.</p><div class="recap-go"><button type="button" class="big act" data-act="recapLearn">Orientation</button><button type="button" class="big" data-act="recapPlay">Play a shift</button></div></div>`;
+}
 function reportHTML(R, ledger, at) {
   const L = E.LEVELS[R.level], led = ledger || g().ledger;
   const LED = { ecg: 'ECGs you signed', dx: 'Diagnoses you called', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
   const rows = Object.entries(led).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${LED[k] || k}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${Math.round(v)}</td></tr>`).join('');
   const t = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
-  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' && !R.solo ? 'Attending shift summary' : 'Shift summary'}</h2>${U.week && U.scene === 'report' && R.level && E.LEVELS[R.level] && E.LEVELS[R.level].week ? weekBoxHTML(U.week) : ''}${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
-<p class="rep-meta">${R.solo ? 'The whole ED' : R.mode === 'md' ? 'Attending' : 'Charge nurse'} · ${esc(L.name)}${R.scen && R.scen !== 'none' ? ' · ' + esc(E.SCENS[R.scen].name) : ''} · ${new Date(at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · Name: <span class="rep-name">&nbsp;</span></p>${R.code || R.realSec ? `<p class="rep-meta rep-class">${R.code ? `Class code <b>${esc(R.code)}</b>` : ''}${R.code && R.realSec ? ' · ' : ''}${R.realSec ? esc(realTxt(R).replace(/^played/, 'Played')) : ''}${R.bedFirst ? ` · ${R.bedFirst} bedded before registration` : ''}</p>` : ''}
+  return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' && !R.solo ? 'Attending shift summary' : 'Shift summary'}</h2>${U.week && U.scene === 'report' && R.level && E.LEVELS[R.level] && E.LEVELS[R.level].week ? weekBoxHTML(U.week) : ''}${U.recap && U.scene === 'report' ? recapHTML(R) : ''}${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.story ? 'Story shifts earn no rank points.' : U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.${U.career.unlock ? ` New card for your weeks: <b>${esc(E.CARDS[U.career.unlock].name)}</b>.` : ''}</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
+<p class="rep-meta">${R.solo ? 'The whole ED' : R.mode === 'md' ? 'Attending' : 'Charge nurse'} · ${esc(L.name)}${R.scen && R.scen !== 'none' ? ' · ' + esc(E.SCENS[R.scen].name) : ''}${R.depth ? ' · ' + esc(E.DEPTHS[R.depth] || '') : ''} · ${new Date(at || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · Name: <span class="rep-name">&nbsp;</span></p>${R.code || R.realSec ? `<p class="rep-meta rep-class">${R.code ? `Class code <b>${esc(R.code)}</b>` : ''}${R.code && R.realSec ? ' · ' : ''}${R.realSec ? esc(realTxt(R).replace(/^played/, 'Played')) : ''}${R.bedFirst ? ` · ${R.bedFirst} bedded before registration` : ''}</p>` : ''}
 <p class="rep-note">A teaching game, not clinical guidance. No licensed clinician has reviewed its clinical content yet.</p>
 ${cbSendHTML(R, at)}${mmHTML(R)}${mdReportHTML(R, t)}
 <h4>Where your points came from</h4><table class="ledger">${rows || t('Nothing yet', '0')}</table>
@@ -3658,7 +3682,8 @@ const RANKS = {
 const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
 const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9, w8: 2, w8b: 3, hell: 4, w16: 5 };   // points per star (v0.49: the week's shifts by their minutes and load)
 // R5.15-05: the attending's Rush is two hours with no legal build-up and a low workload cap, so it earns half (rounded down): 3 or 2 stars give 1 point
-const rankGain = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
+const rankGain0 = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
+const rankGain = (m, lvl, stars, depth) => depth === 'story' ? 0 : depth === 'clinician' ? Math.floor(rankGain0(m, lvl, stars) * 1.5) : rankGain0(m, lvl, stars);   // v0.52: Story earns none, Clinician half again
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
 function career() {
   try {
@@ -3681,11 +3706,24 @@ function rankOf(mode, pts) {
 function careerAdd(R, at) {
   if (!R || R.level === 'train' || !E.LEVELS[R.level]) return null;
   const c = career(), m = R.solo ? 'ed' : R.mode === 'md' ? 'md' : 'rn'; if (c.last && c.last >= at) return null;
-  const before = rankOf(m, c[m].pts), gain = careerWorked(R) ? rankGain(m, R.level, R.stars | 0) : 0;
+  const before = rankOf(m, c[m].pts), gain = careerWorked(R) ? rankGain(m, R.level, R.stars | 0, R.depth) : 0;
   c[m].pts += gain; c[m].n++; c.last = at; store('oc-career2', JSON.stringify(c));
   store('oc-career', JSON.stringify({ v: 1, rn: { pts: Math.floor(c.rn.pts / 3), n: c.rn.n }, md: { pts: Math.floor(c.md.pts / 3), n: c.md.n }, last: c.last }));
   const after = rankOf(m, c[m].pts);
-  return { gain, rank: after, up: after.i > before.i, idle: !careerWorked(R) };
+  return { gain, rank: after, up: after.i > before.i, idle: !careerWorked(R), story: R.depth === 'story', unlock: m === 'ed' && after.i > before.i && E.CRED[after.i] ? E.CRED[after.i] : null };
+}
+const credPool = () => E.cardPool(rankOf('ed', career().ed.pts).i);   // v0.52: the cards this player's rank has unlocked
+const DEPTH_TIP = {
+  story: 'Story: plain words always on, half the directed patients for each star, and the week ends only under 30%. No rank points or bests.',
+  standard: 'Standard: the game as designed.',
+  clinician: 'Clinician: no plain words, and a must-not-miss harm caps the shift at one star. Rank points count half again.',
+};
+// v0.52: the credentialing board. Each rank unlocks one card for your weeks: a sidegrade, never a stronger version of an old one.
+function credHTML(head) {
+  const r = rankOf('ed', career().ed.pts), card = k => { const K = E.CARDS[k]; return `<span class="cred-card"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></span>`; };
+  const rows = RANKS.ed.map((name, i) => { const k = E.CRED[i], on = r.i >= i;
+    return `<li class="cred-row${on ? ' on' : ''}${r.i === i ? ' cur' : ''}"><div class="cred-rank"><b>${esc(name)}</b><small>${i ? RANK_AT[i] + ' points' : 'Start'}${r.i === i ? ' · you' : ''}</small></div>${i === 0 ? `<div class="cred-base">Four cards to start: ${E.CARD_BASE.map(x => esc(E.CARDS[x].name)).join(', ')}.</div>` : k ? (on ? card(k) : `<span class="cred-lock">Locked: ${esc(E.CARDS[k].name)}</span>`) : '<span class="cred-lock">The top of the board.</span>'}</li>`; }).join('');
+  return `<div class="card t-sub-menu">${head('Credentials', 'Each rank unlocks one card for the weeks you start. Each card helps and costs: a different way to run the shift, not a stronger one.')}${rankLine('ed')}<ol class="cred">${rows}</ol></div>`;
 }
 function rankLine(mode) {
   const c = career(), m = mode === 'md' || mode === 'rn' ? mode : 'ed', r = rankOf(m, c[m].pts);
@@ -3698,12 +3736,14 @@ function showReport() {
   store('oc-save', null);
   const bm = R.solo ? 'ed' : R.mode === 'md' ? 'md' : 'rn';
   if (R.solo && R.shape && !R.prevShape) { try { const b = JSON.parse(store('oc-shape-' + R.level) || 'null'); if (b && typeof b === 'object') R.prevShape = b; } catch (e) { /* a bad stored shape is ignored */ } }   // v0.48: the best shape so far, drawn dashed
-  if (R.solo && R.shape && !R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-shape-' + R.level, JSON.stringify(R.shape));
-  if (!R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-best4-' + bestPre(bm) + R.level, String(R.avg));
-  if (!R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + bestPre(bm) + R.level) || -1))) store('oc-bests-' + bestPre(bm) + R.level, String(R.stars | 0));
+  const counts = R.depth !== 'story';   // v0.52: a Story shift sets no bests
+  if (counts && R.solo && R.shape && !R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-shape-' + R.level, JSON.stringify(R.shape));
+  if (counts && !R.fail && (!R.scen || R.scen === 'none') && (R.avg || 0) > bestOf(R.level, bm)) store('oc-best4-' + bestPre(bm) + R.level, String(R.avg));
+  if (counts && !R.fail && (!R.scen || R.scen === 'none') && (R.stars | 0) > (+(store('oc-bests-' + bestPre(bm) + R.level) || -1))) store('oc-bests-' + bestPre(bm) + R.level, String(R.stars | 0));
   const at = Date.now();
   U.week = G.week ? weekRecord(R, G) || runGet() : null;   // v0.49: a night of the week
   U.career = careerAdd(R, at);
+  U.recap = R.solo && R.level === 'rush' && !R.code && !store('oc-first-done'); if (U.recap) store('oc-first-done', '1');   // v0.52: the first five-minute shift gets a recap
   U.cbName = ''; U.leaveAsk = null;
   saveRep({ v: 1, R: Object.assign({}, R, { ver: GAME_V, mdSeen: (G.stats.md || {}).seen || 0, mdHarm: (G.stats.md || {}).harm || 0, mdDied: (R.md || {}).died || 0, mdArrestOpen: (R.md || {}).arrestLeft || 0, mdCodeLost: (R.md || {}).codeLost || 0, mdContra: (G.stats.md || {}).contra || 0, mdUnneeded: (G.stats.md || {}).unneeded || 0 }), led: G.ledger, at });   // a full or blocked store: the summary and Send still work now (U.lastRep)
   const el = $('#report'); el.hidden = false; setH(el, reportHTML(R, undefined, at)); el.scrollTop = 0; window.scrollTo(0, 0);
@@ -3711,7 +3751,7 @@ function showReport() {
 }
 function showLastReport() {
   const d = lastReport(); if (!d) return;
-  U.career = null;
+  U.career = null; U.recap = false;
   U.scene = 'report'; U.sheet = null; U.modal = null; U.sel = null; U.lvl = d.R.level; U.mode = d.R.mode === 'md' ? 'md' : 'rn';
   $('#title').hidden = true;
   const el = $('#report'); el.hidden = false; setH(el, reportHTML(d.R, d.led, d.at)); el.scrollTop = 0; window.scrollTo(0, 0);
@@ -3997,5 +4037,5 @@ function boot2(data) {
 /*MAP*/
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
-window.OCUI = { hitAt: (x, y, exact) => hitAt(x, y, exact), U, render, save: f => save(f), ecgSVG: (r, s, h) => ecgSVG(r, s, '', h), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
+window.OCUI = { PLAIN: () => PLAIN(), hitAt: (x, y, exact) => hitAt(x, y, exact), U, render, save: f => save(f), ecgSVG: (r, s, h) => ecgSVG(r, s, '', h), cbClean, cbSendable, verdictOf, start, omOf: k => omOf(k), showTitle, mapFocus, tgt3d: x => tgt3d(x), mapRect: x => { const r = mapRect(x); return { left: r.left, top: r.top, width: r.width, height: r.height }; }, cam: () => ({ far: CAM.far, x: CAM.x, y: CAM.y, w: CAM.w, h: CAM.h }), coach: () => { const t = TR(), st = coachStep(); return t && st ? { lesson: lessonKey(), i: t.step, id: st.id, wait: t.brk == null && !!st.wait && t.held !== t.step, next: t.brk != null || !!st.next || t.held === t.step, final: t.brk == null && !!st.final, n: STEPS_NOW().length, brk: t.brk != null ? t.brk : null, ch: (chOf(t.step) || {}).k } : null; } };
 })();

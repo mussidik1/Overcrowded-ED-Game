@@ -104,6 +104,8 @@ const CARDS = {
   locum: { name: 'Locum doctor', up: 'One more doctor all shift (Dr. Haas).', cost: 'The schedule is thin elsewhere: one more call-out.', fx: { staff: [{ id: 'md4', role: 'md', name: 'Dr. Haas', short: 'Haas' }], callouts: 1 } },
   quiet: { name: 'Quiet radio', up: 'A quarter fewer ambulances.', cost: 'A fifth more walk-ins.', fx: { ems: 0.75, walk: 1.2 } },
   huddle: { name: 'Skip the huddle', up: 'Two fewer boarders at the start.', cost: 'Nobody got a word in: staff morale starts 8 lower.', fx: { boarders: -2, morale: -8 } },
+  scribe: { name: 'Scribe', up: 'Medical direction calls come a fifth less often.', cost: 'The scribe budget came from triage: a tenth more walk-ins.', fx: { consult: 1.25, walk: 1.1 } },
+  urgent: { name: 'Urgent care next door', up: 'A fifth fewer walk-ins.', cost: 'It hired your float nurse: one more call-out.', fx: { walk: 0.8, callouts: 1 } },
   risk: { name: 'Risk manager on call', up: 'Each legal hit counts a quarter less.', cost: 'Medical direction calls come a quarter more often.', fx: { lit: 0.75, consult: 0.8 } },
 };
 const cardsOf = () => (Array.isArray(G.cards) ? G.cards.filter(k => CARDS[k]) : []);
@@ -170,8 +172,14 @@ function payAudit() {
   if (by.risk.length < 3 || by.rest.length < 3) return null;
   return { risk: Math.round(m(by.risk)), rest: Math.round(m(by.rest)), n: [by.risk.length, by.rest.length] };
 }
-function cardDraw(seed, i, have) {
-  const keys = Object.keys(CARDS).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
+/* v0.52 (roguelite step 4): the credentialing board. A new player draws from four cards; each rank of the career unlocks one more. They
+   are sidegrades (each helps and costs), never a stronger version of what a lower rank has. */
+const CARD_BASE = ['travel', 'pizza', 'quiet', 'huddle'];
+const CRED = [null, 'hosp', 'locum', 'risk', 'scribe', 'urgent', null];   // the card each rank of the career (0 to 6) unlocks
+const cardPool = rank => CARD_BASE.concat(CRED.slice(0, (rank | 0) + 1).filter(Boolean));
+// three different cards for a night of the week, the same for everyone on that week's seed and pool; ones already held are left out
+function cardDraw(seed, i, have, pool) {
+  const keys = (Array.isArray(pool) && pool.length ? pool.filter(k => CARDS[k]) : Object.keys(CARDS)).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
   for (let j = keys.length - 1; j > 0; j--) { h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) ^ (h >>> 12); const r = (h >>> 0) % (j + 1); [keys[j], keys[r]] = [keys[r], keys[j]]; }
   return keys.slice(0, 3);
 }
@@ -1007,11 +1015,18 @@ const paced = () => G.level === 'rush' && G.mode !== 'md';
 const SEEN_FOR = { shift: [30, 24, 18], rush: [5, 4, 3] };
 // v0.42 (the owner: a lighter own list on harder levels, with the board to run too): patients you see yourself for 3, 2 and 1 stars
 const SEEN_SOLO = { rush: [3, 2, 1], easy: [14, 11, 8], med: [11, 8, 6], hard: [8, 6, 4], w8: [8, 6, 4], w8b: [7, 5, 4], hell: [6, 4, 3], w16: [14, 11, 8] };   // v0.49: the week's shifts, by their hours and load   // the owner, Nov 28, 2026: 2.5, 2.0 and 1.5 patients an hour
-const seenLim = () => (G.solo ? SEEN_SOLO[G.level] || SEEN_SOLO.med : SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift']);
+const seenLim0 = () => (G.solo ? SEEN_SOLO[G.level] || SEEN_SOLO.med : SEEN_FOR[G.level === 'rush' ? 'rush' : 'shift']);
+/* v0.52: depth, a setting for the one-mode game. Story halves the directed-patient star cap and the week collapses only under 30; its
+   shifts earn no rank and set no bests. Clinician: a must-not-miss harm caps the stars at one, not two, and a star earns half again in rank.
+   Standard (no G.depth) is the game as it was. */
+const DEPTHS = { story: 'Story', standard: 'Standard', clinician: 'Clinician' };
+const depthOf = () => (G && G.solo && (G.depth === 'story' || G.depth === 'clinician') ? G.depth : 'standard');
+const collapseAt = d => (d === 'story' ? 30 : COLLAPSE);
+const seenLim = () => (depthOf() === 'story' ? seenLim0().map(n => Math.ceil(n / 2)) : seenLim0());
 const seenStars = n => { const L = seenLim(); return n >= L[0] ? 3 : n >= L[1] ? 2 : n >= L[2] ? 1 : 0; };
 function overallStars() {
   if (paced()) return Math.min(baseStars(), paceStars(avgWait()));
-  if (G.mode === 'md' && !G.train) return Math.min(baseStars(), seenStars((G.stats.md || {}).seen || 0), mustCap() ? 2 : 3);
+  if (G.mode === 'md' && !G.train) return Math.min(baseStars(), seenStars((G.stats.md || {}).seen || 0), mustCap() ? (depthOf() === 'clinician' ? 1 : 2) : 3);
   return baseStars();
 }
 // v0.36 (R5.13-06): the attending's stars are read off the averaged score, so a higher score never shows fewer stars (before the cap by
@@ -1098,6 +1113,7 @@ function newGame(level, seed, opts) {
     scen: SCENS[opts.scen] && !L.train ? opts.scen : 'none',
     wx: WX[opts.wx] && !L.train ? opts.wx : 'clear', wxAir: [],
     cards: Array.isArray(opts.cards) && !L.train ? opts.cards.filter(k => CARDS[k]).slice(0, 6) : [],   // v0.50: the week's cards
+    depth: opts.solo && !L.train && !opts.code && (opts.depth === 'story' || opts.depth === 'clinician') ? opts.depth : undefined,   // v0.52: not on class codes
   };
   bedInit();
   if (G.wx === 'fog') G.wxAir = WX.fog.air.map(x => x.slice());
@@ -4974,7 +4990,7 @@ function endShift(reason) {
   G.report = {
     pay: payOn() && S.pay ? { score: payScore(), harm: S.pay.harm, safe: S.pay.safe, sw: S.pay.sw, emtala: S.pay.emtala, emtalaOk: S.pay.emtalaOk, audit: S.pay.audit, check: payA, log: S.pay.log.slice() } : null,
     level: G.level, solo: !!G.solo, scen: G.scen || 'none', pack: G.pack, code: G.code || null, endMin: Math.round(Math.min(G.t, G.shift || G.t)), realSec: Math.round(S.realSec || 0), spdSec: S.spdSec || null, bedFirst: S.bedFirst || 0, fail: G.fail, care: Math.round(G.care), wait: Math.round(avgWait()), sat: Math.round(staffSat()),
-    stars: G.fail ? 0 : overallStars(), avg: avgScore(), shape: G.solo ? shapeParts() : null, own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
+    stars: G.fail ? 0 : overallStars(), avg: avgScore(), shape: G.solo ? shapeParts() : null, depth: depthOf() !== 'standard' ? depthOf() : undefined, own: G.mode === 'md' ? mdScores() : null, mustCap: G.mode === 'md' && !G.train ? mustCap() : '', seenCap: G.mode === 'md' && !G.train ? { n: (G.stats.md || {}).seen || 0, stars: seenStars((G.stats.md || {}).seen || 0), lim: seenLim().slice() } : null, pace: paced() ? { wait: Math.round(avgWait()), stars: paceStars(avgWait()), lim: PACE.slice() } : null,
     seen: list.length, dc: S.dc, adm: S.admit + S.icu + S.bh, proc: S.or + S.cath, tx: S.tx, lwbs: S.lwbs, ama: S.ama,
     expired: S.expired + deadHere.length,   // audit R5-02: the dead who haven't left yet count too, whenever they arrived (R6.8-01)
     noTeam: S.noTeam || 0, lyticLate: S.lyticLate || 0,
@@ -5481,7 +5497,7 @@ const OC = {
   LEVELS, STARS, STARS_MD, ZONES, ZONE_NAME, ROOMS, SPECS, WORK, TREAT, ALERTS, GOALS, SCEN, PACKS, CASES, LANGS,
   LABS, IMGS, NEED, RES, IMG_NORMAL, detResult, DET_KIND, DET_NAME, needOf,
   pt, room, staff, roomOf, roomName, label, clock, active, inRooms, boarders, isProv, present,
-  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, CARDS, cardDraw, lv, PAYERS, PAY_RISK, leave, payOn, payerOf, payKnown, socialWork, payScore, payAudit, shapeKeys, SW_HOURS, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
+  zoneLoad, zoneNurses, nurseLoad, zonePts, weight, staffSat, scores, scoreStars, overallStars, avgScore, shapeParts, shapeScore, SHAPE, SHAPE_NAME, weakSides, DEPTHS, depthOf, mustCap, collapseAt, CARD_BASE, CRED, cardPool, WEEK, WEEK_X, HELL_SCEN, COLLAPSE, WARN, CARDS, cardDraw, lv, PAYERS, PAY_RISK, leave, payOn, payerOf, payKnown, socialWork, payScore, payAudit, shapeKeys, SW_HOURS, paceStars, avgWait, waitingCount, hallCount, maxWallNow,
   canPlace, canAssign, needsProv, allWorkDone, preDone, treatsDone, pitDcReady,
   CONS_VISIT, place, move, evsTap, assign, consult, discharge, dischargeRehab, ucDo, clerkOpen, CLERK, RIDE, requestTransfer, escalate, toggleStat,
   boxNotify, boxTake, boxDecide, chooseCard, sendBreak, toggleZone, setZoneClosed, callAgency, orderPizza, setDivert, starsFor,
