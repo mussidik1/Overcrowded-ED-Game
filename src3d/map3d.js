@@ -784,7 +784,8 @@ window.OC3D = {
       R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch (e) { failed = true; return false; }
     R.info.autoReset = false; R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 0.86; R.outputColorSpace = THREE.SRGBColorSpace;
-    R.domElement.className = 'floor3d'; el.appendChild(R.domElement);
+    R.domElement.className = 'floor3d'; R.domElement.setAttribute('role', 'img'); R.domElement.setAttribute('aria-label', 'Floor plan of the emergency department (3D). Tab moves through the rooms; the list board reads every patient.');   // R4.16-03
+    el.appendChild(R.domElement);
     // R3-05: if the phone takes the graphics back (low memory, a long time in the background), fall back to the flat map instead of a
     // blank floor. The 3D floor comes back on the next reload.
     R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (api.fail) api.fail(new Error('WebGL context lost'), 'lost'); });

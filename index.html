@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6RUIGw0mmizqcv390ZQH0fqeQpbRprTiVMfLX1D1bxk=' 'sha256-f/O3eOLpV1FHBhoLJfRQF4AxiprqQCfLXvYF0hw5A4g=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6RUIGw0mmizqcv390ZQH0fqeQpbRprTiVMfLX1D1bxk=' 'sha256-gs3JLpXQpPXJHdQPze3dsBFzpYqxPYLlgO1rN2g+kmI=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11849,6 +11849,9 @@ function mapRender(G) {
 <pattern id="carpet" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#E6DECF"/><circle cx="3" cy="3" r="1.1" fill="rgba(110,96,70,.2)"/><circle cx="9" cy="9" r="1.1" fill="rgba(110,96,70,.2)"/></pattern></defs>
 <g id="mStatic">${mapStatic()}</g><g id="mSvc"></g><g id="mRooms">${G.rooms.filter(r => RM[r.id]).map(r => `<g id="mroom-${r.id}" data-act="room" data-arg="${r.id}" transform="translate(${RM[r.id].x} ${RM[r.id].y})" role="button" tabindex="0" aria-label="Room ${esc(String(r.id))}"></g>`).join('')}</g><g id="mSigns"></g><g id="mAmbs"></g><g id="mHeli"></g><g id="mScan" pointer-events="none"></g><g id="mWx" pointer-events="none"></g><g id="mPts"><g id="mPtsWall"></g><g id="mPtsWalk"></g></g><g id="mAmb"></g><g id="mMove"></g><g id="mPeople"></g><g id="mNames"></g><g id="mFx"></g><g id="mNeed"></g><g id="mSpot"></g></svg>`;
     el._built = true; camBind(el);
+    // R4.16-03: the rooms' Tab stops sit in the hidden flat layer under the 3D floor; a focused one gets a ring on the 3D floor
+    el.addEventListener('focusin', e => { const g0 = e.target.closest && e.target.closest('#mRooms > g'); if (!g0 || !window.OC3D || !OC3D.spot || !on3dNow()) return; const t = { kind: 'room', id: g0.id.slice(6) }; OC3D.spot('kbd', [t], 'spotring'); const m = el.getBoundingClientRect(); if (OC3D.bring) OC3D.bring(t, { left: m.left, top: m.top, right: m.right, bottom: m.bottom }); });
+    el.addEventListener('focusout', () => { if (window.OC3D && OC3D.spot) OC3D.spot('kbd', []); });
   }
   const on3d = use3d(G); if (!on3d) off3d();
   const rr = el.getBoundingClientRect();

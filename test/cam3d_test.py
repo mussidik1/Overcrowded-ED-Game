@@ -54,6 +54,13 @@ with sync_playwright() as pw:
     J("(() => { const a = document.createElement('button'); a.dataset.act = 'cam3d'; document.body.appendChild(a); a.click(); a.remove(); })()"); page.wait_for_timeout(600)
     ok(J("OC3D.camera()") == 'top' and J("localStorage.getItem('oc-cam3d')") == 'top', 'and back to top-down')
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'shots', 'cam3d-top.png'))
+    # R4.16-03: a room reached with Tab gets a ring on the 3D floor; the canvas has a name
+    clear(); J("OCUI.U.sheet = null; OCUI.U.sel = null; OCUI.render()")
+    J("document.getElementById('mroom-5').focus()"); page.wait_for_timeout(500)
+    ring = J("(() => { const d = [...document.querySelectorAll('.ring3d')].find(x => !x.hidden); if (!d) return null; const r = d.getBoundingClientRect(); return [r.width, r.height]; })()")
+    ok(bool(ring) and ring[0] > 20, f'keyboard: a focused room is ringed on the 3D floor {ring}')
+    ok(J("(document.querySelector('canvas.floor3d') || {}).getAttribute && document.querySelector('canvas.floor3d').getAttribute('role') === 'img' && !!document.querySelector('canvas.floor3d').getAttribute('aria-label')"), 'the 3D floor has a role and a name')
+    J("document.getElementById('mroom-5').blur()"); page.wait_for_timeout(300)
     # R4.16-01: every badge's smallest text is 12 CSS px or more at 844x390, zoomed all the way out
     J("OC3D.zoom(0)"); page.wait_for_timeout(800)
     mt = J("OC3D._minText()")
