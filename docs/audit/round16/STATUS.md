@@ -43,7 +43,14 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R4.16-08 "bed in 16666664h58" | **Fixed.** "no bed yet". |
 | R4.16-09 gate card | **Fixed.** Privacy (R2.16-01); "not on the list" says ask the person who invited you; the message sits above its button; secondary buttons have a white border; the kicker is #FF7A8A. gate_test. |
 | R5.16-05 Payer exempt from collapse | **Fixed** with R1.16-03. |
-| R5.16-06 to R5.16-13 | Open (design; behind the gate). |
+| R5.16-06 Rush rank farm | **Fixed** (the regression): the one-mode Rush earns half again. The week levels' points are the owner's numbers; open. |
+| R5.16-07 depth changes only the grading | Open (design). |
+| R5.16-08 cards barely matter | Open (balance). |
+| R5.16-09 breaks lever untaught | **Partly fixed:** the recap tip names breaks. Making breaks a trade-off is open. |
+| R5.16-10 new conditions named by their complaint | Open (content; the owner's clinical review). |
+| R5.16-11 first shift too hard | **Fixed.** The first shift (Try a five-minute shift) has no call-out and at most 3 held patients; the coverage card explains 1:6, agency and mandate. rules29, depth_test. |
+| R5.16-12 neglect barely touches Legal | **Fixed.** In the one-mode game an arrest nobody runs adds legal risk (15 roomed, 10 unroomed). rules29. |
+| R5.16-13 directed patient waits all shift | **Fixed** (the reminder): a directed patient waiting 30 game minutes for orders gets one alert. The provider doesn't take over. |
 | R5.16-14 EMTALA content | Open (R6 to rule). |
 | R6.16-02 to R6.16-05 | **Fixed** (angioedema key, adrenal potassium, dextrose required, cooling and warming). rules28. |
 
