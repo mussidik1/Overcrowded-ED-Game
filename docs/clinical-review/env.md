@@ -38,7 +38,7 @@
 ### Accidental hypothermia `hypotherm`
 
 - **Presents as:** Found outside overnight, cold and confused. Age 40 to 85. ESI 1. Arrives by ambulance.
-- **Vitals at the door:** HR 33, BP 89/52, RR 9, SpO2 95%
+- **Vitals at the door:** HR 33, BP 89/52, RR 9, SpO2 95%, Temp 84.3°F
 - **Exam:** Shivering has stopped. Slow to answer, slurred speech. Found in a park after a freezing night.
 - **Workup the key requires:** bmp, gluc, cbc, ecg. **Allowed, not required:** coag, lft, ck, vbg, lact, tox, cthead
 - **Results:**

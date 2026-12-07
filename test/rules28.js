@@ -14,7 +14,7 @@ const vit = k => { OC.newGame('easy', 5300, { mode: 'md' }); OC.G.train = null; 
 { const v = vit('tension'); assert(v.sbp < 95 && v.spo2 < 90, `a tension pneumothorax arrives in shock and hypoxic (${v.sbp}, ${v.spo2}%)`); }
 // the reasons a harm shows never name the diagnosis
 for (const k of NEW) for (const d of OC.CONTRA[k] || []) { const why = OC.contraWhy({ ck: k }, d), dx = OC.CASES.find(c => c.k === k).dx.toLowerCase();
-  assert(why && !why.toLowerCase().includes(dx) && !/thyroid storm|heat stroke|hypothermia|beta-blocker/i.test(why), `${k}: the reason for ${d} doesn't name the diagnosis ("${why}")`); }
+  assert(why && !why.toLowerCase().includes(dx) && !/thyroid|heat stroke|hypothermia|beta-blocker/i.test(why), `${k}: the reason for ${d} doesn't name the diagnosis ("${why}")`); }
 // clinical points the owner will review
 assert(OC.CONTRA.storm.includes('asa') && OC.RXREQ.storm.meds.length === 3, 'thyroid storm: a beta blocker, a thionamide and a steroid; aspirin is a harm');
 assert(OC.RXREQ.eclampsia.meds[0].join() === 'mag' && OC.RXOK.eclampsia.bp.includes('hydral'), 'eclampsia: magnesium is required; hydralazine or labetalol for the pressure');

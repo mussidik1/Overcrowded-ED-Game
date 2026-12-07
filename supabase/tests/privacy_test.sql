@@ -51,14 +51,14 @@ select t_ok((select bool_and(exists (select 1 from pg_proc p where p.proname = f
                and (select array_agg(x order by x) from jsonb_object_keys(f.value) x) is not distinct from
                    (select array_agg(a order by a) from unnest(coalesce(p.proargnames, '{}')) a where a <> '')))
              from jsonb_each(:'call'::jsonb -> 'calls') f), 'every function the game calls takes exactly the argument names the game sends');
-select t_ok((select bool_and((select coalesce(array_agg(distinct m[1] order by m[1]), '{}') from pg_proc p, regexp_matches(p.prosrc, '''error'', ''([a-z]+)''', 'g') m
+select t_ok((select bool_and((select coalesce(array_agg(distinct m[1] order by m[1]), '{}') from pg_proc p, regexp_matches(p.prosrc, '''error'', ''([a-z_]+)''', 'g') m
                               where p.proname = f.key and p.pronamespace = 'public'::regnamespace)
                              = (select array_agg(x order by x) from jsonb_array_elements_text(f.value) x))
              from jsonb_each(:'call'::jsonb -> 'answers') f), 'every error each function can give is in the contract file, which the game is checked against');
 select t_ok((select bool_and(codeblack.clean_name(n) is not null) from jsonb_array_elements_text(:'call'::jsonb -> 'names' -> 'accept') n), 'the database accepts every name in the contract file''s accept list');
 select t_ok((select bool_and(codeblack.clean_name(n) is null) from jsonb_array_elements_text(:'call'::jsonb -> 'names' -> 'refuse') n), 'and refuses every name in its refuse list');
 select t_ok(codeblack.clean_stats(:'call'::jsonb -> 'calls' -> 'cb_submit' -> 'p_stats') = :'call'::jsonb -> 'calls' -> 'cb_submit' -> 'p_stats', 'the database keeps every stats key the game sends, unchanged');
-select t_ok((select bool_and(f.value <> '[]'::jsonb) from jsonb_each(:'call'::jsonb -> 'answers') f) and (select count(*) from jsonb_each(:'call'::jsonb -> 'answers')) = 5, 'the contract lists errors for all five functions (so its error check isn''t empty)');
+select t_ok((select bool_and(f.value <> '[]'::jsonb) from jsonb_each(:'call'::jsonb -> 'answers') f) and (select count(*) from jsonb_each(:'call'::jsonb -> 'answers')) = 6, 'the contract lists errors for all six functions (so its error check isn''t empty)');
 
 -- ---------- the browser can't touch the tables ----------
 set role anon;

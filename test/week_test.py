@@ -64,5 +64,11 @@ with sync_playwright() as pw:
     ok(J("!!localStorage.getItem('oc-run')") and 'Tap again' in page.inner_text('#title'), 'Give up asks for a second tap')
     page.click('#title [data-act="weekNew"]'); page.wait_for_timeout(300)
     ok(J("localStorage.getItem('oc-run')") is None, 'and the second tap gives up the week')
+    # R1.16-12, R3.16-07: a damaged stored week can't break the week screen or put markup on it
+    J("""localStorage.setItem('oc-run', JSON.stringify({ v: 1, seed: 5, day: 5, i: 1, res: [{ lvl: 'w8', avg: '<img id=pwn src=x>', stars: 7, shape: {} }, { lvl: 'nope', stars: -1 }], end: null, dbl: false, cards: ['constructor', 'travel'], pool: ['toString'] }))""")
+    J("OCUI.showTitle()"); page.wait_for_timeout(300)
+    page.click('#title [data-act="tmenu"][data-arg="week"]'); page.wait_for_timeout(400)
+    wt = page.inner_text('#title')
+    ok('Monday' in wt and '★★★' in wt and not page.locator('#pwn').count(), 'a damaged stored week still opens: stars clamped to 3, no markup, a bad entry dropped')
     b.close()
 finish()

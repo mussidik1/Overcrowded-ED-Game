@@ -87,7 +87,7 @@
   - meds: Propranolol (propran) **and** Propylthiouracil (PTU) (ptu) or Methimazole (methim) **and** Hydrocortisone 100 mg IV (hydrocort) or Dexamethasone (dexa)
 - **Fine add-ons:** Acetaminophen (apap), Esmolol drip (esmolol)
 - **Harm (scored as a harm, with the reason the player sees):**
-  - Aspirin (asa): aspirin frees more thyroid hormone into the blood
+  - Aspirin (asa): aspirin can free more of a hormone into the blood and push the fever and heart rate higher
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** Thyroid storm (right) · Sepsis · Stimulant toxicity · Heat stroke
 - **Must not miss:** yes

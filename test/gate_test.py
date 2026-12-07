@@ -4,6 +4,8 @@ import os, json, mimetypes
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 from _browser import launch, ok, errors, finish
+CALL = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'supabase', 'tests', 'client_call.json')))
+STUB_ERR = sorted({'not_tester', 'mfa', 'signed_out'})   # the answers the stub below gives (R2.16-08: the same as the contract's)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 CBURL = json.load(open(os.path.join(ROOT, 'src', 'backend.json')))['url'].rstrip('/')
@@ -49,6 +51,7 @@ with sync_playwright() as pw:
     gate_open = lambda: not page.locator('#gate').count() and page.is_visible('#title') and J("getComputedStyle(document.getElementById('title')).visibility") == 'visible'
 
     page.goto('https://edcodeblack.com/'); page.wait_for_timeout(900)
+    ok(STUB_ERR == sorted(CALL['answers']['cb_tester_check']) and CALL['responses']['cb_tester_check'] == ['ok'] and CALL['calls']['cb_tester_check'] == {}, 'the stubbed tester check gives exactly the answers the contract file lists (R2.16-08)')
     ok(page.is_visible('#gate') and J("getComputedStyle(document.getElementById('title')).visibility") == 'hidden', 'edcodeblack.com opens on the sign-in screen, the game hidden')
     ok('Sign in with Google' in page.inner_text('#gate') and 'Code Black' in page.inner_text('#gate'), 'a plain front page: the name and Sign in with Google')
     ok(J("(() => { const d = document.querySelector('#gate .gate-priv'); return !!d && /email, name/.test(d.innerText) && /network address/.test(d.textContent) && /deleted at launch/.test(d.textContent); })()"), 'before signing in, the card says what Google sign-in shares and when it is deleted (R2.16-01)')

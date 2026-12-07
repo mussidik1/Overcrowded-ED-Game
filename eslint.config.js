@@ -10,8 +10,10 @@ const rules = {
 };
 module.exports = [
   { ignores: ['index.html', 'sw.js', '3d/**', 'node_modules/**', 'test/shots/**', 'art/**', 'docs/**'] },
-  { files: ['src/engine.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser, ...globals.node } }, rules },
+  // R2.16-11: the engine never calls Math.random (it breaks saves, class codes and replays: CLAUDE.md, "The randomness")
+  { files: ['src/engine.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser, ...globals.node } }, rules: { ...rules, 'no-restricted-properties': ['error', { object: 'Math', property: 'random', message: 'Use rnd() and the seeded streams in the engine.' }] } },
   { files: ['src/ui.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser, OC: 'readonly', OC3D: 'readonly' } }, rules },
   { files: ['src3d/**/*.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser }, rules },
   { files: ['build.js', 'build3d.js', 'eslint.config.js', 'tools/**/*.js', 'test/**/*.js'], languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: globals.node }, rules },
+  { files: ['tools/**/*.mjs'], languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.node }, rules },   // R2.16-11: the .mjs tools got no rules
 ];

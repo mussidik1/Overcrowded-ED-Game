@@ -1,5 +1,5 @@
 {
- "_": "The contract between the game and the database. calls: the exact arguments src/ui.js sends to each function (cb_health is called by test/db_live.js, not the game). answers: every error each function can give, which src/ui.js must handle. responses: the keys of each function's successful answer (and of each result row), which src/ui.js reads. names: names both the game (cbClean) and the database (codeblack.clean_name) must accept and refuse. test/class_test.py checks the game side; supabase/tests/privacy_test.sql checks the database side. Change all three together.",
+ "_": "The contract between the game and the database. calls: the exact arguments src/ui.js sends to each function (cb_health is called by test/db_live.js, not the game; cb_tester_check by the gate, with the signed-in session and no arguments). answers: every error each function can give, which src/ui.js must handle. responses: the keys of each function's successful answer (and of each result row), which src/ui.js reads. names: names both the game (cbClean) and the database (codeblack.clean_name) must accept and refuse. test/class_test.py checks the game side; supabase/tests/privacy_test.sql checks the database side. Change all three together.",
  "calls": {
   "cb_class_new": {
    "p_code": "QZ7-K4M",
@@ -53,7 +53,8 @@
   },
   "cb_health": {
    "p_probe": false
-  }
+  },
+  "cb_tester_check": {}
  },
  "answers": {
   "cb_class_new": [
@@ -79,6 +80,11 @@
   ],
   "cb_health": [
    "busy"
+  ],
+  "cb_tester_check": [
+   "mfa",
+   "not_tester",
+   "signed_out"
   ]
  },
  "responses": {
@@ -121,6 +127,9 @@
    "overdue",
    "public",
    "results"
+  ],
+  "cb_tester_check": [
+   "ok"
   ]
  },
  "names": {
