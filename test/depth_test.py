@@ -23,6 +23,7 @@ with sync_playwright() as pw:
     ok(page.is_visible('#title .first-go'), 'a fresh player sees Try a five-minute shift')
     page.click('#title .first-go'); page.wait_for_timeout(600)
     ok(J("OCUI.U.scene") == 'game' and J("OC.G.level") == 'rush' and J("OC.G.depth") is None, 'it starts the Rush at Standard depth')
+    ok(J("OC.G.first") is True and not J("OC.G.sched.some(e => e.k === 'callout')") and J("!(OC.G.card && OC.G.card.eid === 'callout')"), 'the first shift: nobody calls out (R5.16-11)')
     J(FF); ok(to_report(page), 'the Rush ends on its summary')
     ok(page.is_visible('#report .recap'), 'the summary opens with the recap')
     rc = page.inner_text('#report .recap')

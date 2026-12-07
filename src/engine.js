@@ -112,9 +112,10 @@ const cardsOf = () => (Array.isArray(G.cards) ? G.cards.filter(k => CARDS[k]) : 
 // the level with this shift's cards applied (the plain level when there are none, so a shift without cards is unchanged)
 let LVC = null, LVG = null, LVK = '';
 function lv() {
-  const L = LEVELS[G.level] || LEVELS.med, C = cardsOf(); if (!C.length) return L;
-  const key = G.level + ':' + C.join(','); if (LVG === G && LVK === key && LVC) return LVC;
+  const L = LEVELS[G.level] || LEVELS.med, C = cardsOf(); if (!C.length && !G.first) return L;
+  const key = G.level + ':' + C.join(',') + (G.first ? ':first' : ''); if (LVG === G && LVK === key && LVC) return LVC;
   const X = Object.assign({}, L, { consult: L.consult.slice() });
+  if (G.first) { X.callouts = 0; X.boarders = Math.min(X.boarders, 3); }   // R5.16-11: a new player's first shift: nobody calls out, fewer patients held from the night
   for (const k of C) { const f = CARDS[k].fx;
     for (const m of ['walk', 'ems', 'alerts', 'board']) if (f[m]) X[m] *= f[m];
     if (f.consult) X.consult = X.consult.map(v => Math.round(v * f.consult));
@@ -1120,6 +1121,7 @@ function newGame(level, seed, opts) {
     scen: SCENS[opts.scen] && !L.train ? opts.scen : 'none',
     wx: WX[opts.wx] && !L.train ? opts.wx : 'clear', wxAir: [],
     cards: Array.isArray(opts.cards) && !L.train ? opts.cards.filter(k => CARDS[k]).slice(0, 6) : [],   // v0.50: the week's cards
+    first: opts.first && opts.solo && !L.train && !opts.code ? true : undefined,   // R5.16-11
     depth: opts.solo && !L.train && !opts.code && (opts.depth === 'story' || opts.depth === 'clinician') ? opts.depth : undefined,   // v0.52: not on class codes
   };
   bedInit();
@@ -2657,7 +2659,7 @@ function arrestNoTeam(p) {
   mm(90, `${p.name} died in cardiac arrest with no code team`, roomed ? `${ARREST_NO_TEAM} minutes of CPR and no doctor ran the code` : `${ARREST_NO_TEAM} minutes of CPR and never got a room`, roomed || G.mode !== 'md');
   if (!G.pre) {
     G.stats.noTeam = (G.stats.noTeam || 0) + 1;
-    if (runsBoard()) care(-40, 'safety');
+    if (runsBoard()) { care(-40, 'safety'); if (G.solo) litAdd(roomed ? 15 : 10, roomed ? 'died in cardiac arrest and no code was run' : 'died in cardiac arrest without ever getting a room', p); }   // R5.16-12: the player runs the board, so a death nobody acted on is theirs
     else if (roomed) { care(-40, 'md', p); if (p.prov === G.me || p.mine || !p.prov) litAdd(15, 'died in cardiac arrest and no code was run', p); }   // R5.2-01: never cheaper than running it
     toast(`${p.name} died in cardiac arrest. ${roomed ? 'Nobody ran the code.' : 'They never got a room.'}`, 'alert'); sound('bad');
   }
@@ -4452,9 +4454,9 @@ function coverageCard(z, title, text) {
   for (const n of ZONE_NB[z] || []) { const s = zoneNurses(n).find(x => !x.zones.includes(z) && !nb.includes(x) && !x.float); if (s) nb.push(s); }
   const ch = [];
   if (fl) ch.push({ k: 'float', label: `Float RN ${fl.name} picks up ${ZONE_NAME[z]}`, sub: fl.zones.length ? `${fl.name} keeps ${zoneList(fl.zones)} too, so they run heavy` : 'Your resource nurse is free' });
-  if (nb.length) ch.push({ k: 'split', label: nb.length > 1 ? `Split it: ${nb[0].name} and ${nb[1].name}` : `${nb[0].name} covers it too`, sub: nb.length > 1 ? 'Both run heavy (up to 1:6)' : 'Up to 1:8 when full' });
-  ch.push({ k: 'agency', label: 'Call an agency nurse', sub: G.mods.noAgency ? 'The CFO froze agency spending' : 'Arrives in about 40 min and costs points', dis: G.mods.noAgency });
-  ch.push({ k: 'mandate', label: 'Mandate a night-shift RN to stay 4 hours', sub: "Covered now. Everyone's morale drops." });
+  if (nb.length) ch.push({ k: 'split', label: nb.length > 1 ? `Split it: ${nb[0].name} and ${nb[1].name}` : `${nb[0].name} covers it too`, sub: nb.length > 1 ? 'Both run heavy: up to 6 patients each (1:6)' : 'Up to 8 patients (1:8) when full' });
+  ch.push({ k: 'agency', label: 'Call an agency nurse', sub: G.mods.noAgency ? 'The CFO froze agency spending' : 'A temporary nurse from an outside company. Arrives in about 40 min and costs points', dis: G.mods.noAgency });
+  ch.push({ k: 'mandate', label: 'Mandate a night-shift RN to stay 4 hours', sub: "Order a night nurse to stay past their shift. Covered now; everyone's morale drops." });
   if (!zonePts(z) && z !== 'triage') ch.push({ k: 'close', label: `Close ${ZONE_NAME[z]}`, sub: `Lose ${G.rooms.filter(r => r.z === z).length} beds until you reopen it` });
   setCard('cover', title, 'House Supervisor', text, ch, { z, nb: nb.slice(0, 2).map(s => s.id), fl: fl ? fl.id : null });
 }

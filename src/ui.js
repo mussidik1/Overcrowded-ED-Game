@@ -3286,7 +3286,8 @@ const ACT = {
   pack: k => { U.pack = k; store('oc-pack', k); setH($('#title'), titleHTML()); },
   replaceGo: () => { const a = U.replaceAsk; if (!a) return; U.replaceGo = true; try { start(...a); } finally { U.replaceGo = false; } },
   replaceNo: () => { U.replaceAsk = null; showTitle(); },
-  start: lvl => { start(lvl); U.startGuard = performance.now() + 600; },   // QA-18: the second tap of a double tap doesn't land on the new board
+  start: lvl => { start(lvl); U.startGuard = performance.now() + 600; },
+  firstGo: () => { U.firstGo = true; start('rush'); U.firstGo = false; U.startGuard = performance.now() + 600; },   // R5.16-11: the first shift: the Rush with nobody calling out   // QA-18: the second tap of a double tap doesn't land on the new board
   resumeSave: () => resumeSave(),
   restart: () => { const now = performance.now(); if (!U.armR || now - U.armR > 3000) { U.armR = now; render(); return; } U.armR = 0; start(U.lvl); },
   menu: () => { if (unsentGuard()) return; save(true); showTitle(); },
@@ -3411,7 +3412,7 @@ function titleHTML() {
   const play = row('play', DOT.med, 'Play a shift', 'Four shifts, plus class scenarios.', stars ? `<span class="best">${stars} ★</span>` : '');
   const learn = row('learn', 'var(--accent)', 'Learn', 'Orientation, then short lessons by condition.', learnBadge);
   const wr = runGet(), wnx = runNext(wr), week = row('week', '#B5126F', 'Run a week', 'Three short shifts in a row. Don’t let the shape collapse.', wnx && wr.i > 0 ? `<span class="best">Day ${wr.i + 1}</span>` : '');
-  const first = fresh && !store('oc-first-done') && !bestOf('rush') ? `<button type="button" class="lvl first-go" data-act="start" data-arg="rush"><span class="dot" style="background:${DOT.rush}"></span><span><b>Try a five-minute shift</b><small>Jump straight in. A short recap after shows what to learn next.</small></span><span class="best go">New</span></button>` : '';   // v0.52: the micro-shift opening
+  const first = fresh && !store('oc-first-done') && !bestOf('rush') ? `<button type="button" class="lvl first-go" data-act="firstGo"><span class="dot" style="background:${DOT.rush}"></span><span><b>Try a five-minute shift</b><small>Jump straight in. A short recap after shows what to learn next.</small></span><span class="best go">New</span></button>` : '';   // v0.52: the micro-shift opening
   return `<div class="card t-main">${replaceHTML()}${staleClassHTML()}${brand}<p class="t-sub">Run a 32-bed ED, and direct the care of the patients you choose.</p>${rankLine('ed')}<div class="levels">${resume}${first}${fresh ? learn + play + week : play + week + learn}${row('set', '#6B7280', 'Settings', '')}</div><div class="t-links"><button type="button" data-act="help">How to play</button>${lastReport() ? '<button type="button" data-act="lastReport">Last summary</button>' : ''}<button type="button" data-act="tmenu" data-arg="cred">Credentials</button><button type="button" data-act="tmenu" data-arg="about">About</button></div></div>`;
 }
 function clearToasts() { const b = $('#toasts'); if (b) b.innerHTML = ''; TQ.length = 0; clearTimeout(toastPump.t); msgOn(false); }
@@ -3507,6 +3508,14 @@ function weekBoxHTML(r) {
     : r.end && !r.end.lost && !r.dbl ? `<button type="button" class="big act" data-act="weekDouble">Pick up the double (16 hours)</button>` : `<button type="button" class="big" data-act="weekNew">New week</button>`;
   return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.collapseAt(runDepth(r))}% at the end of a shift ends the week.${runDepth(r) !== 'standard' ? ` Depth: <b>${E.DEPTHS[runDepth(r)]}</b>.` : ''}</p>${held}${pick}${btn}</div>`;
 }
+// R5.16-13: a directed patient whose orders the player hasn't written for 30 game minutes gets one reminder (UI-side: not in the save)
+function ordWatch() {
+  const G = g(); if (!G || !G.solo || G.over || G.pre || G.train) return;
+  const W = U.ordWait || (U.ordWait = {});
+  for (const id of G.order) { const p = G.pts[id]; if (!p) continue;
+    if (!(p.mine && p.loc !== 'gone' && (p.ord === 'need' || p.ord === 'more'))) { if (W[id] && W[id] !== 'told') delete W[id]; continue; }
+    if (!W[id]) W[id] = G.t; else if (W[id] !== 'told' && G.t - W[id] >= 30) { W[id] = 'told'; toast(`${p.name} (${where(p)}) has waited 30 minutes for your orders.`, 'alert'); } }
+}
 // during a week shift: warn once per side when it falls under the warning line (after the first hour, when the scores mean something)
 function weekWatch() {
   const G = g(); if (!G || !G.week || G.over || G.pre || G.t < 60 || G.t - (U.weekT || 0) < 5) return;
@@ -3517,13 +3526,13 @@ function start(lvl, lesson, chapter, code) {
   if (!U.replaceGo && U.scene === 'title' && readSave()) { U.replaceAsk = [lvl, lesson, chapter, code]; U.tm = 'main'; showTitle(); const b = document.querySelector('#title [data-act="replaceNo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } return; }
   U.replaceAsk = null;
   backTrap();
-  U.cbName = '';   // a class result's name box starts empty for whoever plays next on this device
+  U.ordWait = {}; U.cbName = '';   // a class result's name box starts empty for whoever plays next on this device
   ensureAudio();
   if (!LESSONS[lesson]) lesson = null;
   U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = weekLv(lvl) ? 0.5 : 1;
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
-  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, depth: lesson || lvl === 'train' || (code && code.code) ? undefined : U.weekGo && U.weekGo.depth ? U.weekGo.depth : DEPTH(), cards: U.weekGo ? U.weekGo.cards || [] : [] });
+  E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, depth: lesson || lvl === 'train' || (code && code.code) ? undefined : U.weekGo && U.weekGo.depth ? U.weekGo.depth : DEPTH(), cards: U.weekGo ? U.weekGo.cards || [] : [], first: !!U.firstGo && !code && !lesson });
   if (U.weekGo) { g().week = { seed: U.weekGo.seed, i: U.weekGo.i }; U.weekGo = null; }   // v0.49: this shift is a night of the week (kept in the save)
   if (lesson) g().tr.lesson = lesson;   // kept with the game, so a saved lesson resumes as that lesson
   else if (lvl === 'train' && chapter > 0) { const C = chList(chMode())[chapter]; if (C) { g().tr.step = C.at; g().tr.need = 1; } }   // a later chapter: the Next button is already known
@@ -3580,7 +3589,7 @@ const RECAP_TIP = {
   patients: 'Room waiting patients sooner: tap a patient in the waiting room, then an empty room. A long wait is where patients get hurt.',
   clinical: 'Direct a patient’s care (Direct their care on their card), then order what the case needs and make the call.',
   flow: 'Keep beds turning over: send EVS to dirty rooms and get admitted patients upstairs.',
-  staff: 'Spread the work: assign each new patient to the provider and nurse with the fewest.',
+  staff: 'Send tired staff on a **break** when their pod is quiet (**Team**, then **Break**): it restores morale. And spread new patients across providers and nurses.',
   legal: 'Sign every ECG, and answer the radio and the alerts before they pile up.',
   payer: 'Before an uninsured or Medicaid patient goes home, send social work.',
 };
@@ -3734,7 +3743,7 @@ const RANKS = {
 const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
 const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9, w8: 2, w8b: 3, hell: 4, w16: 5 };   // points per star (v0.49: the week's shifts by their minutes and load)
 // R5.15-05: the attending's Rush is two hours with no legal build-up and a low workload cap, so it earns half (rounded down): 3 or 2 stars give 1 point
-const rankGain0 = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
+const rankGain0 = (m, lvl, stars) => (m === 'md' || m === 'ed') && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
 const rankGain = (m, lvl, stars, depth) => depth === 'story' ? 0 : depth === 'clinician' ? Math.floor(rankGain0(m, lvl, stars) * 1.5) : rankGain0(m, lvl, stars);   // v0.52: Story earns none, Clinician half again
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
 function career() {
@@ -3851,7 +3860,7 @@ function frameBody(now) {
     if (!U.ff && !G.train) { const S = G.stats; S.realSec = (S.realSec || 0) + dt; const sp = S.spdSec || (S.spdSec = {}); sp[U.speed] = (sp[U.speed] || 0) + dt; }   // real time played, for the summary
     let left = dt * (U.ff || U.speed) * BASE * ((E.LEVELS[(g() || {}).level] || {}).pace || 1);   // v0.49: the week's short shifts run a faster clock
     while (left > 1e-6) { const s = Math.min(0.1, left); E.step(s); left -= s; if (G.card || G.over) break; if (U.ff && coachWaitDone()) { U.ff = 0; U.hold = true; break; } }
-    weekWatch();
+    weekWatch(); ordWatch();
     save(false);
   } else if (G && U.scene === 'title') {
     demoAcc += dt;
