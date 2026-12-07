@@ -40,9 +40,11 @@ with sync_playwright() as pw:
     ok('+ ' in page.inner_text('#report .week-cards') and '− ' in page.inner_text('#report .week-cards'), 'each card says what it gives and what it costs')
     page.locator('#report .week-cards').screenshot(path=f'{OUT}/week_cards.png')
     first = page.get_attribute('#report .wcard >> nth=0', 'data-arg')
+    page.click('#report .wcard >> nth=1'); page.wait_for_timeout(300)
     page.click('#report .wcard >> nth=0'); page.wait_for_timeout(300)
-    ok(page.is_visible('#report [data-act="weekGo"]') and 'Your cards' in page.inner_text('#report .weekbox'), 'after the pick: Next shift, and the card is listed')
-    page.click('#report [data-act="weekGo"]'); page.wait_for_timeout(600)
+    ok(J("JSON.parse(localStorage.getItem('oc-run')).pick") is None and page.get_attribute('#report .wcard >> nth=0', 'aria-pressed') == 'true' and page.get_attribute('#report .wcard >> nth=1', 'aria-pressed') == 'false', 'a tap only selects a card (another tap changes it); nothing is kept yet')
+    ok(page.is_visible('#report [data-act="weekPick"]'), 'after the pick: Next shift confirms it')
+    page.click('#report [data-act="weekPick"]'); page.wait_for_timeout(600)
     ok(J("OC.G.level") == 'w8b' and J("OC.G.week.i") == 1, 'Next shift: Wednesday')
     ok(J("OC.G.cards.join()") == first, f'Wednesday plays with the card ({first})')
     # a collapse: legal risk at its peak makes Legal 20%

@@ -1592,6 +1592,9 @@ const GLOSS = [
     ['ROSC', 'Return of spontaneous circulation: the pulse comes back after a cardiac arrest.'],
     ['H’s and T’s', 'The reversible causes of a cardiac arrest. H: hypovolemia (low volume), hypoxia (low oxygen), hydrogen ions (acid), hypo- or hyperkalemia (potassium), hypothermia (cold). T: tension pneumothorax, tamponade, toxins, thrombosis (a clot in the heart or lungs).'],
     ['Tension pneumothorax', 'Air trapped outside a lung, pressing on the heart. Fixed by decompressing the chest with a needle or a cut.'],
+    ['Trachea', 'The windpipe, in the middle of the neck. Pushed to one side, it means something in the chest is shoving it over.'],
+    ['Decompress', 'Let trapped air out of the chest, with a needle or a small cut through the chest wall.'],
+    ['Chest tube', 'A tube put through the chest wall between the ribs to drain air or blood from around a lung.'],
     ['Tamponade', 'Fluid around the heart squeezing it so it can’t fill. Fixed by draining it.'],
     ['A-fib', 'Atrial fibrillation: a fast, irregular rhythm from the top of the heart.'],
     ['Synchronized cardioversion', 'A shock timed to the heartbeat, for a fast rhythm that has a pulse but is crashing the blood pressure.'],
@@ -1699,6 +1702,17 @@ const GLOSS = [
     ['Pneumonia', 'A lung infection: fever, cough, and often a low oxygen level.'],
     ['Opioid overdose', 'Too much heroin, fentanyl, or a strong painkiller. It slows the breathing until it stops. Naloxone reverses it.'],
     ['Anaphylaxis', 'A severe allergic reaction: swelling, wheezing, and a falling blood pressure. Epinephrine treats it.'],
+    ['Epidural hematoma', 'A bleed from an artery between the skull and the brain’s outer lining, usually after a blow to the side of the head. The person may wake up and talk, then sink. A neurosurgeon drains it.'],
+    ['Thyroid storm', 'An overactive thyroid gland pushed to the edge: fever, a racing heart, agitation or confusion. Life-threatening.'],
+    ['Goiter', 'A swollen thyroid gland: a lump at the front of the neck.'],
+    ['Adrenal crisis', 'The body runs out of its own steroid hormone (cortisol), often in someone who takes steroid pills and stopped or got sick. The blood pressure falls and fluids alone don’t lift it. Steroids by vein fix it.'],
+    ['Heat stroke', 'The body too hot to cool itself (over about 104 °F) with confusion. Cooling comes first.'],
+    ['Hypothermia', 'A body temperature too low (under 95 °F). The heart slows and the person gets confused. Rewarm, gently.'],
+    ['Angioedema', 'Deep swelling of the lips, tongue or throat that can close the airway. One kind comes from blood pressure pills ending in “-pril” and has no hives.'],
+    ['Eclampsia', 'Seizures from very high blood pressure in pregnancy (after 20 weeks) or in the weeks after delivery. Magnesium stops them.'],
+    ['Beta-blocker overdose', 'Too many heart or blood pressure pills of the beta-blocker kind (names ending in “-olol”). The heart slows, the pressure falls, and the sugar can drop.'],
+    ['Sickle cell disease', 'An inherited blood disease: red cells bend into a sickle shape and block small vessels, causing pain crises.'],
+    ['Acute chest syndrome', 'A sickle cell crisis in the lungs: chest pain, fever, low oxygen and a new shadow on the X-ray. A leading cause of death in sickle cell.'],
     ['Cholecystitis', 'An inflamed gallbladder. Pain after meals, under the right ribs. An ultrasound shows it.'],
   ]],
   ['Where patients go next', [
@@ -2285,6 +2299,8 @@ const LESSONS = {
 (function caseLessons() {
   const names = ks => ks.map(k => (E.LABS[k] || E.IMGS[k] || {}).n || k);
   const and = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const vit = (k, c) => { if (c.vit) return c.vit; const v = (E.VCASE || {})[k] || {}, o = [];   // R4.16-07: the case's own vitals when it has no vitals line
+    if (v.hr) o.push(`HR ${v.hr}`); if (v.sbp) o.push(`BP ${v.sbp}/${v.dbp || Math.round(v.sbp * 0.6)}`); if (v.rr) o.push(`RR ${v.rr}`); if (v.spo2) o.push(`SpO2 ${v.spo2}%`); if (v.temp) o.push(`Temp ${v.temp} °F`); return o.join(', '); };
   for (const [k, L] of Object.entries(E.LESSON_CASE)) {
     const c = E.CASES.find(x => x.k === k), N = E.NEED[k] || { n: [] }, RX = E.RXOK[k] || {};
     const REQ = E.RXREQ[k] || {};
@@ -2294,9 +2310,9 @@ const LESSONS = {
     const contra = [...new Set(E.contraOf({ ck: k }))].slice(0, 5).map(d => E.DRUGS[d].n);
     const where = c.dispo === 'transfer' ? `transfer to ${c.txTo}` : E.DISPO_NAME[c.dispo];
     LESSONS['c_' + k] = { name: L.name, sys: L.sys, blurb: c.cc + '.', steps: [
-      { id: k + '1', next: true, title: 'Who comes in', text: `The story: **${c.cc.toLowerCase()}**.\nThe exam: ${E.EXAM[k]}${c.vit ? `\nVitals: ${c.vit}.` : ''}` },
-      { id: k + '2', next: true, title: 'Think of it', text: L.pearl },
-      { id: k + '3', next: true, title: 'The workup', text: `Order ${and((c.wk.includes('ecg') ? ['an ECG'] : []).concat(names(N.n)).map(x => `**${x}**`)) || '**nothing first**: the **exam** decides'}.\n${E.ORD_WHY[k]}` },
+      { id: k + '1', next: true, title: 'Who comes in', text: `The story: **${c.cc.toLowerCase()}**.\nThe exam: ${E.EXAM[k]}${vit(k, c) ? `\nVitals: ${vit(k, c)}.` : ''}` },
+      { id: k + '2', next: true, title: 'Think of it', text: `${L.pearl}${E.DX_PLAIN[c.dx] ? `\n**${c.dx}** in plain words: ${E.DX_PLAIN[c.dx].charAt(0).toLowerCase() + E.DX_PLAIN[c.dx].slice(1)}.` : ''}` },   // R4.16-07: every lesson says what the condition is
+      { id: k + '3', next: true, title: 'The workup', text: `Order ${and((c.wk.includes('ecg') ? ['an ECG'] : []).concat(names(N.n)).map(x => `**${x}**`)) || 'no test first: **the exam decides**'}.\n${E.ORD_WHY[k]}` },
       { id: k + '4', next: true, title: 'Treat and decide', text: `${give ? `Give ${give}.` : ''}${acts.length ? ` Start: ${and(acts.map(x => `**${x}**`))}.` : ''}${c.con ? ` Call **${E.SPECS[c.con].name}**.` : ''} Then **${where}**.${contra.length ? `\nDon’t give: ${contra.join(', ')}.` : ''}` },
       { id: k + '5', final: true, title: `${L.name}: the short version`, text: `${L.pitfall}\nOn a shift, you’ll name it from the **exam and results**.` },
     ] };
@@ -3275,9 +3291,12 @@ const ACT = {
   restart: () => { const now = performance.now(); if (!U.armR || now - U.armR > 3000) { U.armR = now; render(); return; } U.armR = 0; start(U.lvl); },
   menu: () => { if (unsentGuard()) return; save(true); showTitle(); },
   weekGo: () => { if (U.scene === 'report' && unsentGuard()) return; U.weekArm = 0; weekStart(); },   // v0.49: start or go on with the week
-  weekCard: a => { const r = runGet(); if (!cardDue(r) || (a !== 'none' && !E.cardDraw(r.seed, r.i, runCards(r), runPool(r)).includes(a))) return;   // v0.50: one of the three offered, or none
-    r.cards = runCards(r).concat(a === 'none' ? [] : [a]); r.pick = r.i; runSet(r); U.week = r;
-    const box = document.querySelector('.weekbox'); if (box) { box.outerHTML = weekBoxHTML(r); const b = document.querySelector('.weekbox [data-act="weekGo"]'); if (b) try { b.focus(); } catch (e) { /* a nicety */ } } },
+  weekCard: a => { const r = runGet(); if (!cardDue(r) || (a !== 'none' && !E.cardDraw(r.seed, r.i, runCards(r), runPool(r)).includes(a))) return;   // v0.50: one of the three offered, or none; R4.16-06: a tap selects, Next shift confirms
+    U.wkSel = { seed: r.seed, i: r.i, k: a }; U.week = r;
+    const box = document.querySelector('.weekbox'); if (box) { box.outerHTML = weekBoxHTML(r); const b = document.querySelector(`.weekbox [data-act="weekCard"][data-arg="${a}"]`); if (b) try { b.focus(); } catch (e) { /* a nicety */ } } },
+  weekPick: () => { const r = runGet(), w = U.wkSel; if (!cardDue(r) || !w || w.seed !== r.seed || w.i !== r.i) return;
+    if (U.scene === 'report' && unsentGuard()) return;
+    r.cards = runCards(r).concat(w.k === 'none' ? [] : [w.k]); r.pick = r.i; runSet(r); U.week = r; U.wkSel = null; U.weekArm = 0; weekStart(); },
   weekDouble: () => { const r = runGet(); if (!r || !r.end || r.end.lost || r.dbl) return; r.dbl = true; r.end = null; runSet(r); weekStart(); },
   weekNew: () => { const r = runGet(); if (r && runNext(r) && r.res.length && !U.weekArm) { U.weekArm = 1; ACT.tmenu('week'); return; }
     U.weekArm = 0; runSet(null); U.week = null; if (U.scene === 'title') ACT.tmenu('week'); else { if (unsentGuard()) return; showTitle(); ACT.tmenu('week'); } },
@@ -3482,8 +3501,9 @@ function weekBoxHTML(r) {
   const L = runLevels(r), cells = L.map((k, i) => { const x = r.res[i]; return `<li class="${x ? 'done' : i === r.i && !r.end ? 'next' : ''}"><b>${esc(E.LEVELS[k].name)}</b><span>${x ? `${x.avg} · ${'★'.repeat(x.stars)}${'☆'.repeat(3 - x.stars)}` : i === r.i && !r.end ? 'next' : '—'}</span></li>`; }).join('');
   const total = r.res.reduce((n, x) => n + (x.avg | 0), 0), nx = runNext(r);
   const C = runCards(r), held = C.length ? `<p class="hint week-held">Your cards: ${C.map(k => `<b>${esc(E.CARDS[k].name)}</b>`).join(', ')}.</p>` : '';
-  const pick = cardDue(r) ? `<h4 class="week-pick-h">Pick a card for ${esc(E.LEVELS[nx].name)}</h4><p class="hint">It holds for the rest of the week. Each one helps and costs.</p><div class="week-cards">${E.cardDraw(r.seed, r.i, C, runPool(r)).map(k => { const K = E.CARDS[k]; return `<button type="button" class="wcard" data-act="weekCard" data-arg="${k}"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></button>`; }).join('')}<button type="button" class="wcard none" data-act="weekCard" data-arg="none"><b>No card</b><span>Play it straight.</span></button></div>` : '';
-  const btn = pick ? '' : nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
+  const w = U.wkSel, sel = cardDue(r) && w && w.seed === r.seed && w.i === r.i ? w.k : null;
+  const pick = cardDue(r) ? `<h4 class="week-pick-h">Pick a card for ${esc(E.LEVELS[nx].name)}</h4><p class="hint">It holds for the rest of the week. Each one helps and costs. Read your result first: it is below.</p><div class="week-cards">${E.cardDraw(r.seed, r.i, C, runPool(r)).map(k => { const K = E.CARDS[k]; return `<button type="button" class="wcard" data-act="weekCard" data-arg="${k}" aria-pressed="${sel === k}"><b>${esc(K.name)}</b><span class="up">+ ${esc(K.up)}</span><span class="cost">− ${esc(K.cost)}</span></button>`; }).join('')}<button type="button" class="wcard none" data-act="weekCard" data-arg="none" aria-pressed="${sel === 'none'}"><b>No card</b><span>Play it straight.</span></button></div>` : '';
+  const btn = pick ? (sel ? `<button type="button" class="big act" data-act="weekPick">Next shift: ${esc(E.LEVELS[nx].name)}${sel === 'none' ? '' : ` with ${esc(E.CARDS[sel].name)}`}</button>` : `<p class="hint week-pick-wait">Tap a card, then Next shift.</p>`) : nx ? `<button type="button" class="big act" data-act="weekGo">Next shift: ${esc(E.LEVELS[nx].name)}</button>`
     : r.end && !r.end.lost && !r.dbl ? `<button type="button" class="big act" data-act="weekDouble">Pick up the double (16 hours)</button>` : `<button type="button" class="big" data-act="weekNew">New week</button>`;
   return `<div class="weekbox${r.end && r.end.lost ? ' lost' : ''}"><h3>${r.end ? esc(r.end.why) + '.' : `The week: shift ${r.i + 1} of ${L.length}`}</h3><ol class="week-days">${cells}</ol><p class="hint">Week score: <b>${total}</b>. A side under ${E.collapseAt(runDepth(r))}% at the end of a shift ends the week.${runDepth(r) !== 'standard' ? ` Depth: <b>${E.DEPTHS[runDepth(r)]}</b>.` : ''}</p>${held}${pick}${btn}</div>`;
 }
@@ -3972,7 +3992,7 @@ function gate(go) {
   const el = document.createElement('div'); el.id = 'gate'; el.className = 'gate'; document.body.appendChild(el);
   const open = () => { store('oc-gate-ok', '1'); el.remove(); document.body.classList.remove('gated'); go(); };
   const card = (inner, msg, bad) => {
-    el.innerHTML = `<div class="gate-card"><div class="t-kicker">Emergency Department</div><h1 class="t-brand">Code Black</h1>${inner}<p class="gate-msg${bad ? ' bad' : ''}" role="status">${esc(msg || '')}</p></div>`;
+    el.innerHTML = `<div class="gate-card"><div class="t-kicker">Emergency Department</div><h1 class="t-brand">Code Black</h1><p class="gate-msg${bad ? ' bad' : ''}" role="status">${esc(msg || '')}</p>${inner}</div>`;   // R4.16-09: the message above the action it answers
   };
   const offline = () => {   // no server: a device that got in before plays offline; a new one is asked to try again
     if (store('oc-gate-ok')) { open(); return; }
@@ -4019,7 +4039,7 @@ function gate(go) {
     fresh(s).then(s2 => authFetch('POST', '/rest/v1/rpc/cb_tester_check', {}, s2.at).then(r => {
       if (r && r.ok === true) open();
       else if (r && r.error === 'mfa') return mfa(s2);
-      else if (r && r.error === 'not_tester') { card(`<p>${esc(s2.email || 'This Google account')} isn’t on the tester list.</p><div class="gate-acts"><button type="button" class="big" id="gateOut">Use another account</button></div>`, ''); el.querySelector('#gateOut').addEventListener('click', () => signOut(s2)); }
+      else if (r && r.error === 'not_tester') { card(`<p>${esc(s2.email || 'This Google account')} isn’t on the tester list.</p><p>Ask the person who invited you to add it, or sign in with the account they invited.</p><div class="gate-acts"><button type="button" class="big" id="gateOut">Use another account</button></div>`, ''); el.querySelector('#gateOut').addEventListener('click', () => signOut(s2)); }
       else { store(AUTH, null); signIn(); }
       return null;
     })).catch(e => (e.kind === 'network' ? offline() : (store(AUTH, null), signIn('Sign in again.', true))));

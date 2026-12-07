@@ -5492,7 +5492,7 @@ for (const k of ['storm']) HCG_CASES.add(k);
     why: 'The exam makes the call: don’t wait for an X-ray. Let the air out now (a needle, or a finger through the chest wall), then a chest tube. Trauma Surgery admits.',
     ddx: ['Cardiac tamponade', 'Massive hemothorax', 'Simple pneumothorax'], must: true, dxp: 'Air trapped around the lung, squeezing the heart',
     pearl: 'Low pressure, low oxygen, **no breath sounds on one side** and bulging neck veins after chest trauma: **tension pneumothorax**.',
-    pitfall: 'Don’t wait for the **X-ray**. Decompress first (a needle at the 4th or 5th space in the side of the chest, or the 2nd space at mid-collarbone), then a chest tube.' },
+    pitfall: 'Don’t wait for the **X-ray**. Decompress first: let the air out with a needle between the ribs (the 4th or 5th gap between ribs in the side of the chest, or the 2nd gap below the middle of the collarbone), then a **chest tube**.' },
   { k: 'edh', sys: 'trauma', cc: 'Hit in the head, was talking, now hard to wake', dx: 'Epidural hematoma', esi: 1, src: 'e', age: [16, 40], wt: 0.6, wk: ['ct', 'lab'], tr: ['intub', 'meds'], con: 'nsurg', pre: ['ct'], dispo: 'or',
     need: { n: ['cthead', 'cbc', 'coag', 'ts'], ok: ['bmp', 'gluc', 'ctcs', 'tox'] },
     res: { cthead: ['A lens-shaped bleed over the right temple, pushing the brain to the left', null], coag: 'INR 1.0, normal', cbc: 'WBC 12.0, Hgb 14.2, platelets 250', ts: 'O positive, antibody screen negative' },
@@ -5662,7 +5662,7 @@ const OC = {
   startOutage, sickEnough, looksSick, classCode, readCode, setCodeVersion, grayDispo, fullCapacity, updatePt, updateWaiting, recheck, vEsi, regQuick, isBoarder, holds, holdNurses, ratioCap, activeResus,
   metrics, staffHours, median, crowdWhy, BOARD_ST, holdLoad, trainPatient, trainConsult, trainOutage, vitalsOf, SCENS,
   lintCases, HCG_CASES, hcgDue, CONTRA_IF, REQ_AGE, NEVER_WRONG, SAME_CLASS_OK, sameClassAlt, signOrders, mdDecide, mdPlay, mdMine, direct, runsBoard, seenLim, rxName, DISPO_NAME, DRUGS, DRUG_CLASS, RXOK, RXREQ, ALSO, BLEED_RISK, contraOf, drugFor, drugsFor, reqLeft, rxOk, ORDER_MENUS, PROC, DDX, MUST, dxPick, dxName, DXQ, NODX, accuracy, litAdd, LIT_STEPS,
-  LESSON_CASE, CONTRA, contraWhy, AIRWAY_CASES, airwayOk, TR_BAD, TR_OK, WORKUP, workupOk, strokeSetup, ageSex, npo, bpOkForLytic, LYTIC_BP, LYTIC_WINDOW, lyticWindowOk, ARREST_NO_TEAM, CODE_Q, CODE_CAUSE, codeSteps, codeRhythm, codeCause, kgOf, lintCode, CODE_AI_Q, codeOdds, codeFill, monthsOf, CODE_WHY, CAUSE_OF, afOnset, CONTRA_WHY, staffGone, CODE_GAP, CODE_BASE, toArrest, harmCheck, inStream, CRASH, needsTx, DX_PLAIN,
+  LESSON_CASE, VCASE, CONTRA, contraWhy, AIRWAY_CASES, airwayOk, TR_BAD, TR_OK, WORKUP, workupOk, strokeSetup, ageSex, npo, bpOkForLytic, LYTIC_BP, LYTIC_WINDOW, lyticWindowOk, ARREST_NO_TEAM, CODE_Q, CODE_CAUSE, codeSteps, codeRhythm, codeCause, kgOf, lintCode, CODE_AI_Q, codeOdds, codeFill, monthsOf, CODE_WHY, CAUSE_OF, afOnset, CONTRA_WHY, staffGone, CODE_GAP, CODE_BASE, toArrest, harmCheck, inStream, CRASH, needsTx, DX_PLAIN,
   crashNow(id) { const p = pt(id); if (p && !p.crash) crash(p); return p; }, fireEvent(k) { if (EV[k] && EV[k].fire) fireEv(k); }, eventKeys: () => Object.keys(EV), eventReady: k => !!(EV[k] && EV[k].fire && EV[k].w && EV[k].w() > 0),
   trainCard() { if (G.card || !G.train) return false; EV.trainpick.fire(); return true; },
 };
