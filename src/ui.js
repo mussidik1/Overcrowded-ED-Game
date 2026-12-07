@@ -3743,7 +3743,7 @@ const RANKS = {
 const RANK_AT = [0, 18, 48, 90, 150, 240, 360];
 const RANK_PTS = { rush: 1, easy: 3, med: 6, hard: 9, w8: 2, w8b: 3, hell: 4, w16: 5 };   // points per star (v0.49: the week's shifts by their minutes and load)
 // R5.15-05: the attending's Rush is two hours with no legal build-up and a low workload cap, so it earns half (rounded down): 3 or 2 stars give 1 point
-const rankGain0 = (m, lvl, stars) => (m === 'md' || m === 'ed') && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
+const rankGain0 = (m, lvl, stars) => m === 'md' && lvl === 'rush' ? Math.floor(stars / 2) : stars * (RANK_PTS[lvl] || 0);
 const rankGain = (m, lvl, stars, depth) => depth === 'story' ? 0 : depth === 'clinician' ? Math.floor(rankGain0(m, lvl, stars) * 1.5) : rankGain0(m, lvl, stars);   // v0.52: Story earns none, Clinician half again
 const careerPart = x => x && typeof x === 'object' && Number.isFinite(x.pts) && x.pts >= 0 && Number.isFinite(x.n) && x.n >= 0;
 function career() {

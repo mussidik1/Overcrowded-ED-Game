@@ -43,7 +43,7 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R4.16-08 "bed in 16666664h58" | **Fixed.** "no bed yet". |
 | R4.16-09 gate card | **Fixed.** Privacy (R2.16-01); "not on the list" says ask the person who invited you; the message sits above its button; secondary buttons have a white border; the kicker is #FF7A8A. gate_test. |
 | R5.16-05 Payer exempt from collapse | **Fixed** with R1.16-03. |
-| R5.16-06 Rush rank farm | **Fixed** (the regression): the one-mode Rush earns half again. The week levels' points are the owner's numbers; open. |
+| R5.16-06 Rush rank farm | **By design** for the Rush: in the one-mode game it earns the same per minute as Manic Monday (career_test); the halving was the attending-only game's. The week levels' points per minute are the owner's call; open. |
 | R5.16-07 depth changes only the grading | Open (design). |
 | R5.16-08 cards barely matter | Open (balance). |
 | R5.16-09 breaks lever untaught | **Partly fixed:** the recap tip names breaks. Making breaks a trade-off is open. |
