@@ -4,38 +4,35 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 
 ## Start
 - [ ] First visit (clear site data): the About page shows; **Start** is reachable without zooming.
-- [ ] The main menu shows both roles; switching role changes the subtitle.
+- [ ] The main menu has no role picker (one mode since v0.42).
 - [ ] Play a shift lists Five-Minute Rush, Quiet Tuesday, Manic Monday, Full Moon Friday, scenarios and weather.
 
-## Charge nurse (Manic Monday)
+## A shift (Manic Monday)
 - [ ] The first-shift card shows and **Start the shift** starts the clock.
-- [ ] Register and triage a walk-in; place a patient in a clean room.
+- [ ] Register and triage a walk-in; place a patient in a clean room; a hallway bed tapped while placing is green and takes them.
 - [ ] Assign a provider; send EVS to a dirty room with one tap.
 - [ ] **Next** jumps to the most urgent task.
 - [ ] Open the Team sheet and the divert status; close both.
 - [ ] Pause, then resume; the clock stops and starts.
 - [ ] Switch to the list board and back to the floor plan.
-
-## Attending (Manic Monday)
-- [ ] Open your patient; sign orders from at least two menus.
+- [ ] Direct a patient's care before the exam; after the exam, sign orders from at least two menus.
 - [ ] Results come back; pick a diagnosis; make the disposition call.
-- [ ] A patient of yours in cardiac arrest shows **Run the code** with a countdown; each rhythm check is a card with a result card after it, and the code resolves.
-- [ ] Answer a radio call; the result card explains the answer.
+- [ ] A directed patient in cardiac arrest shows **Run the code** with a countdown; each rhythm check is a card with a result card after it, and the code resolves.
+- [ ] Answer a radio call through a doctor on the line; the result card explains the answer.
 
 ## End and resume
 - [ ] Leave mid-shift through the menu; **Resume your shift** brings it back at the same time.
 - [ ] Sideways on the 3D floor: a tap on a room opens the room; a tap on a person selects them; the waiting meter sits in the left rail above Next; every label on the floor is readable.
 - [ ] On the list board, scroll to the end: the meter (left) and Next (right) share one row and cover neither the last room nor the radio log.
-- [ ] As the attending, call one diagnosis wrong and sign one ECG wrong, then end the shift: the summary shows why for each, and the ECG's tracing.
-- [ ] Finish a Five-Minute Rush; the end-of-shift report shows scores, stars and the M&M lines. As charge nurse it shows the pace line (door to provider); the menu shows the career rank and the report says what the shift added.
-- [ ] Attending: the report's four scores are your own (Clinical, Diagnoses, Radio, Legal). During the shift a diagnosis card keeps your call with no right or wrong, and a wrong consultant doesn't name the right one.
+- [ ] Call one diagnosis wrong and sign one ECG wrong, then end the shift: the summary shows why for each, and the ECG's tracing.
+- [ ] Finish a Five-Minute Rush; the end-of-shift report shows the shape, stars and the M&M lines; the menu shows the career rank and the report says what the shift added.
+- [ ] During the shift a diagnosis card keeps your call with no right or wrong, and a wrong consultant doesn't name the right one.
 - [ ] With a shift saved, start a different one: it asks before replacing the saved shift; "Keep my shift" goes back.
 - [ ] In a shift, the phone's back button closes an open card, or opens the pause menu.
 - [ ] Sideways: the top strip buttons are easy to tap (about 44 px). On the 3D floor, labels are readable and a tap near a person still reaches them.
 - [ ] Sideways on the list board: the top block scrolls away with the rooms, and Menu stays in the corner.
-- [ ] Attending, Manic Monday: a message says the charge nurse put a patient on your list; the card has See this patient and Next says "On your list: see them". Leave one: after 45 minutes it looks worse, and after an hour it goes to another doctor.
-- [ ] Attending, any shift: an ECG card says Requires Physician Signature and shows a 12-lead with no reading; STEMI / No STEMI (and Repeat ECG on Arrival for an ambulance ECG) sign it; tapping the tracing opens it full screen and it can be read sideways.
-- [ ] Attending report: "Patients you saw: N" with what each star needs (30, 24, 18; Rush 5, 4, 3).
+- [ ] Any shift: an ECG card says Requires Physician Signature and shows a 12-lead with no reading; STEMI / No STEMI (and Repeat ECG on Arrival for an ambulance ECG) sign it; tapping the tracing opens it full screen and it can be read sideways.
+- [ ] The report: "Patients whose care you directed: N" with what each star needs (Rush 3, 2, 1; Quiet Tuesday 14, 11, 8; Manic Monday 11, 8, 6; Full Moon Friday 8, 6, 4).
 
 ## Class code
 - [ ] Make a code; it scrolls into view with no sideways scrolling, says "Class results are on", and the **instructor key is hidden**. Show key shows it; Copy key says Copied only if it worked. Tap another shift: it asks before replacing the code on screen.
@@ -47,26 +44,26 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] On a third device or a private window with no key, Class results shows no names, only "Open with an instructor key".
 
 ## Learn
-- [ ] Orientation chapter 1 runs to the end.
+- [ ] Orientation chapter 1 runs to the end; part 2's chapter 4, Your real shift, runs to the end.
 - [ ] One guided lesson and one case-card lesson run to the end.
 - [ ] The Words glossary opens and searches.
 
 ## Platform
-- [ ] The 3D floor draws and rooms can be tapped. Settings has no Floor switch. Opened from a file (file://), the board is the list, with a message.
+- [ ] The 3D floor draws and rooms can be tapped; zoomed all the way out every room shows its number, readable without zoom. Settings has no Floor switch. Opened from a file (file://), the board is the list, with a message.
 - [ ] Turn the phone sideways and back; the layout follows.
 - [ ] Airplane mode, then reload: the game still opens (offline).
 - [ ] Reduced motion on (phone setting): figures stop walking, nothing blinks.
-- [ ] Attending: open an ECG full screen on a phone. It starts at lead I. Sign it with a mouse on a laptop: one click takes.
+- [ ] Open an ECG full screen on a phone. It starts at lead I. Sign it with a mouse on a laptop: one click takes.
 - [ ] ECG lesson, sideways: the card stays on screen and scrolls; tapping a practice tracing opens it full size.
-- [ ] Attending: the full-screen ECG stops the clock; Escape (or Back) closes it and the patient card stays.
-- [ ] End of an attending shift with an ECG signed wrong: its tracing on the summary opens full screen with the reading.
+- [ ] The full-screen ECG stops the clock; Escape (or Back) closes it and the patient card stays.
+- [ ] End of a shift with an ECG signed wrong: its tracing on the summary opens full screen with the reading.
 - [ ] Lessons > ECG on an upright phone: no "Turn your phone sideways" card.
 - [ ] 3D floor (served, not file://): it opens top-down; Settings > 3D view switches to angled and back; taps on a room work in both.
 - [ ] Numbers, timers, buttons and chips are in the bold game font (Rubik); titles and card text stay in Cardo; nothing wraps or overflows on an upright phone; cards and sheets slide in.
 - [ ] One mode (v0.42): the main menu has no role picker; a shift starts with "Night shift hands you the whole ED"; you room patients and assign providers yourself, and nothing does it for you.
 - [ ] Tap a new patient, then **Direct their care** (top of the card); give them a provider; after the exam the order sheet is yours; name the diagnosis; make the call.
 - [ ] The Box: Find a doctor, then the medic's call opens for you to answer. An alert report: Take report.
-- [ ] The summary shows seven scores (Patients, Flow, Staff, Clinical, Diagnoses, Radio, Legal) and "Patients whose care you directed"; the menu shows one rank.
+- [ ] The summary shows the five-sided shape (Patients, Clinical, Flow, Staff, Legal; Payer too on a week shift) and "Patients whose care you directed"; the menu shows one rank.
 - [ ] Learn: Orientation offers "1. The board" and "2. The patients", and both play through.
 - [ ] Stylized rooms (v0.43, served so the 3D floor loads): from above, each room has a dark outline, a warm floor, a white bed with a teal blanket; resus bays have red tape; no long shadows cross the rooms; the angled view still works.
 - [ ] Stylized people (v0.44, 3D floor, zoom in): staff show bold, flat scrub colours and bigger heads; from straight above each badge sits just below its person; tapping a person or their badge still selects them.
@@ -77,4 +74,5 @@ Run this by hand on a real phone before each merge into `main`, after `npm test`
 - [ ] Cards (v0.50): after Monday the summary offers three cards and No card, each with a green upside and a red cost, readable without zoom; Next shift appears only after a pick; Wednesday starts with "Your cards".
 - [ ] Run a week (v0.49): Run a week, Start today's week; Monday's clock moves visibly faster; at the end the summary shows the week with Next shift: Wednesday; Give up this week needs two taps.
 - [ ] Score shape (v0.48): finish a Five-Minute Rush; the summary shows a five-sided shape with every label and value readable, five cards below it, and no sideways scroll; a second, better Rush shows the first one dashed.
-- [ ] Google sign-in (v0.47, after the setup is done): edcodeblack.com opens on Sign in with Google; a tester account gets in; an account not on the list is told so and can switch accounts; the owner's account sets up the authenticator from the QR code once, then asks for a 6-digit code on a new sign-in; airplane mode on a device that got in before still plays.
+- [ ] Google sign-in (v0.47, after the setup in supabase/README.md is done): edcodeblack.com opens on Sign in with Google, with "Signing in shares your Google email, name and picture. Details" above it; a tester account gets in; an account not on the list is told so and can switch accounts; the owner's account sets up the authenticator from the QR code once, then asks for a 6-digit code on a new sign-in; airplane mode on a device that got in before still plays.
+- [ ] Round 16 (v0.55): a week shift starts at ½× and the speed button cycles ½×, 1×, 2×, 3×, 4×; the top strip has a Payer pill on week shifts only; on a laptop, Tab to a room rings it on the 3D floor.

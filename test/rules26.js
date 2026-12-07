@@ -24,6 +24,7 @@ const run = (min, fn) => { for (let i = 0; i < min * 10; i++) { if (fn && fn()) 
   while (!(OC.G.card && OC.G.card.eid === 'emtala') && n++ < 6000) { OC.step(0.1); if (OC.G.card && OC.G.card.eid !== 'emtala') OC.chooseCard(OC.G.card.choices[0].k); }
   const C = OC.G.card; assert(C && C.eid === 'emtala', 'the EMTALA card comes once in a week shift');
   if (C) { const pid = C.ctx.pid; assert(OC.pt(pid).ev !== 'done' && C.choices.length === 3, 'it asks about a patient not yet examined, with three answers');
+    assert(OC.pt(pid).pay === 'self', 'the patient the card calls uninsured is uninsured (R1.16-04)');
     const lit = OC.G.lit || 0; OC.chooseCard('send'); assert(OC.G.stats.pay.emtala === 1 && (OC.G.lit || 0) > lit && OC.pt(pid).loc === 'gone', 'Send them away: an EMTALA violation, legal risk, and the patient is gone');
     assert(OC.payScore() <= 60, `and the Payer side falls hard (${OC.payScore()})`); } }
 { OC.newGame('w8', 4605, { solo: true }); let n = 0;
@@ -31,3 +32,16 @@ const run = (min, fn) => { for (let i = 0; i < min * 10; i++) { if (fn && fn()) 
   const R = OC.G.report; assert(R.pay && R.shape && 'payer' in R.shape && R.shape.payer === R.pay.score, `the summary has the Payer side and its reasons (${R.pay.score})`);
   assert(R.avg === OC.shapeScore(R.shape), 'the score is the six-sided shape');
   assert(R.shape.clinical == null || R.pay.score <= R.shape.clinical + 15, `Payer can't sit more than 15 above Clinical (${R.pay.score} vs ${R.shape.clinical})`); }
+// v0.55 (R5.16-02): the Payer side is a share of the at-risk discharges, not a count; social work out of hours isn't counted;
+// a patient still held at the end counts in the equity audit
+{ OC.newGame('w8', 4610, { solo: true }); OC.G.card = null; run(130);
+  const P = OC.G.stats.pay, mk = pay => { const p = OC.pt(OC.trainPatient('cell', 'room', { room: freeRoom() })); p.pay = pay; p.ev = 'done'; return p; };
+  OC.leave(mk('self'), 'dc'); const one = OC.payScore();
+  for (let i = 0; i < 3; i++) { const p = mk('mcd'); p.sw = 'done'; OC.leave(p, 'dc'); }
+  assert(P.harm === 1 && P.safe === 3 && OC.payScore() > one, `one unsafe discharge out of four costs less than one out of one (${one} then ${OC.payScore()})`);
+  OC.G.t = 1000; OC.leave(mk('self'), 'dc'); assert(P.harm === 1 && P.closed === 1, 'after 17:00, with social work gone home, a discharge is counted neither way'); }
+{ OC.newGame('w8', 4611, { solo: true }); OC.G.card = null; run(130);
+  const mk = (pay, ex) => { const p = OC.pt(OC.trainPatient('cell', 'room', { room: freeRoom() })); p.pay = pay; p.ev = 'done'; p.tExam = OC.G.t - ex; return p; };
+  for (let i = 0; i < 3; i++) OC.leave(mk('com', 20), 'dc');
+  mk('self', 300); mk('mcd', 300); mk('self', 300); OC.G.over = true;
+  const a = OC.payAudit(); assert(a && a.n[0] === 3 && a.risk - a.rest > 45, `patients held to the end still count in the audit (${JSON.stringify(a)})`); }

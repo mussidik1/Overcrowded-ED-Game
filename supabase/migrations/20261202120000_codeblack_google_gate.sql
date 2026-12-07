@@ -7,7 +7,8 @@
 --       insert into codeblack.testers (email, owner) values ('someone@example.com', false);
 --   * public.cb_tester_check(): the game's one question, asked with the signed-in session. Answers {"ok": true}, or
 --     {"error": "signed_out" | "not_tester" | "mfa"}. With the gate off (launch) it answers {"ok": true} to anyone.
---     Only a session that signed in with Google counts (not an email-and-password account with the same address).
+--     Only a session that signed in with Google counts, matched on the Google identity's address (not the session's email claim,
+--     and not a password or magic-link session of an account that also has Google linked).
 --   * Left alone: cb_gate (the launch switch), cb_gate_on and cb_gate_check (the v0.46 game still asks for the password;
 --     a release later can drop the password check). Launch is still: update public.cb_gate set gate_on = false where id = 1;
 --
@@ -33,22 +34,26 @@ create table if not exists codeblack.testers (
 alter table codeblack.testers enable row level security;
 revoke all on table codeblack.testers from public, anon, authenticated;
 
--- The signed-in session's claims (Supabase puts the access token's claims in auth.jwt()). Signed in with Google, on the tester
--- list, and for the owner's account an authenticator code on this session.
+-- The signed-in session's claims (Supabase puts the access token's claims in auth.jwt()). The session itself must come from an
+-- OAuth sign-in (its amr lists "oauth"), and the tester list is matched against the account's Google identity (auth.identities:
+-- the address Google vouches for), never against the session's email claim, which an account can change, or the list of linked
+-- providers, which a password or magic-link session of the same account also carries (round 16, R3.16-01). For the owner's
+-- account, an authenticator code on this session (aal2).
 create or replace function public.cb_tester_check()
  returns jsonb language plpgsql stable security definer set search_path to pg_catalog, pg_temp set timezone to 'UTC'
 as $$
-declare c jsonb; v_email text; v_owner boolean; v_google boolean;
+declare c jsonb; v_uid uuid; v_owner boolean; v_oauth boolean;
 begin
   if not coalesce((select g.gate_on from public.cb_gate g where g.id = 1), false) then return jsonb_build_object('ok', true); end if;
   c := coalesce(auth.jwt(), '{}'::jsonb);
-  if coalesce(c->>'role', '') <> 'authenticated' or coalesce(c->>'email', '') = '' then return jsonb_build_object('error', 'signed_out'); end if;
-  v_google := coalesce(c->'app_metadata'->>'provider', '') = 'google'
-              or coalesce((c->'app_metadata'->'providers') ? 'google', false);
-  if not v_google then return jsonb_build_object('error', 'not_tester'); end if;
-  v_email := lower(c->>'email');
-  select t.owner into v_owner from codeblack.testers t where t.email = v_email;
-  if not found then return jsonb_build_object('error', 'not_tester'); end if;
+  if coalesce(c->>'role', '') <> 'authenticated' or coalesce(c->>'sub', '') !~ '^[0-9a-fA-F-]{36}$' then return jsonb_build_object('error', 'signed_out'); end if;
+  v_uid := (c->>'sub')::uuid;
+  v_oauth := jsonb_typeof(c->'amr') = 'array' and exists (select 1 from jsonb_array_elements(c->'amr') a where a->>'method' = 'oauth');
+  if not v_oauth then return jsonb_build_object('error', 'not_tester'); end if;
+  select bool_or(t.owner) into v_owner
+    from auth.identities i join codeblack.testers t on t.email = lower(i.identity_data->>'email')
+   where i.user_id = v_uid and i.provider = 'google';
+  if v_owner is null then return jsonb_build_object('error', 'not_tester'); end if;
   if v_owner and coalesce(c->>'aal', '') <> 'aal2' then return jsonb_build_object('error', 'mfa'); end if;
   return jsonb_build_object('ok', true);
 end $$;

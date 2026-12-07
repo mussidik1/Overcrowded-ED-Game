@@ -1,5 +1,7 @@
 # Release v0.39.0: the owner's clinical calls
 
+> **Historical (R2.16-07):** this file was kept up to v0.39.0 and is not updated past it. The release record of record is the status doc in the owner's claude.ai Project (CLAUDE.md, "Branches and releases"); each round's audit status is in `docs/audit/round*/STATUS.md`.
+
 - **Version:** 0.39.0 (class codes from v0.38.0 read as stale). **Replaces:** v0.38.0 (`c9ad1fb`). **Database:** no change.
 - **Release notes:** the v0.39.0 paragraph in `README.md`. Tests: `test/rules20.js`; rules4/6/9, imaging_test and tap_test updated.
 - **Decisions (the owner, Nov 30, 2026):** no atropine in CHB; COPD drowsy on BiPAP to the ICU; fingerstick required (overdose, stroke);

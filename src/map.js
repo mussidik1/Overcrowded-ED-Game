@@ -579,14 +579,15 @@ function mapSpot(els, layerId, cls) {
 
 /* ---------- the 3D floor (v0.18): src3d/map3d.js, loaded on demand from 3d/map3d.js ----------
    The flat map keeps deciding everything; the 3D floor draws it. Since v0.20 the Orientation and lessons use it too:
-   the preceptor's rings and camera moves go through OC3D.spot and OC3D.bring. If WebGL or the files are missing, the flat map shows as before. */
+   the preceptor's rings and camera moves go through OC3D.spot and OC3D.bring. If WebGL or the files are missing, D3.failed is set and floorFallback() in ui.js shows the list board. */
 const D3 = { want: null, loading: false, failed: false };
 function use3d(G) {
   if (!U.three || !G || D3.failed || U.view !== 'map') { const m = document.getElementById('map'); if (m) m.classList.remove('ld3d'); return false; }
   if (U.scene !== 'game' && !window.OC3D) return false;   // not behind the menu: loading it there stalls the menu's taps
   const ld = on => { const m = document.getElementById('map'); if (m && m.classList.contains('ld3d') !== on) m.classList.toggle('ld3d', on); };   // v0.24.1: say so while 3D loads, so the switch isn't a surprise
   if (!window.OC3D) { load3d(); ld(!D3.failed); return false; }
-  const el = document.getElementById('map'); if (!el || !OC3D.ok) { ld(false); return false; }
+  const el = document.getElementById('map'); if (!el) { ld(false); return false; }
+  if (!OC3D.ok) { D3.failed = true; ld(false); return false; }   // no WebGL on this device: the list board takes over (R1.16-02)
   if (!el.querySelector('canvas.floor3d')) { if (!OC3D.init(el, H3D)) { D3.failed = true; return false; } if (OC3D.quality) OC3D.quality(U.q3d); if (OC3D.camera) OC3D.camera(U.cam3d); }
   if (!el.classList.contains('three')) el.classList.add('three');
   if (OC3D.wake) OC3D.wake();
@@ -605,7 +606,7 @@ const H3D = {
   live: () => U.scene === 'game' && !U.paused && !U.modal,
   on: () => floor3d() && (U.scene === 'game' || U.scene === 'title'),
   fail: (err, why) => { D3.failed = true; off3d(); if (why === 'lost') { U.noFloorSaid = true; toast('The 3D floor stopped. Showing the list board; reload to get 3D back.', 'bad'); } },
-  tap(kind, id, cx, cy, far) {
+  tap(kind, id, cx, cy, far, alts) {
     let n = null;
     if (kind === 'room') n = document.getElementById('mroom-' + id);
     else if (kind === 'zone') n = document.getElementById('mzh-' + id);
@@ -614,7 +615,8 @@ const H3D = {
     else if (kind === 'staff') n = document.querySelector(`#map [data-id="s-${id}"]`);
     if (n && far && n.dataset && n.dataset.clu) n = document.getElementById(n.dataset.clu) || n;   // zoomed out, a crowd opens its list
     U.mapTap = { t: performance.now() + 1500, x: cx, y: cy, x0: cx, y0: cy };   // the browser's own click for this tap comes later and lands on whatever opened: drop it (a busy 3D frame can delay it)
-    mapAct(n, cx, cy);
+    const many = kind === 'room' && alts && alts.length ? [n].concat(alts.map(a => document.getElementById('mroom-' + a))).filter(Boolean) : null;   // R4.16-02: two places under one fingertip
+    mapAct(n, cx, cy, many);
   },
 };
 
@@ -630,6 +632,9 @@ function mapRender(G) {
 <pattern id="carpet" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#E6DECF"/><circle cx="3" cy="3" r="1.1" fill="rgba(110,96,70,.2)"/><circle cx="9" cy="9" r="1.1" fill="rgba(110,96,70,.2)"/></pattern></defs>
 <g id="mStatic">${mapStatic()}</g><g id="mSvc"></g><g id="mRooms">${G.rooms.filter(r => RM[r.id]).map(r => `<g id="mroom-${r.id}" data-act="room" data-arg="${r.id}" transform="translate(${RM[r.id].x} ${RM[r.id].y})" role="button" tabindex="0" aria-label="Room ${esc(String(r.id))}"></g>`).join('')}</g><g id="mSigns"></g><g id="mAmbs"></g><g id="mHeli"></g><g id="mScan" pointer-events="none"></g><g id="mWx" pointer-events="none"></g><g id="mPts"><g id="mPtsWall"></g><g id="mPtsWalk"></g></g><g id="mAmb"></g><g id="mMove"></g><g id="mPeople"></g><g id="mNames"></g><g id="mFx"></g><g id="mNeed"></g><g id="mSpot"></g></svg>`;
     el._built = true; camBind(el);
+    // R4.16-03: the rooms' Tab stops sit in the hidden flat layer under the 3D floor; a focused one gets a ring on the 3D floor
+    el.addEventListener('focusin', e => { const g0 = e.target.closest && e.target.closest('#mRooms > g'); if (!g0 || !window.OC3D || !OC3D.spot || !on3dNow()) return; const t = { kind: 'room', id: g0.id.slice(6) }; OC3D.spot('kbd', [t], 'spotring'); const m = el.getBoundingClientRect(); if (OC3D.bring) OC3D.bring(t, { left: m.left, top: m.top, right: m.right, bottom: m.bottom }); });
+    el.addEventListener('focusout', () => { if (window.OC3D && OC3D.spot) OC3D.spot('kbd', []); });
   }
   const on3d = use3d(G); if (!on3d) off3d();
   const rr = el.getBoundingClientRect();

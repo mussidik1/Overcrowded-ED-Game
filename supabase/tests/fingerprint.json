@@ -1,5 +1,5 @@
 {
-    "fp": "4f78bbc514c5ee2bc04df0d82b8a50af",
+    "fp": "ad7ba9fd98590c987cb044c5cc5c8ac3",
     "parts": {
         "t rate": "44a6b4af560eacc69eef910fbd3df3d4",
         "t salt": "e6414807cec4ffe86d3bef021a1543fc",
@@ -15,7 +15,7 @@
         "f codeblack.fingerprint()": "b6138f08aa36d4dab0cd404e03fbca83",
         "f codeblack.key_hash(text)": "3e910435f51bae1d0afaab6b0ab16cc9",
         "f codeblack.norm_key(text)": "fa5bcb704c463ed777fc47ed486a7f4d",
-        "f public.cb_tester_check()": "0fc678001702c913409f46ede2daaa85",
+        "f public.cb_tester_check()": "1958d23b9a9ee78d7745bb6a0c4e3bfb",
         "f codeblack.is_public(inet)": "bbe2c45dcfce9d505e7cb5f5b7b13191",
         "f codeblack.norm_code(text)": "c9d4f4bdbda8eea78ae9cece95990110",
         "f public.cb_health(boolean)": "e5c313ae5857305876cb9fdbb034bcf5",

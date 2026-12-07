@@ -4,6 +4,11 @@
 const E = window.OC;
 const $ = (s, r) => (r || document).querySelector(s);
 const SPEEDS = [1, 2, 3, 4];
+// v0.55 (R5.16-01): a week shift's clock runs 2.2 to 2.8 times faster, too fast to play by hand at 1x. It starts at half speed
+// (about a regular shift's pace) and can go up; regular shifts keep 1x to 4x.
+const weekLv = lvl => !!(E.LEVELS[lvl] || {}).week;
+const speedsFor = lvl => (weekLv(lvl) ? [0.5].concat(SPEEDS) : SPEEDS);
+const spName = v => (v === 0.5 ? '½×' : v + '×');
 const BASE = 0.4; // game minutes per real second at 1×: a 12-hour shift takes about 30 minutes
 const U = { tm: 'main', scene: 'title', lvl: 'med', mode: 'rn', view: 'map', three: location.protocol !== 'file:', q3d: 'low', cam3d: 'top', scen: 'none', ord: null, ordOpen: null, pack: 'national', sel: null, sheet: null, modal: null, speed: 1, paused: false, sound: true, ringId: null, ringT: 0, wide: false, lastSave: 0, hold: false, ff: 0, coachKey: null };
 let audio = null;
@@ -264,11 +269,11 @@ function stripLayout() {
     const key = window.innerWidth + '|' + Math.round(pr.width);
     if (U.msgOverKey !== key) {   // measured once per strip width: is there room for the numbers and a message side by side?
       b.classList.remove('msgover');
-      const ps = pl.querySelectorAll('.pill'), last = ps[ps.length - 1];
+      const ps = pl.querySelectorAll('.pill:not([hidden])'), last = ps[ps.length - 1];
       U.msgOver = !last || pr.right - last.getBoundingClientRect().right - 6 < 240; U.msgOverKey = key;
     }
     b.classList.toggle('msgover', !!U.msgOver);
-    if (!U.msgOver) { const ps = pl.querySelectorAll('.pill'), last = ps[ps.length - 1]; l = Math.max(l, last.getBoundingClientRect().right + 6); }
+    if (!U.msgOver) { const ps = pl.querySelectorAll('.pill:not([hidden])'), last = ps[ps.length - 1]; l = Math.max(l, last.getBoundingClientRect().right + 6); }
   }
   const r = Math.round(Math.max(0, window.innerWidth - pr.right)); l = Math.round(l);
   rs.setProperty('--tsL', l + 'px'); rs.setProperty('--tsR', r + 'px');
@@ -466,9 +471,11 @@ function renderHud(G) {
   const sc = E.scores(), tone = v => (v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'), pc = v => (v == null ? '—' : v + '%');   // v0.25: four scores, both roles
   if (G.solo) {   // v0.42: one mode. The department's three and your own Clinical; legal risk has its own meter
     pill('pPat', pc(sc.patients), tone(sc.patients), 'Patients');
-    const c = E.mdScores().clinical; pill('pClin', pc(c), tone(c), 'Clinical');
+    const sh = E.shapeParts(), c = sh.clinical; pill('pClin', pc(c), tone(c), 'Clinical');   // R4.16-04: the Clinical side of the shape (orders, diagnoses, radio), the one the week is judged on
     pill('pAdm', pc(sc.admin), tone(sc.admin), 'Flow');
     pill('pStaff', pc(sc.staff), tone(sc.staff), 'Staff');
+    const pp = $('#pPay'), on = 'payer' in sh; if (pp.hidden === on) { pp.hidden = !on; pp.parentNode.classList.toggle('six', on); }
+    if (on) pill('pPay', pc(sh.payer), tone(sh.payer), 'Payer');
   } else if (G.mode === 'md') {   // Phase 6 (R5-03): the attending sees the four scores that grade the attending
     const m = E.mdScores();
     pill('pPat', pc(m.clinical), tone(m.clinical), 'Clinical');
@@ -486,7 +493,7 @@ function renderHud(G) {
   const dv = $('#btnYellow'), on = Object.keys(E.DIVERTS).filter(k => G.dv[k].on);
   setC(dv, 'hb' + (on.some(k => k !== 'yellow') ? ' red' : on.length ? ' on' : '') + (Object.keys(G.out).length && !on.length ? ' alarm' : ''));
   const dt = !on.length ? 'Divert' : on.length === 1 ? E.DIVERTS[on[0]].short : `Divert ×${on.length}`; if (dv.textContent !== dt) dv.textContent = dt;
-  const sp = U.speed + '×'; if ($('#btnSpeed').textContent !== sp) $('#btnSpeed').textContent = sp;
+  const sp = spName(U.speed); if ($('#btnSpeed').textContent !== sp) $('#btnSpeed').textContent = sp;
   $('#btnPause').classList.toggle('on', !!U.paused);
   const mb = $('#btnMsgs'), mn = $('#msgN');
   if (mb && mn) {
@@ -863,7 +870,7 @@ function dispoText(p) {
   if (p.dsp === 'decide') return `Your call: home, observation, or admit (${esc(p.gray.tool)} ${p.gray.score})`;
   if (p.dsp === 'board' && p.obsWait) return 'Going to observation. The obs unit is full; next obs discharge frees a bed.';
   if (p.dsp === 'mddecide') return 'Your call: discharge, admit, or transfer';
-  const m = { callrep: G0().mods.noReport > G0().t ? 'Bed assigned. The floor is in shift change and won\'t take report yet.' : 'Bed assigned. Their nurse is calling report to the floor.', reporting: 'Their nurse is on the phone giving report', ready: 'Ready to go home', watch: `Treated. Being watched until ${E.clock(p.due)}: ${E.WATCH_WHY[p.ck] || 'not safe to go yet'}.`, dc: 'Discharge teaching (nurse)', dcing: 'Discharge teaching (nurse)', readytx: `Transfer to ${p.txTo}`, txcall: 'Calling a hospital to accept', txok: `${cap(p.txTo)} accepted. Pick the transport.`, iftwait: `${p.iftLevel ? E.IFT[p.iftLevel].name : 'Ambulance'} arrives in <span data-cd="${p.due}"></span>`, iftreport: p.iftRep == null ? 'Transport crew at the bedside, waiting for report' : 'Transport crew packaging them for the trip', board: `${p.dispo === 'obs' ? 'Going to the observation unit' : `Admitted to ${{ admit: p.gray || p.con === 'cards' ? 'a monitored bed' : 'the floor', icu: 'the ICU', bh: 'the psych unit' }[p.dispo]}`} · bed in <span data-cd="${p.due}"></span>`, bedready: 'Bed ready upstairs. Send them with a transporter or a tech.', xportq: 'Transport is on the way to the room', toproc: p.dispo === 'cath' ? 'Going to the cath lab' : 'Going to the OR', family: 'Family at the bedside', morgue: 'Waiting for transport', morguing: 'Transport underway' };
+  const m = { callrep: G0().mods.noReport > G0().t ? 'Bed assigned. The floor is in shift change and won\'t take report yet.' : 'Bed assigned. Their nurse is calling report to the floor.', reporting: 'Their nurse is on the phone giving report', ready: 'Ready to go home', watch: `Treated. Being watched until ${E.clock(p.due)}: ${E.WATCH_WHY[p.ck] || 'not safe to go yet'}.`, dc: 'Discharge teaching (nurse)', dcing: 'Discharge teaching (nurse)', readytx: `Transfer to ${p.txTo}`, txcall: 'Calling a hospital to accept', txok: `${cap(p.txTo)} accepted. Pick the transport.`, iftwait: `${p.iftLevel ? E.IFT[p.iftLevel].name : 'Ambulance'} arrives in <span data-cd="${p.due}"></span>`, iftreport: p.iftRep == null ? 'Transport crew at the bedside, waiting for report' : 'Transport crew packaging them for the trip', board: `${p.dispo === 'obs' ? 'Going to the observation unit' : `Admitted to ${{ admit: p.gray || p.con === 'cards' ? 'a monitored bed' : 'the floor', icu: 'the ICU', bh: 'the psych unit' }[p.dispo]}`}${p.due - G0().t < 24 * 60 ? ` · bed in <span data-cd="${p.due}"></span>` : ' · no bed yet'}`, bedready: 'Bed ready upstairs. Send them with a transporter or a tech.', xportq: 'Transport is on the way to the room', toproc: p.dispo === 'cath' ? 'Going to the cath lab' : 'Going to the OR', family: 'Family at the bedside', morgue: 'Waiting for transport', morguing: 'Transport underway' };
   return m[p.dsp] || 'Not decided yet';
 }
 function bloodText(p, k) {
@@ -1775,10 +1782,12 @@ function legendHTML(md) {
 const WORDS_BTN = '<p class="wlink"><button type="button" data-act="words">New to the ED? What the words mean</button></p>';
 const shiftSpan = () => { const G = g(); return `07:00 to ${U.scene === 'game' && G && !G.train ? E.clock(G.shift) : '19:00'}`; };
 function helpHTML() {
-  if ((U.scene === 'game' && MD()) || (U.scene !== 'game' && U.mode === 'md')) return helpMD();
+  if (U.scene === 'game' && MD()) return helpMD();   // R1.16-07: outside a shift, How to play is the one-mode game's
   const fp = U.view === 'map';
   return head('How to run the ED', `You run the whole department, ${shiftSpan()}, and direct the care of the patients you choose.`) + WORDS_BTN + (fp ? legendHTML(false) : '') + `<ol class="help">
 <li><b>Direct their care.</b> Before the exam, tap a patient, then <b>Direct their care</b>. You write the orders, sign the ECGs, name the diagnosis and decide where they go. Providers run the rest.</li>
+<li><b>ECGs.</b> Every ECG in the department needs your signature within <b>10 minutes</b>: <b>STEMI</b>, <b>No STEMI</b>, or <b>Repeat ECG on Arrival</b> for one an ambulance sends ahead. Whether you read it right shows on the <b>shift summary</b>.</li>
+<li><b>The grade.</b> A shape with five sides: Patients, Clinical, Flow, Staff and Legal (100 minus the <b>highest</b> your legal risk gets). The stars come from its <b>average</b>, which weighs a weak side more, capped by how many patients you directed.</li>
 <li><b>Intake.</b> Tap a registrar or triage nurse ${fp ? (U.rails ? 'on the left' : 'at the bottom left') : 'in the intake row'}, then a patient. ESI 1 or 2 can get a bed first; register them later. Ambulance crews wait on the wall until a nurse takes report.</li>
 <li><b>Waiting room.</b> Recheck long waits, and walk the room so people don’t leave.</li>
 <li><b>Beds.</b> Tap a patient, then a green room. ESI 1 goes to Resus; Fast Track (from 09:00) takes ESI 4 and 5. Isolation: 8 and 16. Safe rooms: 19 and 20.</li>
@@ -2058,14 +2067,14 @@ const callStep = (key, pick, spec) => ({
   auto: () => { const p = tid(key); return pick === 'consult' ? E.consult(p.id, spec) : E.mdDecide(p.id, pick); },
 });
 const STEPS_MD = [
-  { id: 'hi', next: true, title: 'Welcome, Doctor', text: `I’m your **preceptor**. You’re the **attending**, the ER doctor, in this **ED**.\nThe **charge nurse** runs beds and nurses. You **see patients, write orders, and decide where they go**. You also answer the radio.\nTap what I light up.`},
+  { id: 'hi', next: true, title: 'Welcome, Doctor', text: `I’m your **preceptor**. On a real shift you **oversee the whole ED**: the board (part 1) and **the doctor’s calls** on the patients you choose.\nThis part practises the doctor’s calls: **write orders, name the diagnosis, decide where they go**, and answer the radio. For practice you stand in as the **attending**, the ER doctor, and a **charge nurse** runs the beds.\nTap what I light up.`},
   { id: 'words', next: true, title: 'The words', text: `Medicine loves short names: **ESI, DKA, CT, ICU**. I’ll explain each as we go. **Words** has the list.`, spot: () => ['#coach [data-act="words"]'] },
   { id: 'ui1', next: true, title: 'The menu', text: () => `**☰**, top right, is the **menu**: pause, restart, How to play, and settings.${FP() ? '\n**Switch to the list board** in there shows every patient as a list.' : ''}`, spot: () => ['#btnPause'] },
   { id: 'ui2', next: true, title: 'Events and the key', text: () => (FP() ? `The **bell** is **Events**: everything that happened this shift. New patients also pop up at the bottom left.\n**?** shows what every colour and icon means.` : `Messages show at the top. **How to play** in the menu explains the whole board.`), spot: () => (FP() ? ['#btnMsgs', '#mzoom [data-act="legend"]'] : ['#btnPause']) },
   { id: 'rack', next: true, title: 'Who needs you', text: () => (FP() ? 'A **blue** room is waiting for a doctor. Yours get a **gold ring**.' : 'Rooms marked **Needs a provider** are waiting for a doctor. Yours show **YOU**.') + '\nA **pod** is four rooms and one nurse.\nThe circle is the **ESI**: **1** needs life-saving help now, **5** is minor.\nWait too long and another doctor takes them.', spot: () => ['#zh-a, #mzh-a', '#zbar'] },
-  { id: 'you', next: true, title: 'Your line', text: () => `You’re **Dr. Patel**, ${SIDE()}. Your button shows what you’re doing and who’s waiting on you.\nThe others are another attending and the **PAs and NPs**.`, spot: () => ['#dockProv [data-arg="md1"]', '#sideProv [data-arg="md1"]'] },
+  { id: 'you', next: true, title: 'Your line', text: () => `For practice you’re **Dr. Patel**, ${SIDE()}. Your button shows what you’re doing and who’s waiting on you.\nThe others are another attending and the **PAs and NPs**. On a real shift you’re none of them: you **direct** their work.`, spot: () => ['#dockProv [data-arg="md1"]', '#sideProv [data-arg="md1"]'] },
 
-  { id: 'top', next: true, title: 'Your scores', text: () => `Four scores grade **your own calls**:\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus the highest your legal risk gets.\nThe **meter** ${meterAt()} counts patients waiting on a next step.`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
+  { id: 'top', next: true, title: 'Practice scores', text: () => `Here four scores grade **your own calls** (on a real shift they join the board’s, in one **shape**: the last chapter):\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus the highest your legal risk gets.\nThe **meter** ${meterAt()} counts patients waiting on a next step.`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
 
   { id: 'j1', title: 'Sore throat', text: `**Room 1**: [[Jordan]], 22, sore throat and fever.\nTap **his room**, then **See this patient**.`,
     setup: () => ({ jordan: E.trainPatient('strep', 'room', { room: '1', name: 'Jordan P.', age: 22, sex: 'M' }) }), ...seeStep('jordan') },
@@ -2112,6 +2121,12 @@ const STEPS_MD = [
   { id: 'k0', next: true, title: 'A few last things', text: () => `**Next** jumps to what’s waiting on you.\n**Not improving** means a treatment is missing.\nSome chest pain and fainting get a **risk score**: home, **observation**, or admit.${FP() ? '\n**+** zooms in to show words.' : ''}`, spot: () => ['#needBtn'] },
   { id: 'k1', next: true, title: 'Words for a real shift', text: `**STEMI**: heart attack. The **cath lab** opens the artery.\n**Sepsis**: infection taking over. Antibiotics within the hour.\n**MTP**: blood fast for a bleeding patient.\n**Code**: heart stopped.\n**Intubation**: a breathing tube.\n**Words**, in the menu, has the rest.`},
   { id: 'kdx', next: true, title: 'On a real shift: you name it', text: `When results are back, **you name the diagnosis** from four choices. Read the **exam and results** first.\nA miss costs **accuracy** and raises **legal risk**. At 25% administration calls; at 75% you’re let go.\nA drug that can hurt the patient counts as **harm**.` },
+
+  // R5.16-04: the game players get is one mode. This chapter says how the two parts come together on a real shift.
+  { id: 'y1', next: true, title: 'A real shift: both jobs', text: `On a real shift there’s **no charge nurse**. You run the **board** from part 1: **register, triage, room** every patient, assign **nurses** and **providers**, send **EVS** to clean. Nothing runs on its own.\nAnd you make **the doctor’s calls** on the patients you choose.` },
+  { id: 'y2', next: true, title: 'Direct their care', text: `Room the patient and **assign a provider** (a doctor, PA or NP) first.\nThen tap **Direct their care** on their card. The provider examines them; **you write the orders, name the diagnosis, and decide where they go**.\nOnly **before the exam is done**, or in a **code**. The others, their provider runs.` },
+  { id: 'y3', next: true, title: 'ECGs and the radio', text: `An **ECG** is a tracing of the heart. **Every ECG** on the shift needs your signature, your patient or not: **STEMI**, **No STEMI**, or **Repeat ECG**.\nWhen a crew calls on the **radio**, put a doctor **on the line**, then give the order through them.` },
+  { id: 'y4', next: true, title: 'The shape', text: `The grade is a **shape** with five sides: **Patients**, **Clinical** (your calls), **Flow**, **Staff**, **Legal**. Shifts in **the week** add **Payer**.\nEven sides score their value. **One weak side pulls the grade down** more than an average would.\nStars also need enough patients you **directed**.` },
   { id: 'end', final: true, title: 'You’re ready, Doctor', text: `That’s the job. Sickest first. Order what they need, no more. Make the call. Answer the radio.\nPatients waiting on you **cost points**.\nStart with **Quiet Tuesday**.`},
 ];
 /* ---------- Lessons: one condition, one patient, about two minutes each. The player is the attending. ----------
@@ -2289,7 +2304,7 @@ const LESSONS = {
 })();
 const LESSON_KEYS = Object.keys(LESSONS);
 /* Orientation comes in chapters. Each starts with its own patient, so a player can stop after one and come back to the next. */
-const CHAPTERS = { rn: [['hi', 'The basics'], ['w1', 'Ambulances and admissions'], ['t1', 'Alerts and the Box'], ['h1', 'A full department']], md: [['hi', 'The basics'], ['a1', 'Sicker patients'], ['r1', 'The radio and a stroke']] };
+const CHAPTERS = { rn: [['hi', 'The basics'], ['w1', 'Ambulances and admissions'], ['t1', 'Alerts and the Box'], ['h1', 'A full department']], md: [['hi', 'The basics'], ['a1', 'Sicker patients'], ['r1', 'The radio and a stroke'], ['y1', 'Your real shift']] };
 const chMode = () => (g() && g().mode === 'md' ? 'md' : 'rn');
 const chKey = (mode, k) => `oc-ch-${mode}-${k}`;
 function chList(mode) { const L = mode === 'md' ? STEPS_MD : STEPS; return CHAPTERS[mode].map(([id, name], k, a) => { const at = L.findIndex(s => s.id === id), end = k + 1 < a.length ? L.findIndex(s => s.id === a[k + 1][0]) : L.length; return { k, name, at, n: end - at }; }); }
@@ -2297,7 +2312,7 @@ function chOf(i) { if (lessonKey()) return null; const C = chList(chMode()); let
 const chDone = (mode, k) => !!store(chKey(mode, k)) || !!store(mode === 'md' ? 'oc-trained-md' : 'oc-trained');
 function chaptersHTML() {
   const mode = U.mode === 'md' ? 'md' : 'rn', C = chList(mode);
-  return head('Orientation', 'Four short chapters. Do the first, play a Quiet Tuesday, then come back for the rest.'.replace('Four', C.length === 3 ? 'Three' : 'Four'))
+  return head('Orientation', 'Four short chapters. Do the first, play a Quiet Tuesday, then come back for the rest.')
     + `<div class="cgrid lsn">${C.map(c => `<button type="button" class="cbtn" data-act="chapter" data-arg="${c.k}"><b>${c.k + 1}. ${esc(c.name)}${chDone(mode, c.k) ? ' <i class="lsn-ok">✓</i>' : ''}</b><small>${c.n} steps</small></button>`).join('')}</div>`;
 }
 const lessonKey = () => { const t = g() && g().tr; return t && t.lesson && LESSONS[t.lesson] ? t.lesson : null; };
@@ -2306,7 +2321,7 @@ const GAME_V = '/*GAMEV*/';   // the build puts the version here: a code gives t
 // v0.29.1: codes carry the version. PAST_V holds only the version just before this one ('' is v0.29.0 and earlier, before codes
 // carried one): each entry is another 1-in-64 chance that a mistyped code reads as stale, so each release replaces it, never appends.
 // The check is 6 bits, so about 1 code in 64 from another version still reads as current: refused almost always, not always.
-const PAST_V = ['0.46.1'];   // v0.36.0 replaces v0.35.0 on the live site
+const PAST_V = ['0.46.1'];   // the version this release replaces on the live site (v0.47 to v0.54 waited on 3d and never went live)
 E.setCodeVersion(GAME_V, PAST_V);
 const staleWhy = () => `That code looks mistyped, or it was made on another version of the game (this is v${GAME_V}). Check each letter. If it’s right, ask your instructor for a new code.`;
 /* Class codes: an instructor makes one, students enter it, and everyone plays the same shift (same arrivals and events). */
@@ -2770,7 +2785,7 @@ function isPaused() { const G = g(); return U.paused || !!U.modal || (G && !!G.c
 function live(G) {
   const t = G.t;
   for (const el of document.querySelectorAll('[data-el]')) { const v = fm(t - el.dataset.el); if (el.textContent !== v) el.textContent = v; }
-  for (const el of document.querySelectorAll('[data-cd]')) { const v = fm(el.dataset.cd - t); if (el.textContent !== v) el.textContent = v; }
+  for (const el of document.querySelectorAll('[data-cd]')) { const d = el.dataset.cd - t, v = !(d < 24 * 60) ? '—' : fm(d);   /* R4.16-08: the engine's "never" (1e9) never reads as 16666664h58 */ if (el.textContent !== v) el.textContent = v; }
   for (const el of document.querySelectorAll('[data-bar],[data-fill]')) {
     const [a, b] = (el.dataset.bar || el.dataset.fill).split(',').map(Number);
     let f = Math.max(0, Math.min(1, (t - a) / (b - a)));
@@ -3139,7 +3154,7 @@ const ACT = {
   },
   shareResult: () => {
     const d = lastReport(); if (!d) return; const R = d.R, L = E.LEVELS[R.level];
-    const t = `ED: Code Black${R.code ? ' · class ' + R.code : ''} · ${R.mode === 'md' ? 'Attending' : 'Charge nurse'}, ${L.name}${R.scen && R.scen !== 'none' ? ', ' + E.SCENS[R.scen].name : ''} · ${R.mode === 'md' && R.own ? `clinical ${R.own.clinical}%, diagnoses ${R.own.dx == null ? '—' : R.own.dx + '%'}, radio ${R.own.radio == null ? '—' : R.own.radio + '%'}, legal ${R.own.legal}%` : R.sc ? `patients ${R.sc.patients == null ? '—' : R.sc.patients + '%'}, clinical ${R.sc.clinical}%, admin ${R.sc.admin}%, staff ${R.sc.staff}%` : R.care + ' points'} ${'★'.repeat(R.stars)}${'☆'.repeat(3 - R.stars)}${R.realSec ? ' · ' + realTxt(R) : ''}`;
+    const t = `ED: Code Black${R.code ? ' · class ' + R.code : ''} · ${R.solo ? 'The whole ED' : R.mode === 'md' ? 'Attending' : 'Charge nurse'}, ${L.name}${R.scen && R.scen !== 'none' ? ', ' + E.SCENS[R.scen].name : ''} · ${R.mode === 'md' && R.own && !R.solo ? `clinical ${R.own.clinical}%, diagnoses ${R.own.dx == null ? '—' : R.own.dx + '%'}, radio ${R.own.radio == null ? '—' : R.own.radio + '%'}, legal ${R.own.legal}%` : R.sc ? `patients ${R.sc.patients == null ? '—' : R.sc.patients + '%'}, clinical ${R.sc.clinical}%, admin ${R.sc.admin}%, staff ${R.sc.staff}%` : R.care + ' points'} ${'★'.repeat(R.stars)}${'☆'.repeat(3 - R.stars)}${R.realSec ? ' · ' + realTxt(R) : ''}`;
     if (navigator.share) navigator.share({ title: 'Code Black shift summary', text: t }).catch(() => {}); else copyText(t).then(ok => { res(ok ? { ok: true, msg: 'Copied your result' } : { ok: false, why: t }, true); render(); });
   },
   legend: () => { U.sheet = U.sheet && U.sheet.type === 'legend' ? null : { type: 'legend' }; },
@@ -3245,7 +3260,7 @@ const ACT = {
   divertSet: a => { const [k, on] = a.split('|'); res(E.setDivert(k, on === '1')); },
   pause: () => { U.paused = !U.paused; if (U.paused) { U.sheet = null; save(true); hush(); } },   // the menu: it closes any open card so it can show
   resume: () => { U.paused = false; },
-  speed: () => { U.speed = SPEEDS[(SPEEDS.indexOf(U.speed) + 1) % SPEEDS.length]; toast(`${U.speed}× speed`, 'info'); },
+  speed: () => { const L = speedsFor((g() || {}).level); U.speed = L[(L.indexOf(U.speed) + 1) % L.length]; toast(`${spName(U.speed)} speed`, 'info'); },
   recapLearn: () => { U.mode = 'rn'; showTitle(); ACT.tmenu('learn'); },
   recapPlay: () => { showTitle(); ACT.tmenu('play'); },
   depth: () => { const o = ['story', 'standard', 'clinician'], d = o[(o.indexOf(DEPTH()) + 1) % 3]; store('oc-depth', d === 'standard' ? null : d); if (U.scene === 'title') setH($('#title'), titleHTML()); },
@@ -3270,13 +3285,18 @@ const ACT = {
   // can't be replayed: say so instead of quietly starting a different shift.
   again: () => { if (unsentGuard()) return; U.armR = 0; const R = lastReport(), c = R && R.R && R.R.code ? E.readCode(R.R.code) : null; if (R && R.R && R.R.code && (!c || c.stale)) { res({ ok: false, why: `Class code ${R.R.code} was made on another version of the game, so it can’t be replayed. Ask your instructor for a new code.` }); return; } start(U.lvl, null, null, c); },
   lastReport: () => showLastReport(),
-  pill: k => toast((g() && g().mode === 'md' && PILL_HELP_MD[k]) || PILL_HELP[k], 'info'),
+  pill: k => toast((g() && g().solo && PILL_HELP_SOLO[k]) || (g() && g().mode === 'md' && !g().solo && PILL_HELP_MD[k]) || PILL_HELP[k], 'info'),
 };
 const PILL_HELP = {   // v0.25
   pat: 'Patients: how they feel about the visit. Long waits with no update pull it down. Leaving without being seen hurts most.',
   clin: 'Clinical: the right care at the right time. Time goals, right calls and safe staffing raise it. Harm, misses and returns lower it.',
   adm: 'Admin: flow and cost. Moving patients and offloading ambulances raise it. Walkouts, wall time, needless diverts and extra costs lower it.',
   staff: 'Staff: average morale. Breaks help. Over-ratio pods and mandates hurt. Below 20% the staff walk out.',
+};
+const PILL_HELP_SOLO = {   // v0.55 (R1.16-07, R4.16-04): the one-mode game's pills are the sides of the score shape
+  clin: 'Clinical: the patients you direct. Your orders, ECGs and dispositions, the diagnoses you name, and the radio calls you answer. Harm and misses lower it.',
+  adm: 'Flow: moving patients. Rooming them, offloading ambulances and getting them upstairs raise it. Walkouts, wall time and needless diverts lower it.',
+  pay: 'Payer: the patients’ money, never the hospital’s. Send uninsured and Medicaid patients home with Social work (09:00 to 17:00). Turning anyone away before the screening exam breaks the law (EMTALA).',
 };
 const PILL_HELP_MD = {   // the attending's own four (Phase 6, R5-03): these set the attending's stars
   pat: 'Clinical: your own patients. The right orders on time and the right call raise it. Misses, harm and slow care lower it.',
@@ -3324,7 +3344,7 @@ function staleClassHTML() {
 function resumeSave() {
   const d = readSave(); if (!d) { toast('No saved shift on this device', 'bad'); return; }
   try {
-    backTrap(); E.load(d.G); U.lvl = d.lvl; U.mode = d.G.mode || 'rn'; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = 1; U.msgs = []; U.msgNew = 0;
+    backTrap(); E.load(d.G); U.lvl = d.lvl; if (!d.G.solo) U.mode = d.G.mode || 'rn'; U.scene = 'game';   /* R1.16-07: U.mode is the Orientation part; a one-mode save leaves it alone */ U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = weekLv(d.G.level) ? 0.5 : 1; U.msgs = []; U.msgNew = 0;
     $('#title').hidden = true; $('#report').hidden = true;
     render();
   } catch (e) {   // a save that loads but can't be drawn: drop it rather than fail again on every Resume
@@ -3386,8 +3406,8 @@ function aboutHTML(head) {
     + `<h3>Who it’s for</h3><p>Nurses, doctors, medics, students, and anyone curious. No medical background needed: Orientation teaches you.</p>`
     + `<h3>A game, not a protocol</h3><p>A teaching game that isn’t clinical guidance; at work, follow your protocols. Written with AI: <b>no licensed clinician has reviewed it yet</b>.</p>`
     + `<h3>Privacy</h3><p>No ads or tracking. Your progress stays on this device.${GATED ? ' During private testing, testers sign in with Google.' : ''}</p>`
-    + `<details class="ab-priv"><summary>Privacy details: class results</summary>`
-    + (GATED ? `<p><b>Private testing.</b> Until launch, testers sign in with Google. Supabase keeps the account Google shares (email, name, picture link) and when you last signed in; the tester list holds emails only. The owner's account also keeps its authenticator setup. All of it is deleted at launch.</p>` : '')
+    + `<details class="ab-priv"><summary>Privacy details</summary>`
+    + (GATED ? `<p><b>Private testing.</b> ${gatePriv()}</p><p><b>Class results:</b></p>` : '')
     + `<p>After a class-code shift, <b>Send</b> sends:</p><ul class="ab-list">`
     + `<li><b>You:</b> your initials (not kept on this device).</li>`
     + `<li><b>Your result:</b> code, role, shift, score, stars, minutes played, how much you sped up, and any early end (fired or staff walkout) and when.</li>`
@@ -3396,7 +3416,7 @@ function aboutHTML(head) {
     + `<li><b>Bookkeeping:</b> version, a random result id, time received.</li></ul>`
     + `<p><b>Who sees it:</b> in the game, only the instructor who made the code, with its key. The developer runs the database (Supabase, US) and can see it too. It’s used only for class results; the instructor’s copies are theirs.</p>`
     + `<p><b>How long:</b> deleted 30 days after the code was made, or 30 days after the first result if that came over 14 days later. <b>Sooner:</b> your instructor can delete any result${CB.contact ? `, or write to ${esc(CB.contact)}` : ''}.</p>`
-    + `<p><b>Network addresses.</b> To block fake results, the database counts requests per network for up to two days by a keyed hash that changes daily, never the address. Supabase’s logs see the address as long as its plan sets (a day, free plan). GitHub Pages, the site’s host, logs every visit’s address.${gatedHost() ? ' On this test site, the same database checks the test password.' : ''}</p></details>`
+    + `<p><b>Network addresses.</b> To block fake results, the database counts requests per network for up to two days by a keyed hash that changes daily, never the address. Supabase’s logs see the address as long as its plan sets (a day, free plan). GitHub Pages, the site’s host, logs every visit’s address.</p></details>`
     + `<details class="ab-cred"><summary>Credits</summary><p>3D people and animations from <a href="https://github.com/scottpetrovic/mesh2motion-app" target="_blank" rel="noopener">mesh2motion</a> (CC0). The rooms, furniture, ambulances and the department were built in Blender for this game. Drawn with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT) and meshoptimizer by Arseny Kapoulkine (MIT). Set in Cardo by David Perry and Rubik by the Rubik Project Authors (both SIL Open Font License 1.1). Their notices are in <a href="THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">THIRD_PARTY_NOTICES.txt</a>. Medical images are resized and saved as JPEG (two are cropped); a CC BY-SA picture stays under that licence.</p><p>Medical images:</p><ul>${imgs}</ul></details>`
     + `<div class="levels"><button type="button" class="big act ab-go" data-act="aboutDone">${first ? 'Start' : 'Back to the menu'}</button></div></div>`;
 }
@@ -3415,7 +3435,7 @@ const backTrap = () => { try { if (!(history.state && history.state.cb)) history
 // QA6-4: a new shift replaces the saved one only after the player says so
 function replaceHTML() {
   const d = U.replaceAsk && readSave(); if (!d) return '';
-  return `<div class="t-note" role="alertdialog" aria-labelledby="rpQ"><p id="rpQ">Starting a new shift replaces your saved one (${esc(d.G.mode === 'md' ? 'Attending' : 'Charge nurse')}, ${esc((E.LEVELS[d.G.level] || {}).name || '')}, paused at ${esc(E.clock(d.G.t))}).</p><button type="button" data-act="replaceNo">Keep my shift</button> <button type="button" data-act="replaceGo">Start the new one</button></div>`;
+  return `<div class="t-note" role="alertdialog" aria-labelledby="rpQ"><p id="rpQ">Starting a new shift replaces your saved one (${esc(d.G.solo ? 'Full shift' : d.G.mode === 'md' ? 'Attending' : 'Charge nurse')}, ${esc((E.LEVELS[d.G.level] || {}).name || '')}, paused at ${esc(E.clock(d.G.t))}).</p><button type="button" data-act="replaceNo">Keep my shift</button> <button type="button" data-act="replaceGo">Start the new one</button></div>`;
 }
 /* ---------- v0.49: the week (roguelite step 1b) ----------
    Three short shifts in a row: Monday (8 hours), Wednesday (8 hours, busy), Friday (the hell shift: 8 hours and one disaster). The week
@@ -3450,7 +3470,7 @@ function weekStart() {
 // a finished shift of the week: record it once, and end the week on a collapse or a failed shift
 function weekRecord(R, G) {
   const w = G.week, r = runGet(); if (!w || !r || r.end || w.seed !== r.seed || w.i !== r.i || runNext(r) !== R.level) return null;
-  const S = R.shape || {}, lim = E.collapseAt(R.depth), weak = E.SHAPE.filter(k => S[k] != null && S[k] < lim).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
+  const S = R.shape || {}, lim = E.collapseAt(R.depth), weak = E.shapeKeys(S).filter(k => S[k] != null && S[k] < lim).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
   r.res.push({ lvl: R.level, avg: R.avg | 0, stars: R.stars | 0, shape: S });
   r.i++;
   if (R.fail || weak.length) r.end = { why: R.fail === 'fired' ? 'You were let go' : R.fail ? 'The staff walked out' : `The department collapsed: ${weak.join(', ')}` , lost: true };
@@ -3480,7 +3500,7 @@ function start(lvl, lesson, chapter, code) {
   U.cbName = '';   // a class result's name box starts empty for whoever plays next on this device
   ensureAudio();
   if (!LESSONS[lesson]) lesson = null;
-  U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = 1;
+  U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = weekLv(lvl) ? 0.5 : 1;
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
   E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, depth: lesson || lvl === 'train' || (code && code.code) ? undefined : U.weekGo && U.weekGo.depth ? U.weekGo.depth : DEPTH(), cards: U.weekGo ? U.weekGo.cards || [] : [] });
@@ -3511,8 +3531,9 @@ const verdictOf = R => {   // the stars are the owner's scoring; the words mustn
     const go = [m.dxWrong ? '<b>Diagnoses to review</b>, above' : '', (m.contra || m.unneeded || m.untreated) ? '<b>Orders to review</b>, below' : '', m.dispoWrong ? `your ${m.dispoWrong === 1 ? 'wrong disposition' : `${m.dispoWrong} wrong dispositions`}` : ''].filter(Boolean);
     if (go.length) return `Three stars. Now read ${go.length > 1 ? go.slice(0, -1).join(', ') + ' and ' + go[go.length - 1] : go[0]}.`;
   }
-  return (R.mode === 'md' ? VERDICT_MD : VERDICT)[R.stars];
+  return (R.solo ? VERDICT_ED : R.mode === 'md' ? VERDICT_MD : VERDICT)[R.stars];
 };
+const VERDICT_ED = ['Rough one. Read the worst moments below, then try again.', 'You kept the doors open. Tomorrow will be better.', 'Solid shift. The night crew owes you.', 'Shift of the year. Somebody frame this board.'];   // R1.16-07: the one-mode game
 const VERDICT_MD = ['Rough one. Read the worst moments below, then try again.', 'Some good calls, and some to review below. Tomorrow will be better.', 'Solid shift. Your calls held up.', 'Attending of the year. The residents want to copy your orders.'];   // graded on the attending's own calls (Phase 6)
 const VERDICT = ['Rough one. Read the worst moments below, then try again.', 'You kept the doors open. Tomorrow will be better.', 'Solid shift. The night charge owes you.', 'Charge nurse of the year. Somebody frame this board.'];
 // The last summary, kept in storage so a reload brings it back. U.lastRep holds it too, so Send works when storage is full or blocked.
@@ -3531,7 +3552,7 @@ function unsentGuard() {
 /* Real time played, and how much of it at each speed. */
 function realTxt(R) {
   const m = Math.floor(R.realSec / 60), s = R.realSec % 60, sp = R.spdSec || {}, tot = Object.values(sp).reduce((a, b) => a + b, 0) || 1;
-  const parts = ['1', '2', '3', '4'].filter(k => sp[k] > 0.5).map(k => `${k}× ${Math.round(sp[k] / tot * 100)}%`);
+  const parts = ['0.5', '1', '2', '3', '4'].filter(k => sp[k] > 0.5).map(k => `${spName(+k)} ${Math.round(sp[k] / tot * 100)}%`);
   return `played in ${m}:${String(s).padStart(2, '0')}${parts.length ? ' (' + parts.join(', ') + ')' : ''}`;
 }
 // v0.52: after the first five-minute shift, the strongest and weakest sides of the shape, a tip for the weak one, and where to go next
@@ -3943,6 +3964,8 @@ function authSave(d) {   // a session from Supabase Auth: the two tokens, when t
   store(AUTH, JSON.stringify(s)); return s;
 }
 function authLoad() { try { const s = JSON.parse(store(AUTH) || 'null'); return s && s.at && s.rt ? s : null; } catch (e) { return null; } }
+// R2.16-01: what the Google sign-in shares, shown on the gate card before anyone signs in, and in About
+const gatePriv = () => `Signing in sends the account Google shares (<b>email, name, picture link</b>) to the game’s database (Supabase, US). Supabase also keeps your Google account id, when you signed in, and the <b>network address and browser</b> of each sign-in. Your sign-in stays on this device until you sign out. Every account that signs in, on the tester list or not, is deleted at launch, with the tester list (emails only) and the owner’s authenticator setup. ${CB.contact ? `To be deleted sooner, write to ${esc(CB.contact)}.` : 'To be deleted sooner, ask the person who invited you.'}`;
 function gate(go) {
   if (!GATED) { go(); return; }
   document.body.classList.add('gated');
@@ -3957,7 +3980,7 @@ function gate(go) {
     el.querySelector('#gateRetry').addEventListener('click', () => start());
   };
   const signIn = (msg, bad) => {
-    card(`<p>In private testing.</p><div class="gate-acts"><button type="button" class="big gate-google" id="gateG"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4.1H24v7.7h11.8c-.5 3-2.6 5.6-5.7 7.3l9 7c5.2-4.8 5.9-11.8 5.9-17.9z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-9-7c-2.4 1.6-5.4 2.6-8.6 2.6-6.6 0-12.2-4.5-14.2-10.5l-9.3 7.2C7.1 40.3 15 46 24 46z"/><path fill="#FBBC05" d="M9.8 25.7A13.6 13.6 0 0 1 9.8 22.3l-9.3-7.2a22 22 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 9.8c3.4 0 6.4 1.2 8.8 3.4l6.6-6.6C35 2.6 30 0 24 0 15 0 7.1 5.7 3.2 13.9l9.3 7.2C14.5 14.3 18.6 9.8 24 9.8z"/></svg>Sign in with Google</button></div>`, msg, bad);
+    card(`<p>In private testing.</p><details class="gate-priv"><summary>Signing in shares your Google email, name and picture. Details</summary><p>${gatePriv()}</p></details><div class="gate-acts"><button type="button" class="big gate-google" id="gateG"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4.1H24v7.7h11.8c-.5 3-2.6 5.6-5.7 7.3l9 7c5.2-4.8 5.9-11.8 5.9-17.9z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.4l-9-7c-2.4 1.6-5.4 2.6-8.6 2.6-6.6 0-12.2-4.5-14.2-10.5l-9.3 7.2C7.1 40.3 15 46 24 46z"/><path fill="#FBBC05" d="M9.8 25.7A13.6 13.6 0 0 1 9.8 22.3l-9.3-7.2a22 22 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 9.8c3.4 0 6.4 1.2 8.8 3.4l6.6-6.6C35 2.6 30 0 24 0 15 0 7.1 5.7 3.2 13.9l9.3 7.2C14.5 14.3 18.6 9.8 24 9.8z"/></svg>Sign in with Google</button></div>`, msg, bad);
     el.querySelector('#gateG').addEventListener('click', () => {
       const v = b64u(crypto.getRandomValues(new Uint8Array(32)));
       crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(h => {
@@ -4039,7 +4062,7 @@ function boot2(data) {
   buildBoard(); bind();
   for (const [id, txt] of [['laneEms', 'No ambulances waiting'], ['laneWait', 'Waiting room is empty']]) $('#' + id).dataset.empty = txt;
   if (data.G && saveShape(data.G) && data.G.running && !data.G.over) {
-    E.load(data.G); U.scene = 'game'; U.mode = data.G.mode || 'rn'; U.lvl = data.lvl || data.G.level; U.speed = data.speed || 1; U.paused = true;
+    E.load(data.G); U.scene = 'game'; U.mode = data.G.mode || 'rn'; U.lvl = data.lvl || data.G.level; U.speed = data.speed || (weekLv(data.G.level) ? 0.5 : 1); U.paused = true;
     $('#title').hidden = true;
     render();
   } else showTitle();

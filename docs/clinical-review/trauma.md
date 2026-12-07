@@ -42,7 +42,7 @@
   - gluc: Glucose 104
   - ctcs: No fracture
   - tox: Ethanol none, drug screen negative
-- **Treatments the key requires:** meds
+- **Treatments the key requires:** intub, meds
 - **Right drugs for meds (any fills the slot):** Hypertonic saline (hts), Mannitol (mannitol)
 - **Fine add-ons:** Levetiracetam (levet), Fentanyl (fent)
 - **Harm (scored as a harm, with the reason the player sees):**
@@ -53,7 +53,7 @@
 - **Disposition:** the OR. **Consult:** Neurosurgery
 - **Diagnosis choices shown:** Epidural hematoma (right) · Subdural hematoma · Subarachnoid hemorrhage · Concussion
 - **Must not miss:** yes
-- **Why (shown after the call):** A head CT shows it. A blown pupil means the brain is shifting: hypertonic saline or mannitol, head up, and Neurosurgery to the OR now. Labs and type and screen for surgery.
+- **Why (shown after the call):** A head CT shows it. Too drowsy to protect the airway, breathing slowly: intubate. A blown pupil means the brain is shifting: hypertonic saline or mannitol, head up, and Neurosurgery to the OR now. Labs and type and screen for surgery.
 - **Lesson pearl:** Knocked out, a lucid interval, then sinking: an epidural bleed from an artery. Minutes matter.
 - **Lesson pitfall:** A blown pupil with a slow heart and a high pressure is the brain shifting. Treat the pressure inside the skull and get Neurosurgery to the OR; the CT shouldn’t wait for anything else.
 

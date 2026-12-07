@@ -51,6 +51,7 @@ with sync_playwright() as pw:
     page.goto('https://edcodeblack.com/'); page.wait_for_timeout(900)
     ok(page.is_visible('#gate') and J("getComputedStyle(document.getElementById('title')).visibility") == 'hidden', 'edcodeblack.com opens on the sign-in screen, the game hidden')
     ok('Sign in with Google' in page.inner_text('#gate') and 'Code Black' in page.inner_text('#gate'), 'a plain front page: the name and Sign in with Google')
+    ok(J("(() => { const d = document.querySelector('#gate .gate-priv'); return !!d && /email, name/.test(d.innerText) && /network address/.test(d.textContent) && /deleted at launch/.test(d.textContent); })()"), 'before signing in, the card says what Google sign-in shares and when it is deleted (R2.16-01)')
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'shots', 'gate.png'))
     for w, h in [(320, 640), (390, 844), (844, 390)]:
         page.set_viewport_size({'width': w, 'height': h}); page.wait_for_timeout(150)

@@ -63,6 +63,8 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .msgl .mnew { margin-left: 4px; padding: 0 5px; border-radius: 7px; background: #F2C230; color: var(--ink); font: 700 12px/1.5 var(--ui); font-style: normal; letter-spacing: .3px; text-transform: uppercase; vertical-align: 1px; }
 .hb.red { background: var(--bad); border-color: #FF9191; color: #fff; }
 .pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 8px 0; }
+.pills.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pill[hidden] { display: none !important; }
 .pill { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 5px 7px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .08); color: #fff; text-align: left; }
 .pill b { font: 700 19px/1 var(--ui); font-variant-numeric: tabular-nums; }
 .pill span { max-width: 100%; overflow: hidden; font-size: 12px; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; opacity: .75; }
@@ -704,6 +706,9 @@ body.gated .app, body.gated #title, body.gated .screen { visibility: hidden; }
 .gate-card { width: 100%; min-width: 0; text-align: center; }   /* QA-1: a fixed track, so the card fits a 320 px phone (100% inside an auto track resolved to 420 px) */
 .gate-card .t-brand { overflow-wrap: anywhere; }
 .gate-card .t-brand { color: #fff; margin: 4px 0 10px; }
+.gate-priv { text-align: left; margin: 0 0 12px; font-size: 14px; color: #D7DCE4; }
+.gate-priv summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.gate-card .gate-priv p { margin: 6px 0 0; line-height: 1.4; font-size: 14px; }
 .gate-card p { font-size: 18px; opacity: .9; }
 .gate-card form { display: flex; gap: 8px; margin-top: 14px; }
 .gate-card input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 2px solid #fff; border-radius: 10px; font: 400 20px/1 var(--ui); background: #fff; color: #1B2230; }

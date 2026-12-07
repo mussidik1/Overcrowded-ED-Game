@@ -84,7 +84,12 @@ function sprite(id) {
   if (!l) { const m = new THREE.SpriteMaterial({ depthTest: false, transparent: true }); l = { s: new THREE.Sprite(m), key: '', px: 30, aspect: 1 }; l.s.renderOrder = 20; l.s.material.sizeAttenuation = false; HUD.add(l.s); LBL.set(id, l); }
   l.seen = true; return l;
 }
-function setSprite(l, key, w, h, px, draw) {
+/* R4.16-01: tf is the smallest text's font size over the badge's height (both in the canvas's own units), so l.px * tf is
+   that text's height in CSS px. Every badge's px is chosen so that this is at least 12 (TXT_MIN), like fz() on the flat floor. */
+const TXT_MIN = 12, pxFor = (font, h) => Math.ceil(TXT_MIN * h / font);
+const ESI_C = ['', '#C8243A', '#E46A1C', '#F2C230', '#2FA35B', '#3B74C4'], ESI_INK = e => (e === 3 ? '#3A2F00' : e === 2 || e === 4 ? '#14181F' : '#fff');   // dark digits on orange and green (white was 3.3:1)
+function setSprite(l, key, w, h, px, draw, tf) {
+  l.tf = tf || 0;
   if (l.key !== key) { if (l.s.material.map) l.s.material.map.dispose(); l.s.material.map = canvasTex(w, h, draw); l.s.material.needsUpdate = true; if (!CALM) l.born = performance.now(); l.key = key; l.aspect = w / h; }
   l.px = px;
 }
@@ -467,7 +472,7 @@ function apply(sn) {
 
 /* ---------- labels and markers ---------- */
 const CAT_C = { need: '#1648C8', bad: '#D11A2F', go: '#12813A', warn: '#B45309', dirty: '#7A4A1E', board: '#7B4FD0' };   // the flat map's solid tile colours (purple: admitted, waiting upstairs)
-const edgeOf = rm => (rm.mine ? ['#F2C230', 6] : rm.crit ? ['#C8243A', 6] : CAT_C[rm.cat] ? [CAT_C[rm.cat], 6] : ['#1B2230', 3]);
+const edgeOf = rm => (rm.selc === 'ok' ? ['#12813A', 7] : rm.mine ? ['#F2C230', 6] : rm.crit ? ['#C8243A', 6] : CAT_C[rm.cat] ? [CAT_C[rm.cat], 6] : ['#1B2230', 3]);
 let fullLbl = false;
 function labels() {
   for (const l of LBL.values()) l.seen = false;
@@ -479,32 +484,31 @@ function labels() {
   if (snap) {
     for (const rm of snap.rooms) {
       const R2 = ROOM[rm.id], sm = R2 ? null : smallSpot(rm.id); if (!R2 && !sm) continue;
-      if (!rm.ico && !rm.name && !near) continue;   // zoomed out, an empty clean room says nothing
       const [x, y] = R2 ? [R2.r.x, R2.r.y] : [sm.x, sm.y];
       const l = sprite('r' + rm.id), icon = rm.ico, fl = rm.fl, name = rm.name || '', esi = rm.esi || 0;
-      if (!fullLbl) { compactLabel(l, rm, roomPx * (R2 ? 1 : 0.7)); nudge(l, fl, 0.3); l.s.position.copy(B2T(x, y, R2 ? 3.2 : 1.9)); l.tap = { kind: 'room', id: rm.id }; continue; }
-      const img0 = icon ? iconImg(icon) : null, key = [rm.id, icon, img0 && img0.complete, fl, name, esi, rm.crit, rm.mine, rm.cat, near].join('|'); l.icon = icon;
+      if (!fullLbl) { compactLabel(l, rm); nudge(l, fl, 0.3); l.s.position.copy(B2T(x, y, R2 ? 3.2 : 1.9)); l.tap = { kind: 'room', id: rm.id }; continue; }
+      const img0 = icon ? iconImg(icon) : null, key = [rm.id, icon, img0 && img0.complete, fl, name, esi, rm.crit, rm.mine, rm.cat, near, rm.selc].join('|'); l.icon = icon;
       const wName = name ? Math.min(230, 26 + name.length * 13) : 0, w = 104 + (esi ? 52 : 0) + wName, h = 64;
-      setSprite(l, key, w * 2, h * 2, near ? 30 : 19, (g) => {
+      setSprite(l, key, w * 2, h * 2, pxFor(name ? 22 : 26, h), (g) => {
         g.scale(2, 2);
-        const [ec, ew] = edgeOf(rm); pill(g, 2, 2, w - 4, h - 4, 14, 'rgba(255,255,255,.94)', ec, ew === 3 ? 2.5 : ew);
+        const [ec, ew] = edgeOf(rm); pill(g, 2, 2, w - 4, h - 4, 14, rm.selc === 'ok' ? '#C9F5D6' : 'rgba(255,255,255,.94)', ec, ew === 3 ? 2.5 : ew);
         g.fillStyle = '#1B2230'; g.font = FONT(28); g.textBaseline = 'middle'; g.fillText(rm.lab || rm.id, 12, h / 2 + 1);
         let x0 = 12 + g.measureText(rm.lab || rm.id).width + 8;
         if (icon) { const img = iconImg(icon); if (img.complete) g.drawImage(img, x0, 8, 48, 48); x0 += 54; }
-        if (esi) { g.beginPath(); g.arc(x0 + 22, h / 2, 21, 0, 7); g.fillStyle = ['', '#C8243A', '#E46A1C', '#F2C230', '#2FA35B', '#3B74C4'][esi] || '#5E6878'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = esi === 3 ? '#3A2F00' : '#fff'; g.font = FONT(26); g.textAlign = 'center'; g.fillText(esi, x0 + 22, h / 2 + 2); g.textAlign = 'left'; x0 += 50; }
+        if (esi) { g.beginPath(); g.arc(x0 + 22, h / 2, 21, 0, 7); g.fillStyle = ESI_C[esi] || '#5E6878'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = ESI_INK(esi); g.font = FONT(26); g.textAlign = 'center'; g.fillText(esi, x0 + 22, h / 2 + 2); g.textAlign = 'left'; x0 += 50; }
         if (name) { pill(g, x0, 12, wName - 6, h - 24, 8, rm.crit ? '#C8243A' : '#1B2230'); g.fillStyle = '#fff'; g.font = FONT(22); g.fillText(name, x0 + 8, h / 2 + 1); }
-      });
+      }, (name ? 22 : 26) / h);
       nudge(l, fl, 0.12);
       l.s.position.copy(B2T(x, y, R2 ? 3.2 : 1.9)); l.tap = { kind: 'room', id: rm.id };
     }
     for (const sg of snap.signs) {
       const l = sprite('z' + sg.z), key = [sg.text, sg.over, sg.full].join('|'), w = 30 + sg.text.length * 15;
-      setSprite(l, key, w * 2, 84, near ? 22 : 15, g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 19, sg.over ? '#C8243A' : '#FFFFFF', sg.over ? '#C8243A' : sg.full ? '#B76E00' : '#8E97A4', sg.full ? 4 : 2.5); g.fillStyle = sg.over ? '#fff' : '#1B2230'; g.font = FONT(22); g.textBaseline = 'middle'; g.fillText(sg.text, 14, 22); });
+      setSprite(l, key, w * 2, 84, pxFor(22, 42), g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 19, sg.over ? '#C8243A' : '#FFFFFF', sg.over ? '#C8243A' : sg.full ? '#B76E00' : '#8E97A4', sg.full ? 4 : 2.5); g.fillStyle = sg.over ? '#fff' : '#1B2230'; g.font = FONT(22); g.textBaseline = 'middle'; g.fillText(sg.text, 14, 22); }, 22 / 42);
       const [x] = g2b(sg.x + sg.w / 2, sg.y + (sg.y > 400 ? 0 : 0)); l.s.position.copy(B2T(x, sg.y > 400 ? -12.2 : sg.z === 'hall' ? 2.6 : 14.4, 3.0)); l.tap = { kind: 'zone', id: sg.z };
     }
     for (const c of snap.counts) {
       const l = sprite('c' + c.id), w = 26 + c.text.length * 15;
-      setSprite(l, c.text + c.bad, w * 2, 80, near ? 22 : 16, g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 36, 18, c.bad ? '#C8243A' : '#1B2230', '#FFFFFF', 2.5); g.fillStyle = '#fff'; g.font = FONT(21); g.textBaseline = 'middle'; g.fillText(c.text, 13, 21); });
+      setSprite(l, c.text + c.bad, w * 2, 80, pxFor(21, 40), g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 36, 18, c.bad ? '#C8243A' : '#1B2230', '#FFFFFF', 2.5); g.fillStyle = '#fff'; g.font = FONT(21); g.textBaseline = 'middle'; g.fillText(c.text, 13, 21); }, 21 / 40);
       const cp = CPOS[c.id] || [0, 0]; l.s.position.copy(B2T(cp[0], cp[1], 2.6)); l.tap = c.tap ? { kind: 'clu', id: c.tap } : null;
     }
   }
@@ -513,15 +517,15 @@ function labels() {
     const m = e.meta, l = sprite('e' + e.key);
     if (m.kind === 'staff') {
       const t = m.label, w = 22 + t.length * 17;
-      setSprite(l, t + m.me + m.sel, w * 2, 84, near ? 24 : 14, g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 10, '#101215', m.sel ? '#F2C230' : m.me ? '#F2C230' : '#FFFFFF', m.sel || m.me ? 5 : 2.5); g.fillStyle = '#fff'; g.font = FONT(25); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, w / 2, 22); });
+      setSprite(l, t + m.me + m.sel, w * 2, 84, pxFor(25, 42), g => { g.scale(2, 2); pill(g, 2, 2, w - 4, 38, 10, '#101215', m.sel ? '#F2C230' : m.me ? '#F2C230' : '#FFFFFF', m.sel || m.me ? 5 : 2.5); g.fillStyle = '#fff'; g.font = FONT(25); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t, w / 2, 22); }, 25 / 42);
     } else {
       if (m.kindAt === 'room') { l.s.visible = false; continue; }
       if (m.code) {   // R4.3-02: a patient in arrest outside a room: a big red CPR badge, impossible to miss
-        setSprite(l, 'CPR' + m.sel, 128, 88, near ? 30 : 20, g => { g.scale(2, 2); pill(g, 3, 5, 58, 34, 17, '#B3261E', m.sel ? '#F2C230' : '#FFFFFF', m.sel ? 4 : 2.5); g.fillStyle = '#fff'; g.font = FONT(22); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CPR', 32, 23); });
+        setSprite(l, 'CPR' + m.sel, 128, 88, Math.max(near ? 30 : 0, pxFor(22, 44)), g => { g.scale(2, 2); pill(g, 3, 5, 58, 34, 17, '#B3261E', m.sel ? '#F2C230' : '#FFFFFF', m.sel ? 4 : 2.5); g.fillStyle = '#fff'; g.font = FONT(22); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CPR', 32, 23); }, 22 / 44);
         l.s.visible = true; const p0 = e.root.position; l.s.position.set(p0.x, p0.y + 2.4, p0.z); l.tap = m.tap ? { kind: m.kind, id: m.id } : null; continue;
       }
       const t = m.esi ? String(m.esi) : '?';
-      setSprite(l, t + m.sel + m.ok, 88, 88, near ? 22 : 13, g => { g.scale(2, 2); g.beginPath(); g.arc(22, 22, 19, 0, 7); g.fillStyle = m.esi ? ['', '#C8243A', '#E46A1C', '#F2C230', '#2FA35B', '#3B74C4'][m.esi] : '#5E6878'; g.fill(); g.lineWidth = m.sel || m.ok ? 5 : 3; g.strokeStyle = m.sel ? '#F2C230' : m.ok ? '#2fd36a' : '#fff'; g.stroke(); g.fillStyle = m.esi === 3 ? '#3A2F00' : '#fff'; g.font = FONT(24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 22, 24); });
+      setSprite(l, t + m.sel + m.ok, 88, 88, pxFor(24, 44), g => { g.scale(2, 2); g.beginPath(); g.arc(22, 22, 19, 0, 7); g.fillStyle = m.esi ? ESI_C[m.esi] : '#5E6878'; g.fill(); g.lineWidth = m.sel || m.ok ? 5 : 3; g.strokeStyle = m.sel ? '#F2C230' : m.ok ? '#2fd36a' : '#fff'; g.stroke(); g.fillStyle = m.esi ? ESI_INK(m.esi) : '#fff'; g.font = FONT(24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 22, 24); }, 24 / 44);
     }
     l.s.visible = true; const p = e.root.position; l.s.position.set(p.x, p.y + (e.want && e.want.lie ? 1.0 : 2.2), p.z + (TOP ? 0.3 : 0)); l.tap = m.tap ? { kind: m.kind, id: m.id } : null;
     l.s.center.set(0.5, TOP ? 1 : 0.5);   // v0.44: from straight above the badge hangs just below the person, so the person shows
@@ -534,22 +538,25 @@ function labels() {
    the room. A critical patient's badge has a red edge; the attending's own rooms a gold one. */
 /* Something for you to do: the badge swells a little all the time and gives a quick shake every couple of seconds (v0.23). */
 function nudge(l, on, amp) {
-  if (!on) { l.s.material.rotation = 0; return; }
+  if (!on || CALM) { l.s.material.rotation = 0; return; }   // R4.16-05: with reduced motion the badge keeps still (its edge colour still says so)
   const t = performance.now() / 1000, ph = t % 2.2, sh = ph < 0.5 ? Math.sin(Math.PI * ph / 0.5) : 0;
-  l.px *= 1 + 0.06 * Math.sin(t * 6) + 0.16 * sh;
+  l.px *= 1 + 0.06 * (1 + Math.sin(t * 6)) / 2 + 0.16 * sh;   // never below its own size (the 12 px floor)
   l.s.material.rotation = amp * sh * Math.sin(ph * 2 * Math.PI * 6);
 }
-function compactLabel(l, rm, roomPx) {
-  const icon = rm.ico, esi = rm.esi || 0, lab = String(rm.lab || rm.id), w = 100, h = 72;
-  const img = icon ? iconImg(icon) : null, key = ['c', rm.id, icon, img && img.complete, esi, rm.crit, rm.mine, rm.cat, lab].join('|'); l.icon = icon;
-  setSprite(l, key, w * 2, h * 2, Math.max(16, Math.min(30, roomPx * 0.55)), g => {
+function compactLabel(l, rm) {
+  // R4.16-01: zoomed out, the number leads (it is how the game points the player to a room), at 12 CSS px or more; the icon sits
+  // after it with the ESI dot on its corner. An empty room shows its number alone, so every room can be found by number.
+  const icon = rm.ico, esi = rm.esi || 0, lab = String(rm.lab || rm.id), h = 72, NF = lab.length > 2 ? 32 : 36;
+  const img = icon ? iconImg(icon) : null, key = ['c', rm.id, icon, img && img.complete, esi, rm.crit, rm.mine, rm.cat, lab, rm.selc].join('|'); l.icon = icon;
+  const wn = 14 + lab.length * (NF * 0.62), wi = icon ? 58 : 0, we = esi ? (icon ? 16 : 44) : 0, w = Math.round(wn + wi + we + 10);
+  const blank = !icon && !esi && !rm.name;
+  setSprite(l, key, w * 2, h * 2, pxFor(esi ? 32 : NF, h), g => {
     g.scale(2, 2);
-    const [ec, ew] = edgeOf(rm); pill(g, 3, 3, w - 6, h - 6, 12, 'rgba(255,255,255,.95)', ec, ew);
-    if (img && img.complete) g.drawImage(img, 7, 7, 58, 58);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (esi) { g.beginPath(); g.arc(w - 18, 21, 14, 0, 7); g.fillStyle = ['', '#C8243A', '#E46A1C', '#F2C230', '#2FA35B', '#3B74C4'][esi] || '#5E6878'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = esi === 3 ? '#3A2F00' : '#fff'; g.font = FONT(19); g.fillText(esi, w - 18, 22); }
-    g.fillStyle = '#1B2230'; g.font = FONT(lab.length > 2 ? 15 : 20); g.fillText(lab, w - 18, esi ? 53 : h / 2);
-  });
+    const [ec, ew] = edgeOf(rm); pill(g, 3, 3, w - 6, h - 6, 14, rm.selc === 'ok' ? '#C9F5D6' : blank && !CAT_C[rm.cat] ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.96)', ec, ew);   // green while it can take the one being placed
+    g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#1B2230'; g.font = FONT(NF); g.fillText(lab, 12, h / 2 + 2);
+    if (img && img.complete) g.drawImage(img, wn, 10, 52, 52);
+    if (esi) { const cx = w - 26, cy = icon ? 22 : h / 2; g.beginPath(); g.arc(cx, cy, 20, 0, 7); g.fillStyle = ESI_C[esi] || '#5E6878'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = ESI_INK(esi); g.font = FONT(32); g.textAlign = 'center'; g.fillText(esi, cx, cy + 2); }
+  }, (esi ? 32 : NF) / h);
 }
 
 /* ---------- camera: the whole floor by default, drag to pan, pinch or wheel to zoom ---------- */
@@ -637,7 +644,7 @@ function bindInput() {
   el.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
 }
 /* A tap: the nearest tappable marker or person under the finger, else the room or area of the floor it landed on. */
-function pick(cx, cy) { const t = find(cx, cy); api.tap(t.kind, t.id, cx, cy, t.far); }
+function pick(cx, cy) { const t = find(cx, cy); api.tap(t.kind, t.id, cx, cy, t.far, t.alts); }
 /* The room, hallway bed, or chair under a point on the floor (Blender x, y). */
 function roomAtGround(g) {
   for (const R2 of Object.values(ROOM)) { const c = Math.cos(-R2.r.rot * DEG), s = Math.sin(-R2.r.rot * DEG), dx = g[0] - R2.r.x, dy = g[1] - R2.r.y, lx = dx * c - dy * s, ly = dx * s + dy * c; if (Math.abs(lx) <= 1.95 && Math.abs(ly) <= R2.d / 2 + 0.05) return R2.r.id; }
@@ -648,6 +655,20 @@ function roomAtGround(g) {
 function find(cx, cy) {
   const r = el.getBoundingClientRect(), v = new THREE.Vector3(); let best = null;
   const far = view.dist > view.fit * 0.6;
+  // R4.16-02: while a patient (or a provider) is being placed, only the places that take them answer, each in a fingertip's
+  // reach of its badge (a hallway bed is a 17 px target on a sideways phone); two about as close open "Which one?".
+  if (snap && snap.rooms.some(rm => rm.selc === 'ok')) {
+    const okL = [];
+    for (const rm of snap.rooms) {
+      if (rm.selc !== 'ok') continue; const l = LBL.get('r' + rm.id); if (!l || !l.s.visible) continue;
+      v.copy(l.s.position); v.project(CAM); if (v.z > 1) continue;
+      const d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - cx, r.top + (1 - v.y) / 2 * r.height - cy); if (d < 32) okL.push({ d, id: rm.id });
+    }
+    const g0 = groundAt(cx, cy), under = g0 && roomAtGround(g0), uOk = under && snap.rooms.some(rm => rm.id === under && rm.selc === 'ok');
+    if (uOk && !okL.some(o => o.id === under)) okL.push({ d: 0, id: under });   // right on a room that takes them
+    okL.sort((a, b) => a.d - b.d);
+    if (okL.length) { const near = okL.filter(o => o.d - okL[0].d < 10); return { kind: 'room', id: okL[0].id, far, alts: near.length > 1 ? near.slice(1).map(o => o.id) : null }; }
+  }
   const consider = (pos, tap, rad, lift) => { if (!tap) return; v.copy(pos); if (lift) v.y += lift; v.project(CAM); if (v.z > 1) return; const sx = r.left + (v.x + 1) / 2 * r.width, sy = r.top + (1 - v.y) / 2 * r.height, d = Math.hypot(sx - cx, sy - cy); if (d < rad && (!best || d < best.d)) best = { d, tap }; };
   for (const l of LBL.values()) if (l.tap && l.s.visible && l.tap.kind !== 'room') consider(l.s.position, l.tap, l.tap.kind === 'staff' || l.tap.kind === 'pt' ? 26 : 30);
   for (const e of ENT.values()) if (e.meta && e.meta.tap && e.root && e.root.visible) consider(e.root.position, { kind: e.meta.kind, id: e.meta.id }, 30, 0.9);
@@ -763,7 +784,8 @@ window.OC3D = {
       R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     } catch (e) { failed = true; return false; }
     R.info.autoReset = false; R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 0.86; R.outputColorSpace = THREE.SRGBColorSpace;
-    R.domElement.className = 'floor3d'; el.appendChild(R.domElement);
+    R.domElement.className = 'floor3d'; R.domElement.setAttribute('role', 'img'); R.domElement.setAttribute('aria-label', 'Floor plan of the emergency department (3D). Tab moves through the rooms; the list board reads every patient.');   // R4.16-03
+    el.appendChild(R.domElement);
     // R3-05: if the phone takes the graphics back (low memory, a long time in the background), fall back to the flat map instead of a
     // blank floor. The 3D floor comes back on the next reload.
     R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); failed = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (api.fail) api.fail(new Error('WebGL context lost'), 'lost'); });
@@ -782,6 +804,8 @@ window.OC3D = {
   ready: () => ready, failed: () => failed,
   wake() { if (el && R && !failed && !raf) { lastDraw = 0; raf = requestAnimationFrame(frame); } },
   _running: () => !!raf,
+  // R4.16-01, tests: the smallest text on a visible badge, in CSS px (badge px x text share x the big-screen factor)
+  _minText() { const big = Math.max(1, Math.min(1.8, H / 520)); let m = 1e9, n = 0; for (const l of LBL.values()) if (l.s.visible && l.tf) { n++; m = Math.min(m, l.px * l.tf * big); } return { min: n ? m : 0, n }; },
   _loseContext() { const x = R && R.getContext().getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!x; },   // tests
   lookPad() { if (!PAD3) return; view.dist = view.fit * 0.42; view.tx = PAD3[0] + 7; view.ty = PAD3[1]; clampView(); camSet(); },
   sync(sn) { if (ready) { try { apply(sn); } catch (err) { console.warn('3D floor', err); } } },
@@ -794,7 +818,7 @@ window.OC3D = {
   // where something is on screen (for the Next button and the Orientation): kind 'room' or 'pt' or 'staff'
   screenOf(kind, id) {
     if (!ready) return null; const r = el.getBoundingClientRect(), v = new THREE.Vector3();
-    if (kind === 'room' && ROOM[id]) v.copy(B2T(ROOM[id].r.x, ROOM[id].r.y, 1)); else { const e = ENT.get((kind === 'staff' ? 's' : 'p') + id); if (!e || !e.root) return null; v.copy(e.root.position); v.y += 1; }
+    if (kind === 'room' && ROOM[id]) v.copy(B2T(ROOM[id].r.x, ROOM[id].r.y, 1)); else if (kind === 'room' && smallSpot(id)) { const sm = smallSpot(id); v.copy(B2T(sm.x, sm.y, 1)); } else { const e = ENT.get((kind === 'staff' ? 's' : 'p') + id); if (!e || !e.root) return null; v.copy(e.root.position); v.y += 1; }
     v.project(CAM); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
   },
   // v0.20: rings and camera moves for the Orientation, lessons, and the Next button
