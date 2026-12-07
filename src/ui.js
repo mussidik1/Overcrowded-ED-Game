@@ -4,6 +4,11 @@
 const E = window.OC;
 const $ = (s, r) => (r || document).querySelector(s);
 const SPEEDS = [1, 2, 3, 4];
+// v0.55 (R5.16-01): a week shift's clock runs 2.2 to 2.8 times faster, too fast to play by hand at 1x. It starts at half speed
+// (about a regular shift's pace) and can go up; regular shifts keep 1x to 4x.
+const weekLv = lvl => !!(E.LEVELS[lvl] || {}).week;
+const speedsFor = lvl => (weekLv(lvl) ? [0.5].concat(SPEEDS) : SPEEDS);
+const spName = v => (v === 0.5 ? '½×' : v + '×');
 const BASE = 0.4; // game minutes per real second at 1×: a 12-hour shift takes about 30 minutes
 const U = { tm: 'main', scene: 'title', lvl: 'med', mode: 'rn', view: 'map', three: location.protocol !== 'file:', q3d: 'low', cam3d: 'top', scen: 'none', ord: null, ordOpen: null, pack: 'national', sel: null, sheet: null, modal: null, speed: 1, paused: false, sound: true, ringId: null, ringT: 0, wide: false, lastSave: 0, hold: false, ff: 0, coachKey: null };
 let audio = null;
@@ -466,9 +471,11 @@ function renderHud(G) {
   const sc = E.scores(), tone = v => (v == null ? '' : v >= 80 ? 'good' : v >= 60 ? 'warn' : 'bad'), pc = v => (v == null ? '—' : v + '%');   // v0.25: four scores, both roles
   if (G.solo) {   // v0.42: one mode. The department's three and your own Clinical; legal risk has its own meter
     pill('pPat', pc(sc.patients), tone(sc.patients), 'Patients');
-    const c = E.mdScores().clinical; pill('pClin', pc(c), tone(c), 'Clinical');
+    const sh = E.shapeParts(), c = sh.clinical; pill('pClin', pc(c), tone(c), 'Clinical');   // R4.16-04: the Clinical side of the shape (orders, diagnoses, radio), the one the week is judged on
     pill('pAdm', pc(sc.admin), tone(sc.admin), 'Flow');
     pill('pStaff', pc(sc.staff), tone(sc.staff), 'Staff');
+    const pp = $('#pPay'), on = 'payer' in sh; if (pp.hidden === on) { pp.hidden = !on; pp.parentNode.classList.toggle('six', on); }
+    if (on) pill('pPay', pc(sh.payer), tone(sh.payer), 'Payer');
   } else if (G.mode === 'md') {   // Phase 6 (R5-03): the attending sees the four scores that grade the attending
     const m = E.mdScores();
     pill('pPat', pc(m.clinical), tone(m.clinical), 'Clinical');
@@ -486,7 +493,7 @@ function renderHud(G) {
   const dv = $('#btnYellow'), on = Object.keys(E.DIVERTS).filter(k => G.dv[k].on);
   setC(dv, 'hb' + (on.some(k => k !== 'yellow') ? ' red' : on.length ? ' on' : '') + (Object.keys(G.out).length && !on.length ? ' alarm' : ''));
   const dt = !on.length ? 'Divert' : on.length === 1 ? E.DIVERTS[on[0]].short : `Divert ×${on.length}`; if (dv.textContent !== dt) dv.textContent = dt;
-  const sp = U.speed + '×'; if ($('#btnSpeed').textContent !== sp) $('#btnSpeed').textContent = sp;
+  const sp = spName(U.speed); if ($('#btnSpeed').textContent !== sp) $('#btnSpeed').textContent = sp;
   $('#btnPause').classList.toggle('on', !!U.paused);
   const mb = $('#btnMsgs'), mn = $('#msgN');
   if (mb && mn) {
@@ -3245,7 +3252,7 @@ const ACT = {
   divertSet: a => { const [k, on] = a.split('|'); res(E.setDivert(k, on === '1')); },
   pause: () => { U.paused = !U.paused; if (U.paused) { U.sheet = null; save(true); hush(); } },   // the menu: it closes any open card so it can show
   resume: () => { U.paused = false; },
-  speed: () => { U.speed = SPEEDS[(SPEEDS.indexOf(U.speed) + 1) % SPEEDS.length]; toast(`${U.speed}× speed`, 'info'); },
+  speed: () => { const L = speedsFor((g() || {}).level); U.speed = L[(L.indexOf(U.speed) + 1) % L.length]; toast(`${spName(U.speed)} speed`, 'info'); },
   recapLearn: () => { U.mode = 'rn'; showTitle(); ACT.tmenu('learn'); },
   recapPlay: () => { showTitle(); ACT.tmenu('play'); },
   depth: () => { const o = ['story', 'standard', 'clinician'], d = o[(o.indexOf(DEPTH()) + 1) % 3]; store('oc-depth', d === 'standard' ? null : d); if (U.scene === 'title') setH($('#title'), titleHTML()); },
@@ -3270,13 +3277,18 @@ const ACT = {
   // can't be replayed: say so instead of quietly starting a different shift.
   again: () => { if (unsentGuard()) return; U.armR = 0; const R = lastReport(), c = R && R.R && R.R.code ? E.readCode(R.R.code) : null; if (R && R.R && R.R.code && (!c || c.stale)) { res({ ok: false, why: `Class code ${R.R.code} was made on another version of the game, so it can’t be replayed. Ask your instructor for a new code.` }); return; } start(U.lvl, null, null, c); },
   lastReport: () => showLastReport(),
-  pill: k => toast((g() && g().mode === 'md' && PILL_HELP_MD[k]) || PILL_HELP[k], 'info'),
+  pill: k => toast((g() && g().solo && PILL_HELP_SOLO[k]) || (g() && g().mode === 'md' && !g().solo && PILL_HELP_MD[k]) || PILL_HELP[k], 'info'),
 };
 const PILL_HELP = {   // v0.25
   pat: 'Patients: how they feel about the visit. Long waits with no update pull it down. Leaving without being seen hurts most.',
   clin: 'Clinical: the right care at the right time. Time goals, right calls and safe staffing raise it. Harm, misses and returns lower it.',
   adm: 'Admin: flow and cost. Moving patients and offloading ambulances raise it. Walkouts, wall time, needless diverts and extra costs lower it.',
   staff: 'Staff: average morale. Breaks help. Over-ratio pods and mandates hurt. Below 20% the staff walk out.',
+};
+const PILL_HELP_SOLO = {   // v0.55 (R1.16-07, R4.16-04): the one-mode game's pills are the sides of the score shape
+  clin: 'Clinical: the patients you direct. Your orders, ECGs and dispositions, the diagnoses you name, and the radio calls you answer. Harm and misses lower it.',
+  adm: 'Flow: moving patients. Rooming them, offloading ambulances and getting them upstairs raise it. Walkouts, wall time and needless diverts lower it.',
+  pay: 'Payer: the patients’ money, never the hospital’s. Send uninsured and Medicaid patients home with Social work (09:00 to 17:00). Turning anyone away before the screening exam breaks the law (EMTALA).',
 };
 const PILL_HELP_MD = {   // the attending's own four (Phase 6, R5-03): these set the attending's stars
   pat: 'Clinical: your own patients. The right orders on time and the right call raise it. Misses, harm and slow care lower it.',
@@ -3324,7 +3336,7 @@ function staleClassHTML() {
 function resumeSave() {
   const d = readSave(); if (!d) { toast('No saved shift on this device', 'bad'); return; }
   try {
-    backTrap(); E.load(d.G); U.lvl = d.lvl; U.mode = d.G.mode || 'rn'; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = 1; U.msgs = []; U.msgNew = 0;
+    backTrap(); E.load(d.G); U.lvl = d.lvl; U.mode = d.G.mode || 'rn'; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = weekLv(d.G.level) ? 0.5 : 1; U.msgs = []; U.msgNew = 0;
     $('#title').hidden = true; $('#report').hidden = true;
     render();
   } catch (e) {   // a save that loads but can't be drawn: drop it rather than fail again on every Resume
@@ -3450,7 +3462,7 @@ function weekStart() {
 // a finished shift of the week: record it once, and end the week on a collapse or a failed shift
 function weekRecord(R, G) {
   const w = G.week, r = runGet(); if (!w || !r || r.end || w.seed !== r.seed || w.i !== r.i || runNext(r) !== R.level) return null;
-  const S = R.shape || {}, lim = E.collapseAt(R.depth), weak = E.SHAPE.filter(k => S[k] != null && S[k] < lim).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
+  const S = R.shape || {}, lim = E.collapseAt(R.depth), weak = E.shapeKeys(S).filter(k => S[k] != null && S[k] < lim).map(k => `${E.SHAPE_NAME[k]} ${S[k]}%`);
   r.res.push({ lvl: R.level, avg: R.avg | 0, stars: R.stars | 0, shape: S });
   r.i++;
   if (R.fail || weak.length) r.end = { why: R.fail === 'fired' ? 'You were let go' : R.fail ? 'The staff walked out' : `The department collapsed: ${weak.join(', ')}` , lost: true };
@@ -3480,7 +3492,7 @@ function start(lvl, lesson, chapter, code) {
   U.cbName = '';   // a class result's name box starts empty for whoever plays next on this device
   ensureAudio();
   if (!LESSONS[lesson]) lesson = null;
-  U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = 1;
+  U.lvl = lvl; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = false; U.speed = weekLv(lvl) ? 0.5 : 1;
   U.needSeen = {}; U.needLast = null; U.needRing = null; U.msgs = []; U.msgNew = 0; U.quiz = {};   // R4.15-06: a replayed lesson asks its practice questions again
   store('oc-save', null);
   E.newGame(lvl, lvl === 'train' ? 20261116 : code ? code.seed : (Math.random() * 2147483647) | 0, { pack: U.pack, mode: lesson ? 'md' : U.mode, solo: !lesson && lvl !== 'train', scen: lesson ? 'none' : U.scen, wx: lesson || code ? 'clear' : (U.wx || 'clear'), code: code ? code.code : null, depth: lesson || lvl === 'train' || (code && code.code) ? undefined : U.weekGo && U.weekGo.depth ? U.weekGo.depth : DEPTH(), cards: U.weekGo ? U.weekGo.cards || [] : [] });
@@ -3531,7 +3543,7 @@ function unsentGuard() {
 /* Real time played, and how much of it at each speed. */
 function realTxt(R) {
   const m = Math.floor(R.realSec / 60), s = R.realSec % 60, sp = R.spdSec || {}, tot = Object.values(sp).reduce((a, b) => a + b, 0) || 1;
-  const parts = ['1', '2', '3', '4'].filter(k => sp[k] > 0.5).map(k => `${k}× ${Math.round(sp[k] / tot * 100)}%`);
+  const parts = ['0.5', '1', '2', '3', '4'].filter(k => sp[k] > 0.5).map(k => `${spName(+k)} ${Math.round(sp[k] / tot * 100)}%`);
   return `played in ${m}:${String(s).padStart(2, '0')}${parts.length ? ' (' + parts.join(', ') + ')' : ''}`;
 }
 // v0.52: after the first five-minute shift, the strongest and weakest sides of the shape, a tip for the weak one, and where to go next
@@ -4039,7 +4051,7 @@ function boot2(data) {
   buildBoard(); bind();
   for (const [id, txt] of [['laneEms', 'No ambulances waiting'], ['laneWait', 'Waiting room is empty']]) $('#' + id).dataset.empty = txt;
   if (data.G && saveShape(data.G) && data.G.running && !data.G.over) {
-    E.load(data.G); U.scene = 'game'; U.mode = data.G.mode || 'rn'; U.lvl = data.lvl || data.G.level; U.speed = data.speed || 1; U.paused = true;
+    E.load(data.G); U.scene = 'game'; U.mode = data.G.mode || 'rn'; U.lvl = data.lvl || data.G.level; U.speed = data.speed || (weekLv(data.G.level) ? 0.5 : 1); U.paused = true;
     $('#title').hidden = true;
     render();
   } else showTitle();

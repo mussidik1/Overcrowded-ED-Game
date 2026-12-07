@@ -157,7 +157,10 @@ function swTick() {
 }
 function payScore() {
   const P = G.stats.pay; if (!P || !payOn()) return null;
-  let v = 100 - 10 * P.harm - 40 * P.emtala - (P.audit ? 10 : 0);
+  // v0.55 (R5.16-02): a share of the at-risk discharges, not a count (a long or busy shift isn't punished for its size), so each
+  // unsafe discharge costs up to 60 points spread over the shift's at-risk discharges
+  const n = P.harm + P.safe, share = n ? P.harm / n : 0;
+  let v = 100 - 60 * share - 40 * P.emtala - (P.audit ? 10 : 0);
   const c = mdScores().clinical; if (c != null) v = Math.min(v, c + 15);   // can't outweigh Clinical
   return Math.max(0, Math.min(100, Math.round(v)));
 }
@@ -167,7 +170,9 @@ function emtalaPick() { return active().find(p => ['waiting', 'triage', 'room'].
 // the equity audit: minutes from the exam to leaving, uninsured and Medicaid against the rest (3 or more in each group)
 function payAudit() {
   const by = { risk: [], rest: [] };
-  for (const id of G.order) { const p = G.pts[id]; if (!p || p.loc !== 'gone' || !p.pay || p.tArrive < 0 || p.tExam == null || !['dc', 'admit', 'icu', 'obs', 'tx'].includes(p.outcome)) continue; by[PAY_RISK.includes(p.pay) ? 'risk' : 'rest'].push(p.tDone - p.tExam); }
+  for (const id of G.order) { const p = G.pts[id]; if (!p || !p.pay || p.tArrive < 0 || p.tExam == null) continue;
+    if (p.loc === 'gone' && ['dc', 'admit', 'icu', 'obs', 'tx'].includes(p.outcome)) by[PAY_RISK.includes(p.pay) ? 'risk' : 'rest'].push(p.tDone - p.tExam);
+    else if (p.loc !== 'gone' && G.over) by[PAY_RISK.includes(p.pay) ? 'risk' : 'rest'].push(G.t - p.tExam); }   // R5.16-02: a patient still held at the end counts, so holding them doesn't hide the gap
   const m = a => a.reduce((x, y) => x + y, 0) / a.length;
   if (by.risk.length < 3 || by.rest.length < 3) return null;
   return { risk: Math.round(m(by.risk)), rest: Math.round(m(by.rest)), n: [by.risk.length, by.rest.length] };
@@ -3730,7 +3735,8 @@ function leave(p, outcome) {
   if (G.pre) return;
   const S = G.stats;
   if (outcome === 'dc' && payOn() && S.pay && p.pay && p.tArrive >= 0) {   // v0.51: a safe discharge needs a way to follow up and afford the medicines
-    if (PAY_RISK.includes(p.pay) && p.sw !== 'done' && p.dcTo !== 'rehab') { S.pay.harm++; p.payGap = true; S.pay.log.push({ name: p.name, pay: p.pay, why: `${PAYERS[p.pay]}, sent home without social work: no clinic to follow up, and medicines they may not afford` }); }
+    if (PAY_RISK.includes(p.pay) && p.sw !== 'done' && p.dcTo !== 'rehab' && (G.t < SW_HOURS[0] || G.t >= SW_HOURS[1])) { S.pay.closed = (S.pay.closed || 0) + 1; }   // R5.16-02: social work is out: the nurse gives the clinic list; not counted either way
+    else if (PAY_RISK.includes(p.pay) && p.sw !== 'done' && p.dcTo !== 'rehab') { S.pay.harm++; p.payGap = true; S.pay.log.push({ name: p.name, pay: p.pay, why: `${PAYERS[p.pay]}, sent home without social work: no clinic to follow up, and medicines they may not afford` }); }
     else if (PAY_RISK.includes(p.pay)) S.pay.safe++;
   }
   if (outcome === 'dc') { S.dc++; sound('dc'); care(10, 'flow', p); if (p.tDone - p.tArrive <= 120) { care(5, 'flow', p); S.quick++; } }
