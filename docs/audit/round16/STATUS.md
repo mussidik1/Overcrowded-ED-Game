@@ -71,5 +71,5 @@ Lows and Nitpicks: open unless named here. Fixed with the release: package-lock 
 
 ## For the owner
 
-- The gate migration `20261202120000_codeblack_google_gate` changed (R3.16-01). If the old text was pasted live already, paste the new one: it is `create or replace`, safe to run twice. Then its SHA-256 goes into `applied.sha256`.
+- The gate migration `20261202120000_codeblack_google_gate` is live (applied Dec 7, 2026, the owner's go-ahead, the round-16 text) and its SHA-256 is in `applied.sha256`. The owner's row is in `codeblack.testers`. Left: the Google and Supabase Auth settings (supabase/README.md, "The gate: Google sign-in", steps 1 to 4).
 - R5.16-03 needs a decision: weight `SEEN_SOLO` by acuity, or keep the head count.
