@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         page.locator('[data-act="tmenu"][data-arg="learn"]').tap(); page.wait_for_timeout(300)
         page.locator(f'[data-act="mode"][data-arg="{MODE}"]').tap(); page.wait_for_timeout(300)
         page.locator('#title [data-act="chapters"]').tap(); page.wait_for_timeout(400)
-        want = 3 if MODE == 'md' else 4
+        want = 4   # R5.16-04: the doctor's part has a fourth chapter, Your real shift
         if page.locator('#sheet [data-act="chapter"]').count() != want: errors.append(f'the chapter list does not show {want} chapters')
         page.locator(f'#sheet [data-act="chapter"][data-arg="{ch}"]').tap(); page.wait_for_timeout(500)
         c0 = J('OCUI.coach()')

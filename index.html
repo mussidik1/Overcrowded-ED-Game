@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6RUIGw0mmizqcv390ZQH0fqeQpbRprTiVMfLX1D1bxk=' 'sha256-xcLYMbhyYeXghWUH/EFnBRFLRhsVKmdKJ+RJxZmrcZU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6RUIGw0mmizqcv390ZQH0fqeQpbRprTiVMfLX1D1bxk=' 'sha256-f/O3eOLpV1FHBhoLJfRQF4AxiprqQCfLXvYF0hw5A4g=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9216,14 +9216,14 @@ const callStep = (key, pick, spec) => ({
   auto: () => { const p = tid(key); return pick === 'consult' ? E.consult(p.id, spec) : E.mdDecide(p.id, pick); },
 });
 const STEPS_MD = [
-  { id: 'hi', next: true, title: 'Welcome, Doctor', text: `I’m your **preceptor**. You’re the **attending**, the ER doctor, in this **ED**.\nThe **charge nurse** runs beds and nurses. You **see patients, write orders, and decide where they go**. You also answer the radio.\nTap what I light up.`},
+  { id: 'hi', next: true, title: 'Welcome, Doctor', text: `I’m your **preceptor**. On a real shift you **oversee the whole ED**: the board (part 1) and **the doctor’s calls** on the patients you choose.\nThis part practises the doctor’s calls: **write orders, name the diagnosis, decide where they go**, and answer the radio. For practice you stand in as the **attending**, the ER doctor, and a **charge nurse** runs the beds.\nTap what I light up.`},
   { id: 'words', next: true, title: 'The words', text: `Medicine loves short names: **ESI, DKA, CT, ICU**. I’ll explain each as we go. **Words** has the list.`, spot: () => ['#coach [data-act="words"]'] },
   { id: 'ui1', next: true, title: 'The menu', text: () => `**☰**, top right, is the **menu**: pause, restart, How to play, and settings.${FP() ? '\n**Switch to the list board** in there shows every patient as a list.' : ''}`, spot: () => ['#btnPause'] },
   { id: 'ui2', next: true, title: 'Events and the key', text: () => (FP() ? `The **bell** is **Events**: everything that happened this shift. New patients also pop up at the bottom left.\n**?** shows what every colour and icon means.` : `Messages show at the top. **How to play** in the menu explains the whole board.`), spot: () => (FP() ? ['#btnMsgs', '#mzoom [data-act="legend"]'] : ['#btnPause']) },
   { id: 'rack', next: true, title: 'Who needs you', text: () => (FP() ? 'A **blue** room is waiting for a doctor. Yours get a **gold ring**.' : 'Rooms marked **Needs a provider** are waiting for a doctor. Yours show **YOU**.') + '\nA **pod** is four rooms and one nurse.\nThe circle is the **ESI**: **1** needs life-saving help now, **5** is minor.\nWait too long and another doctor takes them.', spot: () => ['#zh-a, #mzh-a', '#zbar'] },
-  { id: 'you', next: true, title: 'Your line', text: () => `You’re **Dr. Patel**, ${SIDE()}. Your button shows what you’re doing and who’s waiting on you.\nThe others are another attending and the **PAs and NPs**.`, spot: () => ['#dockProv [data-arg="md1"]', '#sideProv [data-arg="md1"]'] },
+  { id: 'you', next: true, title: 'Your line', text: () => `For practice you’re **Dr. Patel**, ${SIDE()}. Your button shows what you’re doing and who’s waiting on you.\nThe others are another attending and the **PAs and NPs**. On a real shift you’re none of them: you **direct** their work.`, spot: () => ['#dockProv [data-arg="md1"]', '#sideProv [data-arg="md1"]'] },
 
-  { id: 'top', next: true, title: 'Your scores', text: () => `Four scores grade **your own calls**:\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus the highest your legal risk gets.\nThe **meter** ${meterAt()} counts patients waiting on a next step.`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
+  { id: 'top', next: true, title: 'Practice scores', text: () => `Here four scores grade **your own calls** (on a real shift they join the board’s, in one **shape**: the last chapter):\n**Clinical**: your patients' care, right and on time.\n**Diagnoses**: how many you've called (how many were right shows at the end).\n**Radio**: medical-direction calls answered right.\n**Legal**: 100 minus the highest your legal risk gets.\nThe **meter** ${meterAt()} counts patients waiting on a next step.`, spot: () => ['#top .pills', '#waitMeter'] },   // QA4-2
 
   { id: 'j1', title: 'Sore throat', text: `**Room 1**: [[Jordan]], 22, sore throat and fever.\nTap **his room**, then **See this patient**.`,
     setup: () => ({ jordan: E.trainPatient('strep', 'room', { room: '1', name: 'Jordan P.', age: 22, sex: 'M' }) }), ...seeStep('jordan') },
@@ -9270,6 +9270,12 @@ const STEPS_MD = [
   { id: 'k0', next: true, title: 'A few last things', text: () => `**Next** jumps to what’s waiting on you.\n**Not improving** means a treatment is missing.\nSome chest pain and fainting get a **risk score**: home, **observation**, or admit.${FP() ? '\n**+** zooms in to show words.' : ''}`, spot: () => ['#needBtn'] },
   { id: 'k1', next: true, title: 'Words for a real shift', text: `**STEMI**: heart attack. The **cath lab** opens the artery.\n**Sepsis**: infection taking over. Antibiotics within the hour.\n**MTP**: blood fast for a bleeding patient.\n**Code**: heart stopped.\n**Intubation**: a breathing tube.\n**Words**, in the menu, has the rest.`},
   { id: 'kdx', next: true, title: 'On a real shift: you name it', text: `When results are back, **you name the diagnosis** from four choices. Read the **exam and results** first.\nA miss costs **accuracy** and raises **legal risk**. At 25% administration calls; at 75% you’re let go.\nA drug that can hurt the patient counts as **harm**.` },
+
+  // R5.16-04: the game players get is one mode. This chapter says how the two parts come together on a real shift.
+  { id: 'y1', next: true, title: 'A real shift: both jobs', text: `On a real shift there’s **no charge nurse**. You run the **board** from part 1: **register, triage, room** every patient, assign **nurses** and **providers**, send **EVS** to clean. Nothing runs on its own.\nAnd you make **the doctor’s calls** on the patients you choose.` },
+  { id: 'y2', next: true, title: 'Direct their care', text: `Room the patient and **assign a provider** (a doctor, PA or NP) first.\nThen tap **Direct their care** on their card. The provider examines them; **you write the orders, name the diagnosis, and decide where they go**.\nOnly **before the exam is done**, or in a **code**. The others, their provider runs.` },
+  { id: 'y3', next: true, title: 'ECGs and the radio', text: `An **ECG** is a tracing of the heart. **Every ECG** on the shift needs your signature, your patient or not: **STEMI**, **No STEMI**, or **Repeat ECG**.\nWhen a crew calls on the **radio**, put a doctor **on the line**, then give the order through them.` },
+  { id: 'y4', next: true, title: 'The shape', text: `The grade is a **shape** with five sides: **Patients**, **Clinical** (your calls), **Flow**, **Staff**, **Legal**. Shifts in **the week** add **Payer**.\nEven sides score their value. **One weak side pulls the grade down** more than an average would.\nStars also need enough patients you **directed**.` },
   { id: 'end', final: true, title: 'You’re ready, Doctor', text: `That’s the job. Sickest first. Order what they need, no more. Make the call. Answer the radio.\nPatients waiting on you **cost points**.\nStart with **Quiet Tuesday**.`},
 ];
 /* ---------- Lessons: one condition, one patient, about two minutes each. The player is the attending. ----------
@@ -9447,7 +9453,7 @@ const LESSONS = {
 })();
 const LESSON_KEYS = Object.keys(LESSONS);
 /* Orientation comes in chapters. Each starts with its own patient, so a player can stop after one and come back to the next. */
-const CHAPTERS = { rn: [['hi', 'The basics'], ['w1', 'Ambulances and admissions'], ['t1', 'Alerts and the Box'], ['h1', 'A full department']], md: [['hi', 'The basics'], ['a1', 'Sicker patients'], ['r1', 'The radio and a stroke']] };
+const CHAPTERS = { rn: [['hi', 'The basics'], ['w1', 'Ambulances and admissions'], ['t1', 'Alerts and the Box'], ['h1', 'A full department']], md: [['hi', 'The basics'], ['a1', 'Sicker patients'], ['r1', 'The radio and a stroke'], ['y1', 'Your real shift']] };
 const chMode = () => (g() && g().mode === 'md' ? 'md' : 'rn');
 const chKey = (mode, k) => `oc-ch-${mode}-${k}`;
 function chList(mode) { const L = mode === 'md' ? STEPS_MD : STEPS; return CHAPTERS[mode].map(([id, name], k, a) => { const at = L.findIndex(s => s.id === id), end = k + 1 < a.length ? L.findIndex(s => s.id === a[k + 1][0]) : L.length; return { k, name, at, n: end - at }; }); }
@@ -9455,7 +9461,7 @@ function chOf(i) { if (lessonKey()) return null; const C = chList(chMode()); let
 const chDone = (mode, k) => !!store(chKey(mode, k)) || !!store(mode === 'md' ? 'oc-trained-md' : 'oc-trained');
 function chaptersHTML() {
   const mode = U.mode === 'md' ? 'md' : 'rn', C = chList(mode);
-  return head('Orientation', 'Four short chapters. Do the first, play a Quiet Tuesday, then come back for the rest.'.replace('Four', C.length === 3 ? 'Three' : 'Four'))
+  return head('Orientation', 'Four short chapters. Do the first, play a Quiet Tuesday, then come back for the rest.')
     + `<div class="cgrid lsn">${C.map(c => `<button type="button" class="cbtn" data-act="chapter" data-arg="${c.k}"><b>${c.k + 1}. ${esc(c.name)}${chDone(mode, c.k) ? ' <i class="lsn-ok">✓</i>' : ''}</b><small>${c.n} steps</small></button>`).join('')}</div>`;
 }
 const lessonKey = () => { const t = g() && g().tr; return t && t.lesson && LESSONS[t.lesson] ? t.lesson : null; };
