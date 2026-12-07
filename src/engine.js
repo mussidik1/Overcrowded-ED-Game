@@ -2218,6 +2218,9 @@ function signOrders(pid, tests, treats) {
     p.tr.push(k);
     if (k === 'intub' && !p.tr.includes('vent')) p.tr.push('vent');
     if (R.tr.includes(k)) { pts += 3; S.ordRight++; }
+    else if (airwayOk(p, k) || (TR_OK[p.ck] || []).includes(k)) { fl.push(trName(p, k)); }   // R6.16-01, R6.16-05
+    else if ((TR_BAD[p.ck] || {})[k]) { const why = TR_BAD[p.ck][k]; pts -= 6; extra++; S.ordExtra++; S.harm++; S.contra = (S.contra || 0) + 1; xl.push(TREAT[k].label); ul.push(`${TREAT[k].label} (${why})`);   // R6.16-05: the wrong direction is a harm
+      care(-20, 'harm', p); litAdd(10, `given ${lcl(TREAT[k].label)}, which can hurt them`, p); mm(55, `${p.name} was given ${lcl(TREAT[k].label)}`, `It can hurt them: ${why}`, true); toast(`${TREAT[k].label} can hurt ${p.name}: ${why}.`, 'bad'); }
     else if (k === 'o2' && vitalsOf(p).spo2 < 94) { /* a low sat gets oxygen: never wrong, even when something else will fix it */ }
     else if (treatOkNow(p, k)) { fl.push(trName(p, k)); }   // v0.29.1: tenecteplase for a PE whose pressure has fallen
     else if (k === 'cardiovert' && cardiovertOk(p)) { fl.push(TREAT[k].label); }   // stable A-fib under 48 hours: rhythm control is a fair choice
@@ -2272,6 +2275,13 @@ function treatGap(p) {
   const gap = p.right.tr.filter(k => !p.tr.includes(k));
   if (gap.length) { p.txGap = gap; p.tGap = G.t; if (!G.pre) note(`${label(p)} isn't improving. Something isn't treated.`, 'bad'); }
 }
+// v0.55 (R6.16-01): a threatened airway makes intubation a fair call, never an unneeded harm: the cases where the airway, breathing or
+// consciousness is at stake, a saturation under 90, or a patient who is crashing. The owner reviews the case list.
+// R6.16-05: a treatment that is right for one case and a harm in its opposite, and one that is a fair add-on (cooling a thyroid storm)
+const TR_BAD = { hypotherm: { cool: 'cooling a patient who is already too cold drops the temperature further and can stop the heart' }, heat: { warm: 'warming a patient who is already too hot makes the injury to the brain and organs worse' } };
+const TR_OK = { storm: ['cool'] };
+const AIRWAY_CASES = new Set(['edh', 'angio', 'status', 'od', 'anaph', 'lvo', 'sah', 'mvc', 'heat', 'bbod', 'eclampsia', 'burn', 'copd']);
+const airwayOk = (p, k) => (k === 'intub' || k === 'vent') && (AIRWAY_CASES.has(p.ck) || vitalsOf(p).spo2 < 90 || !!(p.crash && (!p.tCrash || p.tCrash <= G.t)));
 function harmCheck(p, k) {
   if (!mdMine(p) || !p.extraTr || !p.extraTr.includes(k) || G.pre || p.arrest) return;   // audit R6-03: epinephrine in cardiac arrest is the treatment, never harm
   let h = HARM[k]; if (!h) return;
@@ -5473,13 +5483,13 @@ for (const k of ['storm']) HCG_CASES.add(k);
     ddx: ['Cardiac tamponade', 'Massive hemothorax', 'Simple pneumothorax'], must: true, dxp: 'Air trapped around the lung, squeezing the heart',
     pearl: 'Low pressure, low oxygen, **no breath sounds on one side** and bulging neck veins after chest trauma: **tension pneumothorax**.',
     pitfall: 'Don’t wait for the **X-ray**. Decompress first (a needle at the 4th or 5th space in the side of the chest, or the 2nd space at mid-collarbone), then a chest tube.' },
-  { k: 'edh', sys: 'trauma', cc: 'Hit in the head, was talking, now hard to wake', dx: 'Epidural hematoma', esi: 1, src: 'e', age: [16, 40], wt: 0.6, wk: ['ct', 'lab'], tr: ['meds'], con: 'nsurg', pre: ['ct'], dispo: 'or',
+  { k: 'edh', sys: 'trauma', cc: 'Hit in the head, was talking, now hard to wake', dx: 'Epidural hematoma', esi: 1, src: 'e', age: [16, 40], wt: 0.6, wk: ['ct', 'lab'], tr: ['intub', 'meds'], con: 'nsurg', pre: ['ct'], dispo: 'or',
     need: { n: ['cthead', 'cbc', 'coag', 'ts'], ok: ['bmp', 'gluc', 'ctcs', 'tox'] },
     res: { cthead: ['A lens-shaped bleed over the right temple, pushing the brain to the left', null], coag: 'INR 1.0, normal', cbc: 'WBC 12.0, Hgb 14.2, platelets 250', ts: 'O positive, antibody screen negative' },
     find: { ct: 'A lens-shaped bleed over the right temple, pushing the brain to the left', lab: 'INR 1.0, normal' },
     plain: { 'A lens-shaped bleed over the right temple, pushing the brain to the left': 'a large bleed inside the skull, pressing on the brain', 'INR 1.0, normal': 'the blood clots normally' },
     vc: { hr: 56, sbp: 174, dbp: 96, rr: 10 }, exam: 'Hit with a bat. Knocked out, then talking normally for an hour. Now hard to wake; the right pupil is large and slow.',
-    why: 'A head CT shows it. A blown pupil means the brain is shifting: hypertonic saline or mannitol, head up, and Neurosurgery to the OR now. Labs and type and screen for surgery.',
+    why: 'A head CT shows it. Too drowsy to protect the airway, breathing slowly: intubate. A blown pupil means the brain is shifting: hypertonic saline or mannitol, head up, and Neurosurgery to the OR now. Labs and type and screen for surgery.',
     rx: { meds: ['hts', 'mannitol'] }, also: ['levet', 'fent'], rxn: 'hypertonic saline or mannitol', contra: ['tnk', 'heparin', 'enox', 'asa'],
     ddx: ['Subdural hematoma', 'Subarachnoid hemorrhage', 'Concussion'], must: true, dxp: 'Bleeding from an artery between the skull and the brain’s covering',
     pearl: 'Knocked out, a **lucid interval**, then sinking: an **epidural** bleed from an artery. Minutes matter.',
@@ -5497,12 +5507,12 @@ for (const k of ['storm']) HCG_CASES.add(k);
     pitfall: 'Give PTU or methimazole **before** any iodine. Avoid **aspirin**: it frees more hormone into the blood.' },
   { k: 'adrenal', sys: 'endo', cc: 'Vomiting, weak, light-headed; takes steroids', dx: 'Adrenal crisis', esi: 1, src: 'b', age: [30, 80], wt: 0.5, wk: ['lab', 'poc'], tr: ['fluids', 'meds'], con: 'icu', pre: ['lab'], dispo: 'icu',
     need: { n: ['bmp', 'gluc', 'cbc'], ok: ['lact', 'ua', 'bcx', 'cxr', 'lft', 'trop', 'udip', 'hcg'] },
-    res: { bmp: 'Na 126, K 5.8, creatinine 1.6, glucose 58', gluc: 'Glucose 56', cbc: 'WBC 9.8, Hgb 12.9, platelets 240' },
-    find: { lab: 'Na 126, K 5.8, creatinine 1.6, glucose 58', poc: 'Glucose 56' },
-    plain: { 'Na 126, K 5.8, creatinine 1.6, glucose 58': 'low salt, high potassium, low sugar, dry kidneys', 'Glucose 56': 'blood sugar low' },
+    res: { bmp: 'Na 128, K 4.4, creatinine 1.6, glucose 58', gluc: 'Glucose 56', cbc: 'WBC 9.8, Hgb 12.9, platelets 240' },
+    find: { lab: 'Na 128, K 4.4, creatinine 1.6, glucose 58', poc: 'Glucose 56' },
+    plain: { 'Na 128, K 4.4, creatinine 1.6, glucose 58': 'low salt, low sugar, dry kidneys', 'Glucose 56': 'blood sugar low' },
     vc: { hr: 122, sbp: 76, dbp: 42, temp: 99.9 }, exam: 'Dry and weak, the belly sore all over. On prednisone for years for lupus; ran out a week ago.',
-    why: 'Low sodium, high potassium and a low sugar in someone off long-term steroids: hydrocortisone 100 mg IV now, saline, and dextrose. Don’t wait for a cortisol level. ICU.',
-    rx: { meds: ['hydrocort'] }, also: ['dexa', 'd50', 'ondan'], rxn: 'hydrocortisone',
+    why: 'Low sodium and a low sugar in someone off long-term steroids (stopping steroids spares the potassium; a high potassium points to the adrenal glands themselves failing): hydrocortisone 100 mg IV now, saline, and dextrose for the sugar. Don’t wait for a cortisol level. ICU.',
+    req: { meds: [['hydrocort'], ['d50']] }, also: ['dexa', 'ondan'], rxn: 'hydrocortisone and dextrose',
     ddx: ['Septic shock', 'Gastroenteritis', 'Diabetic ketoacidosis'], must: true, dxp: 'The body can’t make the stress steroid it needs, and the pressure falls',
     pearl: 'Shock that won’t answer fluids in someone on **long-term steroids**: **adrenal crisis**.',
     pitfall: '**Hydrocortisone** first; never wait for a cortisol level. It also replaces the salt hormone, which dexamethasone doesn’t.' },
@@ -5526,11 +5536,11 @@ for (const k of ['storm']) HCG_CASES.add(k);
     contra: ['atropine'], ddx: ['Alcohol intoxication', 'Hypoglycemia', 'Acute ischemic stroke'], must: true, dxp: 'The body’s core got dangerously cold',
     pearl: 'Cold, slow and confused, with shivering that has **stopped**: moderate **hypothermia**.',
     pitfall: 'A slow heart from the cold is expected: **rewarm** it; atropine won’t help. In an arrest keep going: no one is dead until they are warm and dead.' },
-  { k: 'angio', sys: 'resp', cc: 'Tongue swelling, hard to talk', dx: 'ACE inhibitor angioedema', lname: 'Angioedema', esi: 1, src: 'b', age: [45, 85], wt: 0.5, wk: [], tr: ['meds'], con: 'icu', pre: [], dispo: 'icu',
+  { k: 'angio', sys: 'resp', cc: 'Tongue swelling, hard to talk', dx: 'ACE inhibitor angioedema', lname: 'Angioedema', esi: 1, src: 'b', age: [45, 85], wt: 0.5, wk: [], tr: [], con: 'icu', pre: [], dispo: 'icu',
     need: { n: [], ok: ['cbc', 'bmp'] },
     vc: { hr: 98, sbp: 158, dbp: 92, spo2: 96, rr: 20 }, exam: 'Tongue and lips swollen, voice thick. No hives, no itch, no wheeze. Takes lisinopril for blood pressure.',
-    why: 'No test helps. This swelling isn’t an allergy (it comes from bradykinin), so epinephrine and antihistamines often fail. Stop the lisinopril, give icatibant, and get ready for a hard airway. ICU.',
-    rx: { meds: ['icatibant'] }, also: ['epiim', 'diphen', 'methylpred', 'famot'], rxn: 'icatibant',
+    why: 'No test helps. This swelling isn’t an allergy (it comes from bradykinin), so epinephrine and antihistamines often fail. Stop the lisinopril and get ready for a hard airway, awake if you can: the airway is the treatment. Icatibant may help, but the trials are mixed. ICU.',
+    also: ['icatibant', 'epiim', 'diphen', 'methylpred', 'famot'], rxn: 'no drug is required: watch and secure the airway',
     ddx: ['Anaphylaxis', 'Peritonsillar abscess', 'Ludwig’s angina'], must: true, dxp: 'Swelling of the lips and tongue from a blood-pressure pill',
     pearl: 'Swelling of the **tongue and lips**, **no hives**, on an **ACE inhibitor** (a "-pril"): bradykinin angioedema.',
     pitfall: 'Epinephrine and steroids often **don’t** work here. Watch the airway: a hoarse voice or drooling means planning an awake fiberoptic intubation early.' },
@@ -5550,8 +5560,8 @@ for (const k of ['storm']) HCG_CASES.add(k);
     find: { ecg: 'Sinus bradycardia, rate 38', lab: 'Na 139, K 4.6, creatinine 1.0, glucose 62', poc: 'Glucose 60' },
     plain: { 'Na 139, K 4.6, creatinine 1.0, glucose 62': 'normal salts, a low sugar', 'Glucose 60': 'blood sugar low', 'Sinus bradycardia, rate 38': 'a very slow but regular heartbeat' },
     vc: { hr: 38, sbp: 72, dbp: 40 }, exam: 'Took a bottle of metoprolol an hour ago. Pale, cold, slow to answer.',
-    why: 'An ECG and a fingerstick (this poisoning drops the sugar). Glucagon, then high-dose insulin with dextrose, and a pressor if the pressure won’t come up. ICU.',
-    rx: { meds: ['glucagon'], pressor: ['norepi', 'pushepi'] }, also: ['atropine', 'calc', 'calcgluc', 'd50', 'insreg', 'insdrip', 'charcoal'], rxn: 'glucagon',
+    why: 'An ECG and a fingerstick (this poisoning drops the sugar: give dextrose). Glucagon, then high-dose insulin with dextrose, and a pressor if the pressure won’t come up. ICU.',
+    rx: { pressor: ['norepi', 'pushepi'] }, req: { meds: [['glucagon'], ['d50']] }, also: ['atropine', 'calc', 'calcgluc', 'insreg', 'insdrip', 'charcoal'], rxn: 'glucagon and dextrose',
     contra: ['metop', 'esmolol', 'labet', 'dilt'], ddx: ['Calcium channel blocker overdose', 'Complete heart block', 'Hypothermia'], must: true, dxp: 'Too much heart-slowing medicine',
     pearl: 'Slow, low and **cold**, with a **low sugar**, after an overdose: a **beta blocker**.',
     pitfall: 'Atropine rarely holds it. **Glucagon** and **high-dose insulin** do; give dextrose with the insulin and check the sugar often.' },
@@ -5642,7 +5652,7 @@ const OC = {
   startOutage, sickEnough, looksSick, classCode, readCode, setCodeVersion, grayDispo, fullCapacity, updatePt, updateWaiting, recheck, vEsi, regQuick, isBoarder, holds, holdNurses, ratioCap, activeResus,
   metrics, staffHours, median, crowdWhy, BOARD_ST, holdLoad, trainPatient, trainConsult, trainOutage, vitalsOf, SCENS,
   lintCases, HCG_CASES, hcgDue, CONTRA_IF, REQ_AGE, NEVER_WRONG, SAME_CLASS_OK, sameClassAlt, signOrders, mdDecide, mdPlay, mdMine, direct, runsBoard, seenLim, rxName, DISPO_NAME, DRUGS, DRUG_CLASS, RXOK, RXREQ, ALSO, BLEED_RISK, contraOf, drugFor, drugsFor, reqLeft, rxOk, ORDER_MENUS, PROC, DDX, MUST, dxPick, dxName, DXQ, NODX, accuracy, litAdd, LIT_STEPS,
-  LESSON_CASE, CONTRA, contraWhy, WORKUP, workupOk, strokeSetup, ageSex, npo, bpOkForLytic, LYTIC_BP, LYTIC_WINDOW, lyticWindowOk, ARREST_NO_TEAM, CODE_Q, CODE_CAUSE, codeSteps, codeRhythm, codeCause, kgOf, lintCode, CODE_AI_Q, codeOdds, codeFill, monthsOf, CODE_WHY, CAUSE_OF, afOnset, CONTRA_WHY, staffGone, CODE_GAP, CODE_BASE, toArrest, harmCheck, inStream, CRASH, needsTx, DX_PLAIN,
+  LESSON_CASE, CONTRA, contraWhy, AIRWAY_CASES, airwayOk, TR_BAD, TR_OK, WORKUP, workupOk, strokeSetup, ageSex, npo, bpOkForLytic, LYTIC_BP, LYTIC_WINDOW, lyticWindowOk, ARREST_NO_TEAM, CODE_Q, CODE_CAUSE, codeSteps, codeRhythm, codeCause, kgOf, lintCode, CODE_AI_Q, codeOdds, codeFill, monthsOf, CODE_WHY, CAUSE_OF, afOnset, CONTRA_WHY, staffGone, CODE_GAP, CODE_BASE, toArrest, harmCheck, inStream, CRASH, needsTx, DX_PLAIN,
   crashNow(id) { const p = pt(id); if (p && !p.crash) crash(p); return p; }, fireEvent(k) { if (EV[k] && EV[k].fire) fireEv(k); }, eventKeys: () => Object.keys(EV), eventReady: k => !!(EV[k] && EV[k].fire && EV[k].w && EV[k].w() > 0),
   trainCard() { if (G.card || !G.train) return false; EV.trainpick.fire(); return true; },
 };

@@ -108,7 +108,7 @@
 - **Exam:** Dry and weak, the belly sore all over. On prednisone for years for lupus; ran out a week ago.
 - **Workup the key requires:** bmp, gluc, cbc. **Allowed, not required:** lact, ua, bcx, cxr, lft, trop, udip, hcg
 - **Results:**
-  - bmp: Na 126, K 5.8, creatinine 1.6, glucose 58
+  - bmp: Na 128, K 4.4, creatinine 1.6, glucose 58
   - gluc: Glucose 56
   - cbc: WBC 9.8, Hgb 12.9, platelets 240
   - lact: Lactate 1.1 (normal)
@@ -120,12 +120,12 @@
   - udip: Negative: no blood, no infection
   - hcg: Not done: male patient
 - **Treatments the key requires:** fluids, meds
-- **Right drugs for meds (any fills the slot):** Hydrocortisone 100 mg IV (hydrocort)
-- **Fine add-ons:** Dexamethasone (dexa), Dextrose (d50), Ondansetron (ondan)
+  - meds: Hydrocortisone 100 mg IV (hydrocort) **and** Dextrose (d50)
+- **Fine add-ons:** Dexamethasone (dexa), Ondansetron (ondan)
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** Adrenal crisis (right) · Septic shock · Gastroenteritis · Diabetic ketoacidosis
 - **Must not miss:** yes
-- **Why (shown after the call):** Low sodium, high potassium and a low sugar in someone off long-term steroids: hydrocortisone 100 mg IV now, saline, and dextrose. Don’t wait for a cortisol level. ICU.
+- **Why (shown after the call):** Low sodium and a low sugar in someone off long-term steroids (stopping steroids spares the potassium; a high potassium points to the adrenal glands themselves failing): hydrocortisone 100 mg IV now, saline, and dextrose for the sugar. Don’t wait for a cortisol level. ICU.
 - **Lesson pearl:** Shock that won’t answer fluids in someone on long-term steroids: adrenal crisis.
 - **Lesson pitfall:** Hydrocortisone first; never wait for a cortisol level. It also replaces the salt hormone, which dexamethasone doesn’t.
 

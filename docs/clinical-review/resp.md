@@ -32,13 +32,12 @@
 - **Results:**
   - cbc: WBC 8.1, Hgb 13.8, platelets 241
   - bmp: Na 139, K 4.1, creatinine 0.9, glucose 104
-- **Treatments the key requires:** meds
-- **Right drugs for meds (any fills the slot):** Icatibant (icatibant)
-- **Fine add-ons:** Epinephrine 0.5 mg IM (epiim), Diphenhydramine (diphen), Methylprednisolone (methylpred), Famotidine (famot)
+- **Treatments the key requires:** none
+- **Fine add-ons:** Icatibant (icatibant), Epinephrine 0.5 mg IM (epiim), Diphenhydramine (diphen), Methylprednisolone (methylpred), Famotidine (famot)
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** ACE inhibitor angioedema (right) · Anaphylaxis · Peritonsillar abscess · Ludwig’s angina
 - **Must not miss:** yes
-- **Why (shown after the call):** No test helps. This swelling isn’t an allergy (it comes from bradykinin), so epinephrine and antihistamines often fail. Stop the lisinopril, give icatibant, and get ready for a hard airway. ICU.
+- **Why (shown after the call):** No test helps. This swelling isn’t an allergy (it comes from bradykinin), so epinephrine and antihistamines often fail. Stop the lisinopril and get ready for a hard airway, awake if you can: the airway is the treatment. Icatibant may help, but the trials are mixed. ICU.
 - **Lesson pearl:** Swelling of the tongue and lips, no hives, on an ACE inhibitor (a "-pril"): bradykinin angioedema.
 - **Lesson pitfall:** Epinephrine and steroids often don’t work here. Watch the airway: a hoarse voice or drooling means planning an awake fiberoptic intubation early.
 

@@ -120,9 +120,9 @@
   - trop: Troponin below the cutoff
   - ECG (written reading; the attending sees only the tracing): Sinus bradycardia, rate 38
 - **Treatments the key requires:** meds, pressor
-- **Right drugs for meds (any fills the slot):** Glucagon (glucagon)
+  - meds: Glucagon (glucagon) **and** Dextrose (d50)
 - **Right drugs for pressor (any fills the slot):** Norepinephrine drip (norepi), Push-dose epinephrine (pushepi)
-- **Fine add-ons:** Atropine (atropine), Calcium chloride (calc), Calcium gluconate (calcgluc), Dextrose (d50), Regular insulin 10 units IV (insreg), Insulin drip (insdrip), Activated charcoal (charcoal)
+- **Fine add-ons:** Atropine (atropine), Calcium chloride (calc), Calcium gluconate (calcgluc), Regular insulin 10 units IV (insreg), Insulin drip (insdrip), Activated charcoal (charcoal)
 - **Harm (scored as a harm, with the reason the player sees):**
   - Metoprolol (metop): it slows the heart further
   - Esmolol drip (esmolol): it slows the heart further
@@ -131,7 +131,7 @@
 - **Disposition:** the ICU. **Consult:** Critical Care
 - **Diagnosis choices shown:** Beta-blocker overdose (right) · Calcium channel blocker overdose · Complete heart block · Hypothermia
 - **Must not miss:** yes
-- **Why (shown after the call):** An ECG and a fingerstick (this poisoning drops the sugar). Glucagon, then high-dose insulin with dextrose, and a pressor if the pressure won’t come up. ICU.
+- **Why (shown after the call):** An ECG and a fingerstick (this poisoning drops the sugar: give dextrose). Glucagon, then high-dose insulin with dextrose, and a pressor if the pressure won’t come up. ICU.
 - **Lesson pearl:** Slow, low and cold, with a low sugar, after an overdose: a beta blocker.
 - **Lesson pitfall:** Atropine rarely holds it. Glucagon and high-dose insulin do; give dextrose with the insulin and check the sugar often.
 

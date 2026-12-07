@@ -433,22 +433,37 @@ select set_config('request.headers', '', false);
 create function public.t_jwt(c jsonb) returns void language sql as $$ select set_config('request.jwt.claims', coalesce(c::text, ''), false); $$;
 reset role;
 insert into codeblack.testers (email, owner) values ('tester@example.com', false), ('owner@example.com', true) on conflict (email) do nothing;
+-- Accounts and the identities Google vouches for (R3.16-01): 1 a tester, 2 the owner, 3 a stranger, 4 a stranger whose account email
+-- claim was changed to a tester's address, 5 a tester's account that also has a password identity.
+insert into auth.identities (user_id, provider, identity_data) values
+  ('00000000-0000-0000-0000-000000000001', 'google', '{"email": "Tester@Example.com"}'),
+  ('00000000-0000-0000-0000-000000000002', 'google', '{"email": "owner@example.com"}'),
+  ('00000000-0000-0000-0000-000000000003', 'google', '{"email": "stranger@example.com"}'),
+  ('00000000-0000-0000-0000-000000000004', 'google', '{"email": "stranger2@example.com"}'),
+  ('00000000-0000-0000-0000-000000000004', 'email', '{"email": "tester@example.com"}'),
+  ('00000000-0000-0000-0000-000000000005', 'email', '{"email": "tester@example.com"}');
 insert into public.cb_gate (id, gate_on, pass_hash) values (1, true, 'x') on conflict (id) do update set gate_on = true;
 set role anon;
 select t_jwt(null);
 select t_ok(public.cb_tester_check() = '{"error": "signed_out"}'::jsonb, 'signed out: the gate says to sign in');
 set role authenticated;
-select t_jwt('{"role": "authenticated", "email": "tester@example.com", "aal": "aal1", "app_metadata": {"provider": "google", "providers": ["google"]}}');
-select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'a tester signed in with Google gets in');
-select t_jwt('{"role": "authenticated", "email": "Tester@Example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
-select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'the email''s case doesn''t matter');
-select t_jwt('{"role": "authenticated", "email": "tester@example.com", "aal": "aal1", "app_metadata": {"provider": "email", "providers": ["email"]}}');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000001", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google", "providers": ["google"]}}');
+select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'a tester signed in with Google gets in (the Google address''s case doesn''t matter)');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000001", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "password", "timestamp": 1}], "app_metadata": {"provider": "google", "providers": ["google", "email"]}}');
+select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'the tester''s own account signed in with a password (Google linked) does not (R3.16-01)');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000001", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "otp", "timestamp": 1}], "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'nor with a magic link');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000005", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "password", "timestamp": 1}], "app_metadata": {"provider": "email", "providers": ["email"]}}');
 select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'the same address signed in another way (email and password) does not');
-select t_jwt('{"role": "authenticated", "email": "stranger@example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000004", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google", "providers": ["google", "email"]}}');
+select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'a stranger''s Google account whose email was changed to a tester''s does not (R3.16-01)');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000003", "email": "stranger@example.com", "aal": "aal1", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google"}}');
 select t_ok(public.cb_tester_check() = '{"error": "not_tester"}'::jsonb, 'a Google account not on the list does not');
-select t_jwt('{"role": "authenticated", "email": "owner@example.com", "aal": "aal1", "app_metadata": {"provider": "google"}}');
+select t_jwt('{"role": "authenticated", "email": "tester@example.com", "aal": "aal1", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google"}}');
+select t_ok(public.cb_tester_check() = '{"error": "signed_out"}'::jsonb, 'a session with no account id is signed out');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000002", "email": "owner@example.com", "aal": "aal1", "amr": [{"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google"}}');
 select t_ok(public.cb_tester_check() = '{"error": "mfa"}'::jsonb, 'the owner''s account needs the authenticator code first');
-select t_jwt('{"role": "authenticated", "email": "owner@example.com", "aal": "aal2", "app_metadata": {"provider": "google"}}');
+select t_jwt('{"role": "authenticated", "sub": "00000000-0000-0000-0000-000000000002", "email": "owner@example.com", "aal": "aal2", "amr": [{"method": "totp", "timestamp": 2}, {"method": "oauth", "timestamp": 1}], "app_metadata": {"provider": "google"}}');
 select t_ok(public.cb_tester_check() = '{"ok": true}'::jsonb, 'and gets in with it (aal2)');
 reset role;
 update public.cb_gate set gate_on = false where id = 1;
