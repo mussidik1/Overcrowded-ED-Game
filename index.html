@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wY8D/nwJZj2N4lP/toQQXCaq9QvEZVUE5Aptc37io8o=' 'sha256-+6ogHWjAzCCNK1ulmcM5GT8eSiT7SsPeochvudAT7Mo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JRjFGX7LIwC9UzxI3RtfDFVs/A+rJyT7EycDT+Zr3fM=' 'sha256-+6ogHWjAzCCNK1ulmcM5GT8eSiT7SsPeochvudAT7Mo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://ecpxhcqvgxizdadwumqt.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1B2230">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5978,8 +5978,8 @@ const EV = {
   emtala: {   // v0.51: EMTALA. Once a week shift, someone asks to move a patient for payment before their screening exam
     fire() {
       const p = emtalaPick(); if (!p) return;
-      p.pay = 'self';   // R1.16-04: the card says they have no insurance, so they don't (the payer is hidden until the exam: nothing the player saw changes)
-      setCard('emtala', 'Before the exam', 'House supervisor', `Registration says **${p.name}** (${p.cc.toLowerCase()}) has **no insurance**. They haven't had their screening exam. Finance asks: send them to County?`,
+      p.pay = 'self';   // R1.16-04, R5.16-14: the patient volunteered it (registration may not ask before the exam), so they have none (the payer is hidden until the exam: nothing the player saw changes)
+      setCard('emtala', 'Before the exam', 'House supervisor', `**${p.name}** (${p.cc.toLowerCase()}) told registration, unasked, that they have **no insurance**. They haven't had their screening exam. Finance asks: send them to County?`,
         rot([{ k: 'screen', label: 'Screen and stabilize here first' }, { k: 'deposit', label: 'Ask for a deposit before the exam' }, { k: 'send', label: 'Send them to County now' }], (seedOf(G.seed, 7778) >>> 0) % 3), { pid: p.id });   // the right answer isn't always first
     },
     pick(k, ctx) {

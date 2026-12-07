@@ -51,7 +51,7 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R5.16-11 first shift too hard | **Fixed.** The first shift (Try a five-minute shift) has no call-out and at most 3 held patients; the coverage card explains 1:6, agency and mandate. rules29, depth_test. |
 | R5.16-12 neglect barely touches Legal | **Fixed.** In the one-mode game an arrest nobody runs adds legal risk (15 roomed, 10 unroomed). rules29. |
 | R5.16-13 directed patient waits all shift | **Fixed** (the reminder): a directed patient waiting 30 game minutes for orders gets one alert. The provider doesn't take over. |
-| R5.16-14 EMTALA content | Open (R6 to rule). |
+| R5.16-14 EMTALA content | **Partly fixed:** the patient volunteers that they have no insurance (registration doesn't announce it before the exam). Whether the rule is overstated is for the owner's clinical review. |
 | R6.16-02 to R6.16-05 | **Fixed** (angioedema key, adrenal potassium, dextrose required, cooling and warming). rules28. |
 
 Lows and Nitpicks: open unless named here. Fixed with the release: package-lock version (R2.16-17), PAST_V comment (R2.16-18), README credits name Rubik (R2.16-20).
