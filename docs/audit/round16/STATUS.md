@@ -24,8 +24,8 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R1.16-02 no WebGL leaves the flat floor | **Fixed.** `D3.failed` set; floor_test serves the build with WebGL stubbed out. |
 | R1.16-03 Payer can't end the week | **Fixed.** `weekRecord` uses `E.shapeKeys(S)`. |
 | R1.16-04 EMTALA card's patient insured | **Fixed.** Their payer becomes self-pay when the card fires. rules26. |
-| R1.16-05 payer follows the arrival counter | Open. |
-| R1.16-06 golden doesn't cover one mode | Open. |
+| R1.16-05 payer follows the arrival counter | **Fixed.** Keyed on the patient's stream key; a return visit keeps its payer. |
+| R1.16-06 golden doesn't cover one mode | **Fixed.** Golden plays three one-mode shifts (one a week shift with cards), two stream checks with the payer, and a week save with the EMTALA card open. |
 | R1.16-07 old labels in the one-mode game | **Fixed.** Resume keeps the Orientation part; How to play outside a shift is the one-mode help; Share, replace prompt, verdict. |
 | R2.16-01 gate privacy before sign-in | **Fixed.** `gatePriv()` on the gate card and in About; stale password line gone. gate_test. |
 | R2.16-02 no gate runbook | **Fixed.** supabase/README.md, "The gate: Google sign-in"; CLAUDE.md Backend. |
@@ -38,10 +38,10 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R4.16-03 keyboard focus on hidden rooms (from High) | **Fixed.** A focused room is ringed and brought into view; the canvas has a role and name. cam3d_test. |
 | R4.16-04 HUD doesn't show the week's sides (from High) | **Fixed.** The Clinical pill is the shape's side; a Payer pill on week shifts. |
 | R4.16-05 badges shake with reduced motion | **Fixed.** |
-| R4.16-06 card pick one tap, before the result | Open. |
-| R4.16-07 new lessons' words | Open. |
+| R4.16-06 card pick one tap, before the result | **Fixed.** A tap selects (`aria-pressed`, can be changed); Next shift confirms. week_test. |
+| R4.16-07 new lessons' words | **Fixed.** Every case lesson says the condition in plain words and shows its vitals; "no test first: the exam decides"; Words adds the nine missing conditions, sickle cell, goiter, trachea, decompress, chest tube. |
 | R4.16-08 "bed in 16666664h58" | **Fixed.** "no bed yet". |
-| R4.16-09 gate card | Privacy part fixed (R2.16-01); the dead end and button look open. |
+| R4.16-09 gate card | **Fixed.** Privacy (R2.16-01); "not on the list" says ask the person who invited you; the message sits above its button; secondary buttons have a white border; the kicker is #FF7A8A. gate_test. |
 | R5.16-05 Payer exempt from collapse | **Fixed** with R1.16-03. |
 | R5.16-06 to R5.16-13 | Open (design; behind the gate). |
 | R5.16-14 EMTALA content | Open (R6 to rule). |

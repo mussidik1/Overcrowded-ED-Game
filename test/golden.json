@@ -260,6 +260,66 @@
    "lit": 57,
    "acc": 72,
    "stateHash": "76e37dfd"
+  },
+  "solo/rush/none": {
+   "arrivals": 28,
+   "arrivalsHash": "eb3a39cc",
+   "seen": 27,
+   "dc": 6,
+   "adm": 5,
+   "proc": 3,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 23,
+   "care": 500,
+   "wait": 21,
+   "stars": 2,
+   "fail": null,
+   "lit": 16,
+   "acc": 63,
+   "stateHash": "9cdeef1f"
+  },
+  "solo/med/none": {
+   "arrivals": 105,
+   "arrivalsHash": "86d3f4b7",
+   "seen": 105,
+   "dc": 53,
+   "adm": 28,
+   "proc": 15,
+   "tx": 0,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 6,
+   "care": 2860,
+   "wait": 17,
+   "stars": 1,
+   "fail": null,
+   "lit": 57,
+   "acc": 70,
+   "stateHash": "73172aab"
+  },
+  "solo/w8/none": {
+   "arrivals": 74,
+   "arrivalsHash": "dbff55b6",
+   "seen": 74,
+   "dc": 32,
+   "adm": 25,
+   "proc": 7,
+   "tx": 1,
+   "lwbs": 0,
+   "ama": 0,
+   "expired": 0,
+   "left": 15,
+   "care": 1811,
+   "wait": 21,
+   "stars": 2,
+   "fail": null,
+   "lit": 25,
+   "acc": 80,
+   "stateHash": "ff087924"
   }
  },
  "streams": {
@@ -283,6 +343,20 @@
    "sameFacts": true,
    "hash": "68c9fbb9",
    "walkHash": "d3139c3e"
+  },
+  "solo/med": {
+   "sameEarlyArrivals": true,
+   "sameWalkIns": true,
+   "sameFacts": true,
+   "hash": "68c9fbb9",
+   "walkHash": "bd5cbb0e"
+  },
+  "solo/w8b": {
+   "sameEarlyArrivals": true,
+   "sameWalkIns": true,
+   "sameFacts": true,
+   "hash": "f13c116a",
+   "walkHash": "640c8b22"
   }
  },
  "codes": [
@@ -512,6 +586,11 @@
   "attending": 4,
   "midCode": {
    "card": true,
+   "identical": true
+  },
+  "week": {
+   "emtala": true,
+   "cards": "travel,quiet",
    "identical": true
   }
  },

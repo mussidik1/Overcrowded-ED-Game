@@ -70,7 +70,7 @@ with sync_playwright() as pw:
 
     J("localStorage.removeItem('oc-auth'); localStorage.removeItem('oc-gate-ok'); sessionStorage.setItem('oc-pkce', 'v')")
     page.goto('https://edcodeblack.com/?code=stranger'); page.wait_for_timeout(1200)
-    ok(page.is_visible('#gate') and 'isn’t on the tester list' in page.inner_text('#gate') and 'stranger@example.com' in page.inner_text('#gate'), 'a Google account not on the list is told so, by email')
+    ok(page.is_visible('#gate') and 'isn’t on the tester list' in page.inner_text('#gate') and 'stranger@example.com' in page.inner_text('#gate') and 'person who invited you' in page.inner_text('#gate'), 'a Google account not on the list is told so, by email, with a next step')
     page.click('#gateOut'); page.wait_for_timeout(500)
     ok(page.is_visible('#gateG') and J("localStorage.getItem('oc-auth')") is None, 'Use another account signs out and offers Google again')
 

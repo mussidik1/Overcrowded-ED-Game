@@ -19,7 +19,7 @@
 - **Must not miss:** yes
 - **Why (shown after the call):** The exam makes the call: don’t wait for an X-ray. Let the air out now (a needle, or a finger through the chest wall), then a chest tube. Trauma Surgery admits.
 - **Lesson pearl:** Low pressure, low oxygen, no breath sounds on one side and bulging neck veins after chest trauma: tension pneumothorax.
-- **Lesson pitfall:** Don’t wait for the X-ray. Decompress first (a needle at the 4th or 5th space in the side of the chest, or the 2nd space at mid-collarbone), then a chest tube.
+- **Lesson pitfall:** Don’t wait for the X-ray. Decompress first: let the air out with a needle between the ribs (the 4th or 5th gap between ribs in the side of the chest, or the 2nd gap below the middle of the collarbone), then a chest tube.
 
 | Review | |
 |---|---|
