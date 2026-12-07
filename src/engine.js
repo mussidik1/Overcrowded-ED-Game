@@ -4492,6 +4492,7 @@ const EV = {
   emtala: {   // v0.51: EMTALA. Once a week shift, someone asks to move a patient for payment before their screening exam
     fire() {
       const p = emtalaPick(); if (!p) return;
+      p.pay = 'self';   // R1.16-04: the card says they have no insurance, so they don't (the payer is hidden until the exam: nothing the player saw changes)
       setCard('emtala', 'Before the exam', 'House supervisor', `Registration says **${p.name}** (${p.cc.toLowerCase()}) has **no insurance**. They haven't had their screening exam. Finance asks: send them to County?`,
         rot([{ k: 'screen', label: 'Screen and stabilize here first' }, { k: 'deposit', label: 'Ask for a deposit before the exam' }, { k: 'send', label: 'Send them to County now' }], (seedOf(G.seed, 7778) >>> 0) % 3), { pid: p.id });   // the right answer isn't always first
     },

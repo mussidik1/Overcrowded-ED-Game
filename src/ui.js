@@ -1782,10 +1782,12 @@ function legendHTML(md) {
 const WORDS_BTN = '<p class="wlink"><button type="button" data-act="words">New to the ED? What the words mean</button></p>';
 const shiftSpan = () => { const G = g(); return `07:00 to ${U.scene === 'game' && G && !G.train ? E.clock(G.shift) : '19:00'}`; };
 function helpHTML() {
-  if ((U.scene === 'game' && MD()) || (U.scene !== 'game' && U.mode === 'md')) return helpMD();
+  if (U.scene === 'game' && MD()) return helpMD();   // R1.16-07: outside a shift, How to play is the one-mode game's
   const fp = U.view === 'map';
   return head('How to run the ED', `You run the whole department, ${shiftSpan()}, and direct the care of the patients you choose.`) + WORDS_BTN + (fp ? legendHTML(false) : '') + `<ol class="help">
 <li><b>Direct their care.</b> Before the exam, tap a patient, then <b>Direct their care</b>. You write the orders, sign the ECGs, name the diagnosis and decide where they go. Providers run the rest.</li>
+<li><b>ECGs.</b> Every ECG in the department needs your signature within <b>10 minutes</b>: <b>STEMI</b>, <b>No STEMI</b>, or <b>Repeat ECG on Arrival</b> for one an ambulance sends ahead. Whether you read it right shows on the <b>shift summary</b>.</li>
+<li><b>The grade.</b> A shape with five sides: Patients, Clinical, Flow, Staff and Legal (100 minus the <b>highest</b> your legal risk gets). The stars come from its <b>average</b>, which weighs a weak side more, capped by how many patients you directed.</li>
 <li><b>Intake.</b> Tap a registrar or triage nurse ${fp ? (U.rails ? 'on the left' : 'at the bottom left') : 'in the intake row'}, then a patient. ESI 1 or 2 can get a bed first; register them later. Ambulance crews wait on the wall until a nurse takes report.</li>
 <li><b>Waiting room.</b> Recheck long waits, and walk the room so people don’t leave.</li>
 <li><b>Beds.</b> Tap a patient, then a green room. ESI 1 goes to Resus; Fast Track (from 09:00) takes ESI 4 and 5. Isolation: 8 and 16. Safe rooms: 19 and 20.</li>
@@ -3152,7 +3154,7 @@ const ACT = {
   },
   shareResult: () => {
     const d = lastReport(); if (!d) return; const R = d.R, L = E.LEVELS[R.level];
-    const t = `ED: Code Black${R.code ? ' · class ' + R.code : ''} · ${R.mode === 'md' ? 'Attending' : 'Charge nurse'}, ${L.name}${R.scen && R.scen !== 'none' ? ', ' + E.SCENS[R.scen].name : ''} · ${R.mode === 'md' && R.own ? `clinical ${R.own.clinical}%, diagnoses ${R.own.dx == null ? '—' : R.own.dx + '%'}, radio ${R.own.radio == null ? '—' : R.own.radio + '%'}, legal ${R.own.legal}%` : R.sc ? `patients ${R.sc.patients == null ? '—' : R.sc.patients + '%'}, clinical ${R.sc.clinical}%, admin ${R.sc.admin}%, staff ${R.sc.staff}%` : R.care + ' points'} ${'★'.repeat(R.stars)}${'☆'.repeat(3 - R.stars)}${R.realSec ? ' · ' + realTxt(R) : ''}`;
+    const t = `ED: Code Black${R.code ? ' · class ' + R.code : ''} · ${R.solo ? 'The whole ED' : R.mode === 'md' ? 'Attending' : 'Charge nurse'}, ${L.name}${R.scen && R.scen !== 'none' ? ', ' + E.SCENS[R.scen].name : ''} · ${R.mode === 'md' && R.own && !R.solo ? `clinical ${R.own.clinical}%, diagnoses ${R.own.dx == null ? '—' : R.own.dx + '%'}, radio ${R.own.radio == null ? '—' : R.own.radio + '%'}, legal ${R.own.legal}%` : R.sc ? `patients ${R.sc.patients == null ? '—' : R.sc.patients + '%'}, clinical ${R.sc.clinical}%, admin ${R.sc.admin}%, staff ${R.sc.staff}%` : R.care + ' points'} ${'★'.repeat(R.stars)}${'☆'.repeat(3 - R.stars)}${R.realSec ? ' · ' + realTxt(R) : ''}`;
     if (navigator.share) navigator.share({ title: 'Code Black shift summary', text: t }).catch(() => {}); else copyText(t).then(ok => { res(ok ? { ok: true, msg: 'Copied your result' } : { ok: false, why: t }, true); render(); });
   },
   legend: () => { U.sheet = U.sheet && U.sheet.type === 'legend' ? null : { type: 'legend' }; },
@@ -3342,7 +3344,7 @@ function staleClassHTML() {
 function resumeSave() {
   const d = readSave(); if (!d) { toast('No saved shift on this device', 'bad'); return; }
   try {
-    backTrap(); E.load(d.G); U.lvl = d.lvl; U.mode = d.G.mode || 'rn'; U.scene = 'game'; U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = weekLv(d.G.level) ? 0.5 : 1; U.msgs = []; U.msgNew = 0;
+    backTrap(); E.load(d.G); U.lvl = d.lvl; if (!d.G.solo) U.mode = d.G.mode || 'rn'; U.scene = 'game';   /* R1.16-07: U.mode is the Orientation part; a one-mode save leaves it alone */ U.sel = null; U.sheet = null; U.modal = null; U.paused = true; U.speed = weekLv(d.G.level) ? 0.5 : 1; U.msgs = []; U.msgNew = 0;
     $('#title').hidden = true; $('#report').hidden = true;
     render();
   } catch (e) {   // a save that loads but can't be drawn: drop it rather than fail again on every Resume
@@ -3433,7 +3435,7 @@ const backTrap = () => { try { if (!(history.state && history.state.cb)) history
 // QA6-4: a new shift replaces the saved one only after the player says so
 function replaceHTML() {
   const d = U.replaceAsk && readSave(); if (!d) return '';
-  return `<div class="t-note" role="alertdialog" aria-labelledby="rpQ"><p id="rpQ">Starting a new shift replaces your saved one (${esc(d.G.mode === 'md' ? 'Attending' : 'Charge nurse')}, ${esc((E.LEVELS[d.G.level] || {}).name || '')}, paused at ${esc(E.clock(d.G.t))}).</p><button type="button" data-act="replaceNo">Keep my shift</button> <button type="button" data-act="replaceGo">Start the new one</button></div>`;
+  return `<div class="t-note" role="alertdialog" aria-labelledby="rpQ"><p id="rpQ">Starting a new shift replaces your saved one (${esc(d.G.solo ? 'Full shift' : d.G.mode === 'md' ? 'Attending' : 'Charge nurse')}, ${esc((E.LEVELS[d.G.level] || {}).name || '')}, paused at ${esc(E.clock(d.G.t))}).</p><button type="button" data-act="replaceNo">Keep my shift</button> <button type="button" data-act="replaceGo">Start the new one</button></div>`;
 }
 /* ---------- v0.49: the week (roguelite step 1b) ----------
    Three short shifts in a row: Monday (8 hours), Wednesday (8 hours, busy), Friday (the hell shift: 8 hours and one disaster). The week
@@ -3529,8 +3531,9 @@ const verdictOf = R => {   // the stars are the owner's scoring; the words mustn
     const go = [m.dxWrong ? '<b>Diagnoses to review</b>, above' : '', (m.contra || m.unneeded || m.untreated) ? '<b>Orders to review</b>, below' : '', m.dispoWrong ? `your ${m.dispoWrong === 1 ? 'wrong disposition' : `${m.dispoWrong} wrong dispositions`}` : ''].filter(Boolean);
     if (go.length) return `Three stars. Now read ${go.length > 1 ? go.slice(0, -1).join(', ') + ' and ' + go[go.length - 1] : go[0]}.`;
   }
-  return (R.mode === 'md' ? VERDICT_MD : VERDICT)[R.stars];
+  return (R.solo ? VERDICT_ED : R.mode === 'md' ? VERDICT_MD : VERDICT)[R.stars];
 };
+const VERDICT_ED = ['Rough one. Read the worst moments below, then try again.', 'You kept the doors open. Tomorrow will be better.', 'Solid shift. The night crew owes you.', 'Shift of the year. Somebody frame this board.'];   // R1.16-07: the one-mode game
 const VERDICT_MD = ['Rough one. Read the worst moments below, then try again.', 'Some good calls, and some to review below. Tomorrow will be better.', 'Solid shift. Your calls held up.', 'Attending of the year. The residents want to copy your orders.'];   // graded on the attending's own calls (Phase 6)
 const VERDICT = ['Rough one. Read the worst moments below, then try again.', 'You kept the doors open. Tomorrow will be better.', 'Solid shift. The night charge owes you.', 'Charge nurse of the year. Somebody frame this board.'];
 // The last summary, kept in storage so a reload brings it back. U.lastRep holds it too, so Send works when storage is full or blocked.

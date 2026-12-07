@@ -24,6 +24,7 @@ const run = (min, fn) => { for (let i = 0; i < min * 10; i++) { if (fn && fn()) 
   while (!(OC.G.card && OC.G.card.eid === 'emtala') && n++ < 6000) { OC.step(0.1); if (OC.G.card && OC.G.card.eid !== 'emtala') OC.chooseCard(OC.G.card.choices[0].k); }
   const C = OC.G.card; assert(C && C.eid === 'emtala', 'the EMTALA card comes once in a week shift');
   if (C) { const pid = C.ctx.pid; assert(OC.pt(pid).ev !== 'done' && C.choices.length === 3, 'it asks about a patient not yet examined, with three answers');
+    assert(OC.pt(pid).pay === 'self', 'the patient the card calls uninsured is uninsured (R1.16-04)');
     const lit = OC.G.lit || 0; OC.chooseCard('send'); assert(OC.G.stats.pay.emtala === 1 && (OC.G.lit || 0) > lit && OC.pt(pid).loc === 'gone', 'Send them away: an EMTALA violation, legal risk, and the patient is gone');
     assert(OC.payScore() <= 60, `and the Payer side falls hard (${OC.payScore()})`); } }
 { OC.newGame('w8', 4605, { solo: true }); let n = 0;
