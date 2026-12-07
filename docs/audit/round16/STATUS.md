@@ -30,7 +30,7 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R2.16-01 gate privacy before sign-in | **Fixed.** `gatePriv()` on the gate card and in About; stale password line gone. gate_test. |
 | R2.16-02 no gate runbook | **Fixed.** supabase/README.md, "The gate: Google sign-in"; CLAUDE.md Backend. |
 | R2.16-03 release check blind to the gate | **Fixed.** db_live.js: `cb_tester_check` signed out, Google on while the gate is on, `testers` private. Runs in CI only (this container can't reach supabase.co). |
-| R2.16-04 WebKit red on main | Open. |
+| R2.16-04 WebKit red on main | **Fixed.** Squeezed HUD pills widened the page to 393 px at 390; tap_test now checks against the phone's width, so Chromium catches it. |
 | R2.16-05 SMOKE.md out of date | **Fixed.** One-mode sections, SEEN_SOLO numbers, the shape. |
 | R2.16-06 README two-role text | **Fixed.** One "How a shift works" with the board, the doctor's calls, the grade, the week. |
 | R2.16-07 release record stops at v0.39 | **Fixed** by labelling spec/RELEASE.md and spec/STATUS.md historical. |
@@ -54,7 +54,20 @@ Counts: 0 Critical. 9 High reported; the verifier confirmed 7 and moved R4.16-03
 | R5.16-14 EMTALA content | **Partly fixed:** the patient volunteers that they have no insurance (registration doesn't announce it before the exam). Whether the rule is overstated is for the owner's clinical review. |
 | R6.16-02 to R6.16-05 | **Fixed** (angioedema key, adrenal potassium, dextrose required, cooling and warming). rules28. |
 
-Lows and Nitpicks: open unless named here. Fixed with the release: package-lock version (R2.16-17), PAST_V comment (R2.16-18), README credits name Rubik (R2.16-20).
+Lows and Nitpicks: open unless named here. Fixed with the release: package-lock version (R2.16-17), PAST_V comment (R2.16-18), README credits name Rubik (R2.16-20). Fixed in the cleanup:
+- R1.16-12, R3.16-07: a damaged stored week is clamped (stars 0 to 3, avg a number, unknown levels dropped); prototype keys are never cards; the summary's legal peak and ECG log are checked. week_test, rules29.
+- R2.16-08: the contract file lists `cb_tester_check`; gate_test checks its stub against it; db:test reaches all six functions' errors.
+- R2.16-11: lint bans `Math.random` in the engine and covers the `.mjs` tools.
+- R3.16-03: the service worker keeps a navigation under `./`, never `/?code=…`.
+- R3.16-05: a server "not on the list" or "signed out" withdraws the offline pass.
+- R3.16-09: the audio context is suspended after 3 seconds with nothing to play.
+- R3.16-10: sign-in asks Google to pick an account (`prompt=select_account`).
+- R3.16-15: keyboard shortcuts run inside the crash guard.
+- R4.16-11: the summary names "The Box (medical direction)", not "boxn".
+- R4.16-14: the week screen's day rows no longer look like buttons.
+- R6.16-06: a temperature under 96.8 °F is flagged and shown in the vitals text. rules29.
+- R6.16-12: the acute chest syndrome count says "(usual 8.5)".
+- R6.16-13: the thyroid storm harm reason doesn't name the organ; rules28 forbids it.
 
 ## For the owner
 

@@ -526,7 +526,7 @@ body.mapmode .top { display: flex; flex-wrap: wrap; align-items: stretch; backgr
 body.mapmode .hud { flex: 1 1 500px; display: flex; align-items: center; gap: 10px; min-width: 0; padding: calc(5px + env(safe-area-inset-top)) 6px 6px max(10px, env(safe-area-inset-left)); }
 body.mapmode .hud-top { flex: none; gap: 8px; }
 body.mapmode .clock { margin-left: 0; font-size: 24px; }
-body.mapmode .pills { flex: 1; display: flex; gap: 5px; min-width: 0; padding: 0; }
+body.mapmode .pills { flex: 1; display: flex; gap: 5px; min-width: 0; padding: 0; overflow: hidden; }   /* R2.16-04: squeezed pills (portrait, behind the menu) never widen the page */
 body.mapmode .pill { flex: 1 1 0; flex-direction: row; align-items: center; gap: 6px; min-height: 44px; padding: 6px 9px; }
 body.mapmode .pill b { font-size: 17px; }
 body.mapmode.msgon:not(.msgover) .pill { flex: 0 0 auto; justify-content: center; }   /* a message is up: the scores are five numbers on the left, and it takes the rest */
@@ -1334,7 +1334,7 @@ input, select, textarea, .pill, .clock, [data-cd], .esi, .zc, .chip, .tag, .ob {
 .week-days li b { font-size: 13px; } .week-days li span { font-size: 14px; color: var(--ink-2); }
 .week-days li.done { border-color: var(--good); } .week-days li.next { border-color: var(--accent); background: #EEF3FC; }
 .weekbox .big { width: 100%; margin-top: 4px; }
-.lvl.week-day { cursor: default; }
+.lvl.week-day { cursor: default; border-color: transparent; border-bottom-width: 1.5px; box-shadow: none; background: transparent; }   /* R4.16-14: a list, not buttons */
 /* v0.50: the week's cards */
 .week-pick-h { margin: 8px 0 2px; font: 700 15px var(--ui); }
 .week-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 6px 0; }

@@ -139,7 +139,7 @@ function ensureAudio() {
   if (!U.sound) return;
   try {
     if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); }
-    if (audio && audio.state === 'suspended') audio.resume();
+    if (audio && audio.state === 'suspended') { audio.resume(); audioQuiet = 0; }
   } catch (e) { audio = null; }
 }
 /* v0.45 (UI pass step 5): every sound goes through one bus with a limiter, so many at once never clip. A note is two
@@ -195,6 +195,17 @@ function roomTone(on) {
     const want = on && U.sound ? 0.05 : 0;
     if (Math.abs(ROOMTONE.gain.value - want) > 0.001) ROOMTONE.gain.setTargetAtTime(want, audio.currentTime, 0.4);
   } catch (e) { ROOMTONE = null; }
+}
+/* R3.16-09: with nothing to play (sound off, paused, a menu, a hidden tab) for 3 seconds, the audio context is suspended so the
+   looping room tone stops costing battery. A tap resumes it (ensureAudio), and so does going back to a running shift. */
+let audioQuiet = 0;
+function audioIdle(now) {
+  if (!audio) return;
+  const want = U.sound && U.scene === 'game' && !isPaused() && !document.hidden;
+  try {
+    if (want) { audioQuiet = 0; if (audio.state === 'suspended') audio.resume(); }
+    else { if (!audioQuiet) audioQuiet = now; if (now - audioQuiet > 3000 && audio.state === 'running') audio.suspend(); }
+  } catch (e) { /* audio is a nicety */ }
 }
 /* A monitor beeping somewhere, faster and sharper when a code is running. Quiet on purpose. */
 let ambT = 0, pageT = 0;
@@ -3465,15 +3476,18 @@ const dayNum = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) 
 const mixSeed = (a, b) => { let h = (a | 0) ^ Math.imul(b + 1, 0x9E3779B1); h = Math.imul(h ^ (h >>> 16), 0x85EBCA6B); h = Math.imul(h ^ (h >>> 13), 0xC2B2AE35); return ((h ^ (h >>> 16)) >>> 0) % 2147483647; };
 function runGet() {
   try { const r = JSON.parse(store('oc-run') || 'null');
-    if (r && r.v === 1 && Number.isFinite(r.seed) && Number.isInteger(r.i) && r.i >= 0 && r.i <= E.WEEK.length + 1 && Array.isArray(r.res) && r.res.length <= E.WEEK.length + 1) return r;
+    if (r && r.v === 1 && Number.isFinite(r.seed) && Number.isInteger(r.i) && r.i >= 0 && r.i <= E.WEEK.length + 1 && Array.isArray(r.res) && r.res.length <= E.WEEK.length + 1) {
+      r.res = r.res.filter(x => x && typeof x === 'object' && own(E.LEVELS, x.lvl)).map(x => ({ lvl: x.lvl, avg: Math.max(0, Math.min(100, Number(x.avg) | 0)), stars: Math.max(0, Math.min(3, Number(x.stars) | 0)), shape: x.shape && typeof x.shape === 'object' ? x.shape : {} }));   // R1.16-12, R3.16-07: a damaged store can't break the week screen
+      return r; }
   } catch (e) { /* a broken run starts again */ }
   return null;
 }
 const runSet = r => store('oc-run', r ? JSON.stringify(r) : null);
 const runLevels = r => (r && r.dbl ? E.WEEK.concat(E.WEEK_X) : E.WEEK);
 const runNext = r => (r && !r.end && r.i < runLevels(r).length ? runLevels(r)[r.i] : null);
-const runCards = r => (r && Array.isArray(r.cards) ? r.cards.filter(k => E.CARDS[k]) : []);
-const runPool = r => (r && Array.isArray(r.pool) ? r.pool : null);   // a week started before v0.52 draws from every card
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const runCards = r => (r && Array.isArray(r.cards) ? r.cards.filter(k => own(E.CARDS, k)) : []);
+const runPool = r => (r && Array.isArray(r.pool) ? r.pool.filter(k => own(E.CARDS, k)) : null);   // a week started before v0.52 draws from every card
 const runDepth = r => (r && (r.depth === 'story' || r.depth === 'clinician') ? r.depth : 'standard');
 const cardDue = r => !!(runNext(r) && r.i > 0 && r.pick !== r.i);   // v0.50: a card to pick before every shift after the first
 function weekStart() {
@@ -3600,7 +3614,7 @@ function recapHTML(R) {
 }
 function reportHTML(R, ledger, at) {
   const L = E.LEVELS[R.level], led = ledger || g().ledger;
-  const LED = { ecg: 'ECGs you signed', dx: 'Diagnoses you called', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
+  const LED = { ecg: 'ECGs you signed', dx: 'Diagnoses you called', md: 'Patients you saw', orders: 'Orders', harm: 'Unsafe orders, complications and untreated patients', dispo: 'Disposition calls', flow: 'Patients moved', goals: 'Alert time goals', box: 'The Box', boxn: 'The Box (medical direction)', consult: 'Consults', lwbs: 'Left without being seen', ama: 'Left against advice', returns: '72-hour returns', wall: 'Wall time', ratio: 'Over-ratio nursing', uncovered: 'Uncovered patients', safety: 'Safety events', hall: 'Hallway beds', sitter: 'Missing sitters', waiting: 'Waiting-room crashes', admin: 'Administration <small>goals executives set, and requests you refused</small>', staffing: 'Staffing costs', divert: 'Divert', blood: 'Bleeding and blood', transfer: 'Transfers', gray: 'Gray-zone calls', chair: 'Admitted patients in chairs', experience: 'Complaints' };
   const rows = Object.entries(led).filter(([, v]) => Math.abs(v) >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${LED[k] || k}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v > 0 ? '+' : ''}${Math.round(v)}</td></tr>`).join('');
   const t = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
   return `<div class="card rep"><h2>${R.fail === 'fired' ? 'Your group let you go' : R.fail ? 'The staff walked out' : R.mode === 'md' && !R.solo ? 'Attending shift summary' : 'Shift summary'}</h2>${U.week && U.scene === 'report' && R.level && E.LEVELS[R.level] && E.LEVELS[R.level].week ? weekBoxHTML(U.week) : ''}${U.recap && U.scene === 'report' ? recapHTML(R) : ''}${scoreCardsHTML(R, led, LED)}${U.career ? `<p class="rank-gain">${U.career.up ? `<b>Promoted: ${esc(U.career.rank.name)}.</b> ` : ''}${U.career.story ? 'Story shifts earn no rank points.' : U.career.idle ? `No rank points: ${R.mode === 'md' ? 'you saw no patients' : 'no patient left through your work'}.` : `+${U.career.gain} rank point${U.career.gain === 1 ? '' : 's'}.`} Rank: <b>${esc(U.career.rank.name)}</b>${U.career.rank.next ? `, ${U.career.rank.need} to ${esc(U.career.rank.next)}` : ''}.${U.career.unlock ? ` New card for your weeks: <b>${esc(E.CARDS[U.career.unlock].name)}</b>.` : ''}</p>` : ''}${litHTML(R)}<p class="verdict">${R.fail === 'fired' ? 'Legal risk reached 75%, and the group ended your contract mid-shift. "What raised your legal risk", above, lists every reason.' : R.fail ? 'Staff satisfaction hit bottom and your nurses went home. Breaks, backup, and fewer mandates keep people around.' : (R.expired ? `${R.expired} patient${R.expired === 1 ? '' : 's'} died in the department. ${R.stars >= 2 && !(R.mode === 'md' && R.md && (!R.md.seen || R.md.died || R.md.arrestLeft || R.md.codeLost || R.md.handed || R.md.codeLate || R.md.dxWrong || R.md.dispoWrong || R.md.contra || R.md.unneeded || R.md.untreated)) ? 'The numbers were good; read the worst moments below.' : verdictOf(R)}` : verdictOf(R))} ${esc(L.name)}${R.scen && R.scen !== 'none' ? `, ${esc(E.SCENS[R.scen].name)} scenario` : ''}${R.mode === 'md' ? `, ${esc(E.PACKS[R.pack].name)} medical direction` : ''}.</p>
@@ -3677,14 +3691,14 @@ function scoreCardsHTML(R, led, LED) {
     const sn = R.seenCap ? `<p class="hint pace"><b>Patients whose care you directed:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';
     const side = { patients: `<small>${R.lwbs ? `${R.lwbs} left without being seen` : 'How they felt about the visit'}</small>`, clinical: S.clinical == null ? '' : `<small>${sub}</small>${why('clinical', true, S.clinical)}`,
       payer: R.pay ? `<small>${R.pay.harm ? `${R.pay.harm} sent home without social work` : 'No unsafe discharges'}${R.pay.emtala ? ' · <b>EMTALA violation</b>' : ''}${R.pay.audit ? ' · equity audit flagged' : ''}</small>` : '',
-      flow: why('admin', false, S.flow), staff: `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`, legal: `<small>Legal risk peaked at ${R.litPeak != null ? R.litPeak : R.lit}%</small>` };
+      flow: why('admin', false, S.flow), staff: `<small>${R.fail === 'walkout' ? 'They walked out' : 'Average morale'}</small>`, legal: `<small>Legal risk peaked at ${(R.litPeak != null ? R.litPeak : R.lit) | 0}%</small>` };
     return shift.replace(/from the average of your own scores below \((\d+)\)/, 'from the shape below ($1)') + sn + shapeSVG(S, R.prevShape, R.avg | 0)
       + `<div class="scards">${E.shapeKeys(S).map(k => card(E.SHAPE_NAME[k], S[k], side[k])).join('')}</div>` + payRepHTML(R.pay);
   }
   if (R.mode === 'md' && R.own) {   // Phase 6 (R5-03): the attending's stars come from the attending's own four; the department's are context
     const o = R.own, B = R.boxC || {};
     const sn = R.seenCap ? `<p class="hint pace"><b>${R.solo ? 'Patients whose care you directed' : 'Patients you saw'}:</b> ${R.seenCap.n | 0}. ★★★ needs ${R.seenCap.lim[0] | 0}, ★★ ${R.seenCap.lim[1] | 0}, ★ ${R.seenCap.lim[2] | 0}. Seeing patients is the job: the shift’s stars can’t beat the work.</p>` : '';   // round 13: the workload cap
-    return shift + sn + `<div class="scards">${card('Clinical', o.clinical, o.clinical == null ? '' : `<small>Your orders, ECGs and dispositions</small>${why('clinical', true, o.clinical)}`)}${card('Diagnoses', o.dx, o.dx == null ? '' : `<small>${R.dxRight} of ${R.dxRight + R.dxWrong} right</small>`)}${card('Radio calls', o.radio, o.radio == null ? '' : `<small>${B.right || 0} of ${(B.right || 0) + (B.wrong || 0) + (B.miss || 0)} right</small>`)}${card('Legal', o.legal, `<small>Legal risk peaked at ${R.litPeak != null ? R.litPeak : R.lit}%</small>`)}</div>`
+    return shift + sn + `<div class="scards">${card('Clinical', o.clinical, o.clinical == null ? '' : `<small>Your orders, ECGs and dispositions</small>${why('clinical', true, o.clinical)}`)}${card('Diagnoses', o.dx, o.dx == null ? '' : `<small>${R.dxRight} of ${R.dxRight + R.dxWrong} right</small>`)}${card('Radio calls', o.radio, o.radio == null ? '' : `<small>${B.right || 0} of ${(B.right || 0) + (B.wrong || 0) + (B.miss || 0)} right</small>`)}${card('Legal', o.legal, `<small>Legal risk peaked at ${(R.litPeak != null ? R.litPeak : R.lit) | 0}%</small>`)}</div>`
       + (R.solo ? `<h4>The department</h4>${dept}` : `<details class="dept"><summary>The department today (not your grade)</summary>${dept}</details>`);
   }
   const pace = R.pace ? `<p class="hint pace"><b>Rush pace:</b> ${R.pace.wait | 0} min from the door to a provider, on average. ★★★ needs ${R.pace.lim[0] | 0} or under, ★★ ${R.pace.lim[1] | 0}, ★ ${R.pace.lim[2] | 0}. In the Rush, the shift’s stars can’t beat your pace.</p>` : '';
@@ -3700,7 +3714,7 @@ function ordLogHTML(m) {
 /* Radio calls the attending got wrong or let ring out, with the plain reason. */
 function ecgLogHTML(R) {   // v0.34: the ECGs signed wrong or never signed, with the reading, after the shift; v0.36 (R5.14-07): the tracing and one line of why
   const q = R.ecg; if (!q || !q.signed && !q.unsigned) return '';
-  const L = (R.ecgLog || []).slice(0, 8);
+  const L = (Array.isArray(R.ecgLog) ? R.ecgLog : []).slice(0, 8);
   return `<h4>ECGs you signed</h4><p class="hint">${q.right | 0} of ${(q.signed | 0) + (q.unsigned | 0)} right${q.falseCath ? `; ${q.falseCath | 0} cath lab activation${q.falseCath === 1 ? '' : 's'} for no STEMI` : ''}${q.unsigned ? `; ${q.unsigned | 0} never signed` : ''}.</p>`
     + (L.length ? `<ul class="ordlog ecglog">${L.map((x, i) => `<li><b>${esc(x.name)}</b>: ${x.pick ? `you signed ${esc(E.ECG_PICK[x.pick])}` : 'never signed'}<span class="ol-w">The reading: ${esc(x.read)}.${E.ecgWhy(x.read) ? ' ' + esc(E.ecgWhy(x.read)) : ''}</span>${i < 4 ? `<button type="button" class="ecg-rev" data-act="ecgRev" data-arg="${i}" aria-label="Open ${esc(x.name)}’s ECG full screen">${ecgSVG(x.read, 'rev|' + x.name, '', x.hr)}</button>` : ''}</li>`).join('')}</ul><p class="hint">Sign within 10 minutes: a right read signed later earns nothing.</p>` : '');
 }
@@ -3868,6 +3882,7 @@ function frameBody(now) {
   }
   if (G && U.scene === 'game' && G.over) showReport();
   if (G && U.scene === 'game') ambient(G, now);
+  audioIdle(now);
   if (now - lastR > 110) { lastR = now; render(); }
 }
 function bind() {
@@ -3952,7 +3967,7 @@ function bind() {
       render();
     }
     else if ((e.key === 'n' || e.key === 'N') && U.scene === 'game' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { ACT.needNext(); render(); }
-    else if (U.scene === 'game' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && shortcut(e)) { e.preventDefault(); render(); }
+    else if (U.scene === 'game' && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && (() => { try { return shortcut(e); } catch (er) { crash(er, 'key ' + e.key); return false; } })()) { e.preventDefault(); render(); }   // R3.16-15: inside the crash guard, like a tap
   });
   // QA-17: in a shift, the phone's back button closes what is open (a selection, a sheet), or opens the pause menu, instead of leaving the game
   window.addEventListener('popstate', () => {
@@ -4014,7 +4029,7 @@ function gate(go) {
       const v = b64u(crypto.getRandomValues(new Uint8Array(32)));
       crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(h => {
         try { sessionStorage.setItem('oc-pkce', v); } catch (e) { /* private mode: the sign-in still returns, the code exchange then fails and asks again */ }
-        location.assign(`${CB.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}&code_challenge=${b64u(h)}&code_challenge_method=s256`);
+        location.assign(`${CB.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}&code_challenge=${b64u(h)}&code_challenge_method=s256&prompt=select_account`);   // R3.16-10: Use another account can pick another account
       });
     });
   };
@@ -4048,8 +4063,8 @@ function gate(go) {
     fresh(s).then(s2 => authFetch('POST', '/rest/v1/rpc/cb_tester_check', {}, s2.at).then(r => {
       if (r && r.ok === true) open();
       else if (r && r.error === 'mfa') return mfa(s2);
-      else if (r && r.error === 'not_tester') { card(`<p>${esc(s2.email || 'This Google account')} isn’t on the tester list.</p><p>Ask the person who invited you to add it, or sign in with the account they invited.</p><div class="gate-acts"><button type="button" class="big" id="gateOut">Use another account</button></div>`, ''); el.querySelector('#gateOut').addEventListener('click', () => signOut(s2)); }
-      else { store(AUTH, null); signIn(); }
+      else if (r && r.error === 'not_tester') { store('oc-gate-ok', null); card(`<p>${esc(s2.email || 'This Google account')} isn’t on the tester list.</p><p>Ask the person who invited you to add it, or sign in with the account they invited.</p><div class="gate-acts"><button type="button" class="big" id="gateOut">Use another account</button></div>`, ''); el.querySelector('#gateOut').addEventListener('click', () => signOut(s2)); }
+      else { store(AUTH, null); store('oc-gate-ok', null); signIn(); }   // R3.16-05: a server no withdraws the offline pass
       return null;
     })).catch(e => (e.kind === 'network' ? offline() : (store(AUTH, null), signIn('Sign in again.', true))));
   };

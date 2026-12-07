@@ -108,7 +108,8 @@ const CARDS = {
   urgent: { name: 'Urgent care next door', up: 'A fifth fewer walk-ins.', cost: 'It hired your float nurse: one more call-out.', fx: { walk: 0.8, callouts: 1 } },
   risk: { name: 'Risk manager on call', up: 'Each legal hit counts a quarter less.', cost: 'Medical direction calls come a quarter more often.', fx: { lit: 0.75, consult: 0.8 } },
 };
-const cardsOf = () => (Array.isArray(G.cards) ? G.cards.filter(k => CARDS[k]) : []);
+const isCard = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(CARDS, k);   // R3.16-07: not 'constructor' and the like
+const cardsOf = () => (Array.isArray(G.cards) ? G.cards.filter(isCard) : []);
 // the level with this shift's cards applied (the plain level when there are none, so a shift without cards is unchanged)
 let LVC = null, LVG = null, LVK = '';
 function lv() {
@@ -187,7 +188,7 @@ const CRED = [null, 'hosp', 'locum', 'risk', 'scribe', 'urgent', null];   // the
 const cardPool = rank => CARD_BASE.concat(CRED.slice(0, (rank | 0) + 1).filter(Boolean));
 // three different cards for a night of the week, the same for everyone on that week's seed and pool; ones already held are left out
 function cardDraw(seed, i, have, pool) {
-  const keys = (Array.isArray(pool) && pool.length ? pool.filter(k => CARDS[k]) : Object.keys(CARDS)).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
+  const keys = (Array.isArray(pool) && pool.length ? pool.filter(isCard) : Object.keys(CARDS)).filter(k => !(have || []).includes(k)); let h = seedOf(seed, 50 + i);
   for (let j = keys.length - 1; j > 0; j--) { h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D) ^ (h >>> 12); const r = (h >>> 0) % (j + 1); [keys[j], keys[r]] = [keys[r], keys[j]]; }
   return keys.slice(0, 3);
 }
@@ -1120,7 +1121,7 @@ function newGame(level, seed, opts) {
     solo: !!opts.solo && !L.train,   // v0.42 (the owner, Nov 30, 2026): one mode. The player runs the board and directs the care of the patients they choose
     scen: SCENS[opts.scen] && !L.train ? opts.scen : 'none',
     wx: WX[opts.wx] && !L.train ? opts.wx : 'clear', wxAir: [],
-    cards: Array.isArray(opts.cards) && !L.train ? opts.cards.filter(k => CARDS[k]).slice(0, 6) : [],   // v0.50: the week's cards
+    cards: Array.isArray(opts.cards) && !L.train ? opts.cards.filter(isCard).slice(0, 6) : [],   // v0.50: the week's cards
     first: opts.first && opts.solo && !L.train && !opts.code ? true : undefined,   // R5.16-11
     depth: opts.solo && !L.train && !opts.code && (opts.depth === 'story' || opts.depth === 'clinician') ? opts.depth : undefined,   // v0.52: not on class codes
   };
@@ -1359,8 +1360,8 @@ function vitalsOf(p, when) {
   v.spo2 = Math.round(Math.max(62, Math.min(100, v.spo2 + jit('o') * 0.8)));
   v.temp = Math.round(Math.max(80, Math.min(105.5, v.temp + jit('t') * 0.2)) * 10) / 10;   // v0.53: down to 80 for hypothermia
   const flags = kid
-    ? { hr: v.hr > n.hr + 30 || v.hr < n.hr - 35, bp: v.sbp < n.sbp - 16, rr: v.rr > n.rr + 10 || v.rr < n.rr - 8, spo2: v.spo2 < 94, temp: v.temp >= 100.4 }
-    : { hr: v.hr > 100 || v.hr < 50, bp: v.sbp < 100 || v.sbp > 180, rr: v.rr > 21 || v.rr < 10, spo2: v.spo2 < 94, temp: v.temp >= 100.4 };
+    ? { hr: v.hr > n.hr + 30 || v.hr < n.hr - 35, bp: v.sbp < n.sbp - 16, rr: v.rr > n.rr + 10 || v.rr < n.rr - 8, spo2: v.spo2 < 94, temp: v.temp >= 100.4 || v.temp < 96.8 }
+    : { hr: v.hr > 100 || v.hr < 50, bp: v.sbp < 100 || v.sbp > 180, rr: v.rr > 21 || v.rr < 10, spo2: v.spo2 < 94, temp: v.temp >= 100.4 || v.temp < 96.8 };   // R6.16-06: a low temperature is abnormal too
   // The trend is read off the numbers themselves: worse or better only when a person watching the monitor would see it move.
   const moved = vFar(R.v, n) - vFar(R0.v, R0.n);
   const trend = moved >= 1 ? 'worse' : moved <= -1 ? 'better' : 'steady';
@@ -5579,9 +5580,9 @@ for (const k of ['storm']) HCG_CASES.add(k);
     pitfall: 'Atropine rarely holds it. **Glucagon** and **high-dose insulin** do; give dextrose with the insulin and check the sugar often.' },
   { k: 'sickle', sys: 'heme', cc: 'Sickle cell, chest pain and fever', dx: 'Acute chest syndrome', esi: 2, src: 'w', age: [14, 35], wt: 0.6, wk: ['lab', 'xr'], tr: ['o2', 'abx', 'meds', 'blood'], con: 'hosp', pre: ['xr'], dispo: 'admit',
     need: { n: ['cxr', 'cbc', 'bmp', 'ts'], ok: ['bcx', 'lft', 'vbg', 'resp', 'ua', 'hcg'] },
-    res: { cxr: ['A new patch of pneumonia in the left lower lung', null], cbc: 'WBC 18.2, Hgb 6.4 (her usual 8.5), platelets 210', bmp: 'Na 137, K 4.1, creatinine 0.6', ts: 'B positive, antibody screen negative' },
-    find: { xr: 'A new patch of pneumonia in the left lower lung', lab: 'WBC 18.2, Hgb 6.4 (her usual 8.5)' },
-    plain: { 'A new patch of pneumonia in the left lower lung': 'a new shadow in the lung', 'WBC 18.2, Hgb 6.4 (her usual 8.5)': 'infection, and the blood count has dropped' },
+    res: { cxr: ['A new patch of pneumonia in the left lower lung', null], cbc: 'WBC 18.2, Hgb 6.4 (usual 8.5), platelets 210', bmp: 'Na 137, K 4.1, creatinine 0.6', ts: 'B positive, antibody screen negative' },
+    find: { xr: 'A new patch of pneumonia in the left lower lung', lab: 'WBC 18.2, Hgb 6.4 (usual 8.5)' },
+    plain: { 'A new patch of pneumonia in the left lower lung': 'a new shadow in the lung', 'WBC 18.2, Hgb 6.4 (usual 8.5)': 'infection, and the blood count has dropped' },
     vc: { temp: 101.8, hr: 112, rr: 24, spo2: 91 }, exam: 'Has sickle cell disease. Chest pain, cough and fever since this morning. Crackles at the left base.',
     why: 'A chest X-ray shows the new shadow. Oxygen, antibiotics for pneumonia (ceftriaxone plus azithromycin), pain control, and a transfusion: her hemoglobin has dropped. Gentle fluids. Admit.',
     req: { abx: [['ctx'], ['azith']] }, rx: { meds: ['morph', 'hydro', 'fent'] }, rxn: 'ceftriaxone and azithromycin, and pain control',
@@ -5590,7 +5591,7 @@ for (const k of ['storm']) HCG_CASES.add(k);
     pitfall: 'Don’t call it pneumonia and send them home. Oxygen, antibiotics, pain control, a transfusion and deep breathing; watch for falling oxygen.' },
 ].forEach(addCase);
 Object.assign(CONTRA_WHY, {
-  storm: { asa: 'aspirin frees more thyroid hormone into the blood' },
+  storm: { asa: 'aspirin can free more of a hormone into the blood and push the fever and heart rate higher' },   // R6.16-13: doesn't name the organ
   heat: { ibu: 'the kidneys are already strained, and it won’t bring this temperature down', ketor: 'the kidneys are already strained, and it won’t bring this temperature down' },
   hypotherm: { atropine: 'a slow heart from cold answers to rewarming, not atropine' },
   bbod: { metop: 'it slows the heart further', esmolol: 'it slows the heart further', labet: 'it slows the heart and drops the pressure further', dilt: 'it slows the heart and drops the pressure further' },  edh: { tnk: 'a head injury that is getting worse may be bleeding inside the skull, and a clot buster makes it bleed faster', heparin: 'a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster', enox: 'a head injury that is getting worse may be bleeding inside the skull, and a blood thinner makes it bleed faster', asa: 'a head injury that is getting worse may be bleeding inside the skull, and aspirin adds to the bleeding' },

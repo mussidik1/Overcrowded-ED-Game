@@ -111,7 +111,8 @@ def run(pw, W, H):
             J("(s) => { const e = document.querySelector(s); if (e) e.scrollTop = 0; }", scroll)
         total['n'] += len(seen); total['bad'] += len(bad)
         sw = J("[document.documentElement.scrollWidth, innerWidth, visualViewport.scale]")
-        if sw[0] > sw[1] + 1 or abs(sw[2] - 1) > 0.01: wide.append(f'{name} ({sw[0]} px wide, scale {sw[2]:.2f})')
+        # R2.16-04: against the phone's width too: Chromium widens its viewport to fit the page, WebKit doesn't
+        if sw[0] > min(sw[1], W) + 1 or sw[1] > W + 1 or abs(sw[2] - 1) > 0.01: wide.append(f'{name} ({sw[0]} px wide, scale {sw[2]:.2f})')
         kinds = {}
         for r in bad.values(): kinds.setdefault(r['what'], []).append(r)
         detail = '; '.join(f"{len(v)}x {k} {v[0]['w']}x{v[0]['h']} reach {v[0]['ew']}x{v[0]['eh']} \"{v[0]['text']}\"" for k, v in sorted(kinds.items(), key=lambda kv: -len(kv[1]))[:(40 if os.environ.get('SHOW') else 6)])

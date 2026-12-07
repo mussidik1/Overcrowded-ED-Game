@@ -21,3 +21,10 @@ for (const where of ['waiting', 'room']) {
 { OC.newGame('easy', 1602, { mode: 'md' }); OC.G.card = null; const p = OC.pt(OC.trainPatient('pe', 'waiting', {})); OC.toArrest(p, 't');
   for (let i = 0; i < 230 && p.arrest; i++) { OC.G.card = null; OC.step(0.1); }
   assert(!(OC.G.litPeak > 0), 'in the attending-only game an unroomed death adds no legal risk'); }
+// R6.16-06: a low temperature is flagged and shows in the vitals text
+{ OC.newGame('easy', 5300, { mode: 'md' }); OC.G.train = null; OC.G.card = null; const r = OC.G.rooms.find(x => !x.pid && /^[0-9]+$/.test(x.id) && !x.iso);
+  const p = OC.pt(OC.trainPatient('hypotherm', 'room', { room: r.id })), v = OC.vitalsOf(p);
+  assert(v.flags.temp && /Temp \d/.test(v.text), `hypothermia: the temperature is flagged and in the vitals text (${v.text})`); }
+// R3.16-07: prototype keys are never cards
+{ OC.newGame('w8', 1603, { solo: true, cards: ['constructor', 'toString', 'pizza'] });
+  assert(OC.G.cards.join() === 'pizza' && OC.cardDraw(1, 1, [], ['constructor', 'hasOwnProperty']).every(k => Object.prototype.hasOwnProperty.call(OC.CARDS, k)), 'prototype keys are never cards'); }

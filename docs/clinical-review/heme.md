@@ -8,7 +8,7 @@
 - **Workup the key requires:** cxr, cbc, bmp, ts. **Allowed, not required:** bcx, lft, vbg, resp, ua, hcg
 - **Results:**
   - cxr: A new patch of pneumonia in the left lower lung
-  - cbc: WBC 18.2, Hgb 6.4 (her usual 8.5), platelets 210
+  - cbc: WBC 18.2, Hgb 6.4 (usual 8.5), platelets 210
   - bmp: Na 137, K 4.1, creatinine 0.6
   - ts: B positive, antibody screen negative
   - bcx: Sent. Results in 1 to 2 days
