@@ -27,19 +27,22 @@ const arrivals = () => OC.G.order.map(id => OC.G.pts[id]).filter(p => p.tArrive 
 // new walk-ins (not return visits, which come from that player's own discharges): these must match all shift long on one code
 // (patients made by events, such as a VIP or a bus crash, are left out: events can be held back by what the player is doing)
 // the clinical facts "from the patient" (rhythm, stroke onset, A-fib onset, infant months) must match too, not only the case and time (R3.3-01)
-const facts = () => { const m = {}; for (const p of OC.G.order.map(id => OC.G.pts[id])) if (p.tArrive >= 0 && p.hk) m[p.hk] = `${p.ck}:${OC.codeRhythm(p)}:${p.lkw == null ? '' : p.lkw}:${OC.afOnset(p) == null ? '' : OC.afOnset(p)}:${OC.ageSex(p)}`; return m; };
+const facts = () => { const m = {}; for (const p of OC.G.order.map(id => OC.G.pts[id])) if (p.tArrive >= 0 && p.hk) m[p.hk] = `${p.ck}:${OC.codeRhythm(p)}:${p.lkw == null ? '' : p.lkw}:${OC.afOnset(p) == null ? '' : OC.afOnset(p)}:${OC.ageSex(p)}${p.pay && !p.ret ? ':' + p.pay : ''}`; return m; };   // R1.16-05: the payer too, on a week shift
 // the same patient (same stream slot, same case; one player's diversion can swap an ambulance's case) has the same facts
 const factsAgree = (x, y) => { const both = Object.keys(x).filter(k => k in y && x[k].split(':')[0] === y[k].split(':')[0]); return both.length > 0 && both.every(k => x[k] === y[k]); };
 const walkIns = () => OC.G.order.map(id => OC.G.pts[id]).filter(p => p.tArrive >= 0 && p.src !== 'ems' && !p.ret && p.ck !== 'vip' && !/^mci/.test(p.ck)).map(p => [p.ck, p.tArrive]);
 
+// mode 'solo' is the game players get (v0.42): the board by the autopilot, the doctor's calls by mdPlay (R1.16-06)
+const SOLO_CARDS = ['travel', 'quiet'];
 function play(mode, level, scen, seed, style) {
-  OC.newGame(level, seed, { mode, scen });
+  if (mode === 'solo') OC.newGame(level, seed, { solo: true, scen, cards: OC.LEVELS[level].week ? SOLO_CARDS : [] });
+  else OC.newGame(level, seed, { mode, scen });
   const acc = style === 'careless' ? 0.2 : 0.6, budget = style === 'careless' ? 1 : 2;
   let since = 0, n = 0;
   while (!OC.G.over && n++ < 16000) {
     OC.step(0.1); since += 0.1;
     if (OC.G.card) OC.botStep({ budget: 0 });
-    if (since >= 1.5) { since = 0; if (mode === 'md') OC.mdPlay({ budget: 1, acc, line: 1 }); else OC.botStep({ budget, acc }); }
+    if (since >= 1.5) { since = 0; if (mode === 'md') OC.mdPlay({ budget: 1, acc, line: 1 }); else if (mode === 'solo') { OC.botStep({ budget, acc }); OC.mdPlay({ budget: 1, acc, line: 1 }); } else OC.botStep({ budget, acc }); }
   }
   return OC.G.report;
 }
@@ -51,6 +54,7 @@ const RUNS = [];
 for (const mode of ['rn', 'md']) for (const level of ['rush', 'easy', 'med', 'hard']) RUNS.push([mode, level, 'none']);
 for (const scen of Object.keys(OC.SCENS)) if (scen !== 'none') RUNS.push(['rn', 'med', scen]);
 RUNS.push(['md', 'med', 'board']);
+for (const level of ['rush', 'med', 'w8']) RUNS.push(['solo', level, 'none']);
 for (const [mode, level, scen] of RUNS) {
   const R = play(mode, level, scen, 424242);
   const a = arrivals();
@@ -63,7 +67,7 @@ for (const [mode, level, scen] of RUNS) {
 }
 
 // ---- streams: two players on one code get the same patients at the same times
-for (const [mode, level] of [['rn', 'med'], ['rn', 'hard'], ['md', 'med']]) {
+for (const [mode, level] of [['rn', 'med'], ['rn', 'hard'], ['md', 'med'], ['solo', 'med'], ['solo', 'w8b']]) {
   play(mode, level, 'none', 777, 'normal'); const a = arrivals(), w1 = walkIns(), end1 = OC.G.t, f1 = facts();
   play(mode, level, 'none', 777, 'careless'); const b = arrivals(), w2 = walkIns(), end2 = OC.G.t, f2 = facts();
   const upTo = (w, t) => w.filter(x => x[1] <= t).map(x => `${x[0]}@${Math.round(x[1] * 10)}`).join(',');   // a fired or walked-out shift ends early
@@ -110,6 +114,13 @@ for (let i = 0; i < 20; i++) {
   mdgo(OC.G.t + 60); const a1 = fnv(JSON.stringify(OC.G));
   OC.load(JSON.parse(mid)); const cardAfter = OC.G.card && OC.G.card.eid; mdgo(OC.G.t + 60); const a2 = fnv(JSON.stringify(OC.G));
   out.save.midCode = { card: cardThen === 'code' && cardAfter === 'code', identical: a1 === a2 };
+  // R1.16-06: a week shift (cards, insurance, social work), saved with the EMTALA card open, plays on the same after a reload
+  const wgo = (to, stopAtEmtala) => { let n = 0; while (OC.G.t < to && !OC.G.over && n++ < 20000) { if (OC.G.card) { if (stopAtEmtala && OC.G.card.eid === 'emtala') return true; OC.chooseCard(OC.G.card.choices.find(x => !x.dis).k); } OC.step(0.1); if (n % 15 === 0) { OC.botStep({ budget: 2, acc: 0.6 }); OC.mdPlay({ budget: 1, acc: 0.7, line: 1 }); const q = Object.values(OC.G.pts).find(p => p.pay && p.ev === 'done' && p.loc !== 'gone' && !p.sw); if (q) OC.socialWork(q.id); } } return false; };
+  OC.newGame('w8', 4242, { solo: true, cards: SOLO_CARDS });
+  const atEm = wgo(OC.G.t + 480, true), wm = JSON.stringify(OC.G), wcard = OC.G.card && OC.G.card.eid;
+  wgo(OC.G.t + 90); const w1 = fnv(JSON.stringify(OC.G));
+  OC.load(JSON.parse(wm)); const wcard2 = OC.G.card && OC.G.card.eid; wgo(OC.G.t + 90); const w2 = fnv(JSON.stringify(OC.G));
+  out.save.week = { emtala: atEm && wcard === 'emtala' && wcard2 === 'emtala', cards: (JSON.parse(wm).cards || []).join(','), identical: w1 === w2 };
 }
 
 // ---- answers: the textbook orders for each case
@@ -177,6 +188,7 @@ inv(out.codeRuns.allRight > out.codeRuns.allWrong * 1.5, `the code's outcome fol
 inv(out.save.identical, 'a saved and reloaded shift plays on exactly like an unbroken one');
 inv(out.save.attending === 4, `an attending shift saved and reloaded plays on exactly the same (${out.save.attending} of 4 seeds)`);
 inv(out.save.midCode.card && out.save.midCode.identical, 'an attending saved mid-code finds the same rhythm-check card after the reload, and plays on the same');
+inv(out.save.week.emtala && out.save.week.cards === SOLO_CARDS.join(',') && out.save.week.identical, 'a week shift saved with its cards and the EMTALA card open finds the same card after the reload, and plays on the same');
 inv(Object.values(out.streams).every(s => s.sameEarlyArrivals), 'two players on one shift get the same walk-ins for the first two hours, however they play');
 inv(Object.values(out.streams).every(s => s.sameWalkIns), 'and the same new walk-ins all shift long');
 inv(Object.values(out.streams).every(s => s.sameFacts), 'and the same patients have the same clinical facts (rhythm, onset times, months)');

@@ -134,7 +134,9 @@ const PAY_RISK = ['self', 'mcd'];   // the payers whose discharge needs social w
 const SW_MIN = 20, SW_HOURS = [120, 600];   // social work: one patient at a time, 20 minutes each, 09:00 to 17:00
 const payOn = () => !!(G && G.solo && !G.train && (LEVELS[G.level] || {}).week);
 function payerOf(p) {
-  let h = seedOf(G.seed, 7000 + (parseInt(String(p.id).slice(1), 10) || 0)) >>> 0; const r = (h % 1000) / 1000;
+  // R1.16-05: keyed on the patient's stream key (the same walk-in for everyone on a seed), not the arrival counter, which play moves
+  let k = 0; if (p.hk) { for (const ch of String(p.hk)) k = (Math.imul(k, 31) + ch.charCodeAt(0)) >>> 0; } else k = parseInt(String(p.id).slice(1), 10) || 0;
+  const h = seedOf(G.seed, 7000 + (k % 1000003)) >>> 0, r = (h % 1000) / 1000;
   if (p.age >= 65) return r < 0.82 ? 'mcr' : r < 0.90 ? 'va' : r < 0.97 ? 'com' : 'self';
   if (p.age < 18) return r < 0.52 ? 'com' : r < 0.92 ? 'mcd' : 'self';
   return r < 0.44 ? 'com' : r < 0.68 ? 'mcd' : r < 0.86 ? 'self' : r < 0.92 ? 'va' : 'wc';
@@ -3786,6 +3788,7 @@ function returnVisit(orig) {
     wk: Array.from(new Set(orig.wk.concat(['lab']))), tr: ['fluids', 'meds'], con: 'hosp', pre: ['lab'], dispo: 'admit', find: Object.assign({}, orig.find, { lab: (orig.find.lab || 'Labs') + '; worse than last visit' }) };
   const p = makePatient(c, orig.src === 'ems' || chance(0.4) ? 'ems' : 'walk');
   p.name = orig.name; p.lang = orig.lang; p.ret = true; p.retOf = orig.id;
+  if (orig.pay) p.pay = orig.pay;   // R1.16-05: the same person, the same insurance
   p.tArrive = G.t;
   if (p.src === 'ems') { p.unit = unitName(); p.loc = 'wall'; } else { p.loc = 'triage'; G.triageQ.push(p.id); }
   onArrive(p);
