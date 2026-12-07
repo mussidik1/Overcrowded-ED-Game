@@ -87,10 +87,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(oldPost.status === 404, `and can't be written to (HTTP ${oldPost.status})`);
   const oldRead = await rpc('cb_class', { p_code: 'ZZZ-ZZZ' });
   ok(oldRead.status === 404, `reading results by class code alone is gone (HTTP ${oldRead.status})`);
-  for (const t of ['results', 'classes', 'salt', 'rate', 'migrations']) {
+  const gate47 = hj.db >= '20261202120000';   // v0.47's Google gate: the tester list holds emails, so it must be private too
+  for (const t of ['results', 'classes', 'salt', 'rate', 'migrations'].concat(gate47 ? ['testers'] : [])) {
     const r = await call(`/rest/v1/${t}?select=*&limit=1`, { headers: { 'Accept-Profile': 'codeblack' } });
     ok([400, 404, 406].includes(r.status), [400, 404, 406].includes(r.status) ? `the private ${t} table isn't reachable through the API (HTTP ${r.status})`
       : `couldn't confirm the private ${t} table is unreachable: the API answered HTTP ${r.status} (401: the key changed; 429: rate-limited), not 404 or 406`);
+  }
+  // R2.16-03: with the gate on, a deploy is no use unless Google sign-in works: the tester check must answer a signed-out caller,
+  // and Supabase Auth must have the Google provider on. With the gate off (launch) the check answers ok and Google may be off.
+  if (gate47) {
+    const tc = await rpc('cb_tester_check', {}), tj = json(tc.body) || {};
+    ok(tc.status === 200 && (tj.error === 'signed_out' || tj.ok === true), `the tester check answers a signed-out caller (${tc.status} ${tc.body.slice(0, 120)})`);
+    if (tj.error === 'signed_out') {
+      const st = await call('/auth/v1/settings'), sj = json(st.body) || {};
+      ok(st.status === 200 && !!(sj.external && sj.external.google), st.status === 200 && !!(sj.external && sj.external.google) ? 'the gate is on and Supabase Auth has Google sign-in on'
+        : `the gate is on but Supabase Auth doesn't have Google sign-in on (HTTP ${st.status}): every tester would see an error. Turn on the Google provider (supabase/README.md, "The gate: Google sign-in"), then re-run.`);
+    }
   }
   const read = await rpc('cb_class_read', { p_code: 'ZZZ-ZZZ', p_key: BAD });
   ok(read.status === 200 && (json(read.body) || {}).error === 'key', `a made-up key reads nothing (${read.status} ${read.body})`);

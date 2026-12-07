@@ -706,6 +706,9 @@ body.gated .app, body.gated #title, body.gated .screen { visibility: hidden; }
 .gate-card { width: 100%; min-width: 0; text-align: center; }   /* QA-1: a fixed track, so the card fits a 320 px phone (100% inside an auto track resolved to 420 px) */
 .gate-card .t-brand { overflow-wrap: anywhere; }
 .gate-card .t-brand { color: #fff; margin: 4px 0 10px; }
+.gate-priv { text-align: left; margin: 0 0 12px; font-size: 14px; color: #D7DCE4; }
+.gate-priv summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
+.gate-card .gate-priv p { margin: 6px 0 0; line-height: 1.4; font-size: 14px; }
 .gate-card p { font-size: 18px; opacity: .9; }
 .gate-card form { display: flex; gap: 8px; margin-top: 14px; }
 .gate-card input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 2px solid #fff; border-radius: 10px; font: 400 20px/1 var(--ui); background: #fff; color: #1B2230; }

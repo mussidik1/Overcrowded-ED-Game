@@ -538,7 +538,7 @@ function labels() {
    the room. A critical patient's badge has a red edge; the attending's own rooms a gold one. */
 /* Something for you to do: the badge swells a little all the time and gives a quick shake every couple of seconds (v0.23). */
 function nudge(l, on, amp) {
-  if (!on) { l.s.material.rotation = 0; return; }
+  if (!on || CALM) { l.s.material.rotation = 0; return; }   // R4.16-05: with reduced motion the badge keeps still (its edge colour still says so)
   const t = performance.now() / 1000, ph = t % 2.2, sh = ph < 0.5 ? Math.sin(Math.PI * ph / 0.5) : 0;
   l.px *= 1 + 0.06 * (1 + Math.sin(t * 6)) / 2 + 0.16 * sh;   // never below its own size (the 12 px floor)
   l.s.material.rotation = amp * sh * Math.sin(ph * 2 * Math.PI * 6);

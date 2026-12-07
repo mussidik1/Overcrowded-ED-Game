@@ -1,6 +1,6 @@
 # The Code Black database
 
-Code Black keeps two things on a server: class results and the private-testing password gate. Both live in a Supabase project
+Code Black keeps two things on a server: class results and the private-testing gate (Google sign-in for testers since v0.47; the password before it). Both live in a Supabase project
 (`ecpxhcqvgxizdadwumqt`, AWS us-east-1, PostgreSQL 17) that is shared with Case Room. Everything else in the game runs offline
 in the browser.
 
@@ -76,3 +76,25 @@ update public.cb_gate set pass_hash = extensions.crypt('<the password>', extensi
 ```
 
 At launch the gate goes off: `update public.cb_gate set gate_on = false where id = 1;`
+
+### The gate: Google sign-in (v0.47)
+
+Since v0.47 the game no longer asks for the password: a tester signs in with Google (Supabase Auth, PKCE), and `rpc/cb_tester_check` (migration `20261202120000_codeblack_google_gate`) lets in a Google-signed session whose email is in `codeblack.testers`. The row with `owner = true` also needs an authenticator code (the session's `aal2`). `cb_gate_on`/`cb_gate_check` stay one release for the v0.46 game. Before the v0.47 deploy, set up once:
+
+1. **Google Cloud:** an OAuth client (type Web application). Authorized redirect URI: `https://ecpxhcqvgxizdadwumqt.supabase.co/auth/v1/callback`. On the consent screen, add the testers as test users while it is in Testing, or publish it.
+2. **Supabase > Authentication > Providers > Google:** on, with that client id and secret.
+3. **Supabase > Authentication > URL Configuration:** Site URL `https://edcodeblack.com/`; Redirect URLs `https://edcodeblack.com/`, `https://edcodeblack.net/` and `https://mussidik1.github.io/Overcrowded-ED-Game/` (the game sends `redirect_to` = its own address; one not on the list falls back to the Site URL, and the sign-in then fails, because the PKCE verifier is in the other address's storage).
+4. **Supabase > Authentication > Multi-Factor:** TOTP on (the owner's row needs it).
+5. **Sign-ups:** leave "Allow new users to sign up" on (Google sign-in creates the account on first sign-in); anyone not on the list is refused by `cb_tester_check`, but still gets an account row. The privacy notice says those are deleted at launch too.
+6. **Testers**, in the SQL editor (never in this repo):
+
+```sql
+insert into codeblack.testers (email, owner) values ('<email>', false);   -- add a tester
+delete from codeblack.testers where email = '<email>';                     -- remove one (also delete their user under Authentication > Users)
+```
+
+The owner's row has `owner = true`; on the first sign-in the game shows a QR code to set up the authenticator, then asks for a code on each new sign-in.
+
+The deploy's live check (`test/db_live.js`) stops a release while the gate is on and Google sign-in isn't (it reads `/auth/v1/settings`), and checks that `codeblack.testers` isn't reachable through the API.
+
+**At launch** (when the owner says "launch"): `update public.cb_gate set gate_on = false where id = 1;`, then delete every user under Authentication > Users and `delete from codeblack.testers;`, as the privacy notice promises.
