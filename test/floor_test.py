@@ -25,5 +25,30 @@ with sync_playwright() as pw:
     ok(J("!document.querySelector('#map svg.floor') || getComputedStyle(document.getElementById('map')).display === 'none' || document.getElementById('map').offsetParent === null"), 'the flat map is never shown')
     page.locator('#btnPause, [data-act="pause"]').first.click(); page.wait_for_timeout(400)
     ok(page.locator('[data-act="three"]').count() == 0, 'the pause menu has no flat or 3D switch either')
-    ctx.close(); b.close()
+    ctx.close()
+
+    # R1.16-02: served, the 3D module loads, but the device has no WebGL. The list board takes over with a message.
+    import threading, http.server, functools
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    Q = type('Q', (http.server.SimpleHTTPRequestHandler,), {'log_message': lambda *a: None})
+    H = functools.partial(Q, directory=root)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    ctx = b.new_context(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True, service_workers='block')
+    ctx.add_init_script("try { localStorage.setItem('oc-flat', '0'); localStorage.setItem('oc-seen-first', '1'); localStorage.setItem('oc-view', 'map'); } catch (e) {}"
+                        "const _gc = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : _gc.call(this, k, o); };")
+    page = ctx.new_page(); J = page.evaluate
+    page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    page.goto('http://127.0.0.1:%d/index.html' % srv.server_address[1]); page.wait_for_timeout(800)
+    J("window.OCUI.start('easy')"); page.wait_for_timeout(600)
+    J("(() => { const U = window.OCUI.U; U.modal = null; U.paused = false; U.view = 'map'; })()")
+    for _ in range(75):
+        if J("window.OCUI.U.view") == 'list': break
+        page.wait_for_timeout(200)
+    ok(J("window.OCUI.U.view") == 'list', 'without WebGL, the served game falls back to the list board')
+    said = False
+    for _ in range(30):
+        if J("(window.OCUI.U.msgs || []).some(m => m.msg.includes('can’t run on this device')) || document.body.innerText.includes('can’t run on this device')"): said = True; break
+        page.wait_for_timeout(200)
+    ok(said, 'and says why')
+    ctx.close(); srv.shutdown(); b.close()
 finish()

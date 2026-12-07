@@ -579,14 +579,15 @@ function mapSpot(els, layerId, cls) {
 
 /* ---------- the 3D floor (v0.18): src3d/map3d.js, loaded on demand from 3d/map3d.js ----------
    The flat map keeps deciding everything; the 3D floor draws it. Since v0.20 the Orientation and lessons use it too:
-   the preceptor's rings and camera moves go through OC3D.spot and OC3D.bring. If WebGL or the files are missing, the flat map shows as before. */
+   the preceptor's rings and camera moves go through OC3D.spot and OC3D.bring. If WebGL or the files are missing, D3.failed is set and floorFallback() in ui.js shows the list board. */
 const D3 = { want: null, loading: false, failed: false };
 function use3d(G) {
   if (!U.three || !G || D3.failed || U.view !== 'map') { const m = document.getElementById('map'); if (m) m.classList.remove('ld3d'); return false; }
   if (U.scene !== 'game' && !window.OC3D) return false;   // not behind the menu: loading it there stalls the menu's taps
   const ld = on => { const m = document.getElementById('map'); if (m && m.classList.contains('ld3d') !== on) m.classList.toggle('ld3d', on); };   // v0.24.1: say so while 3D loads, so the switch isn't a surprise
   if (!window.OC3D) { load3d(); ld(!D3.failed); return false; }
-  const el = document.getElementById('map'); if (!el || !OC3D.ok) { ld(false); return false; }
+  const el = document.getElementById('map'); if (!el) { ld(false); return false; }
+  if (!OC3D.ok) { D3.failed = true; ld(false); return false; }   // no WebGL on this device: the list board takes over (R1.16-02)
   if (!el.querySelector('canvas.floor3d')) { if (!OC3D.init(el, H3D)) { D3.failed = true; return false; } if (OC3D.quality) OC3D.quality(U.q3d); if (OC3D.camera) OC3D.camera(U.cam3d); }
   if (!el.classList.contains('three')) el.classList.add('three');
   if (OC3D.wake) OC3D.wake();
@@ -605,7 +606,7 @@ const H3D = {
   live: () => U.scene === 'game' && !U.paused && !U.modal,
   on: () => floor3d() && (U.scene === 'game' || U.scene === 'title'),
   fail: (err, why) => { D3.failed = true; off3d(); if (why === 'lost') { U.noFloorSaid = true; toast('The 3D floor stopped. Showing the list board; reload to get 3D back.', 'bad'); } },
-  tap(kind, id, cx, cy, far) {
+  tap(kind, id, cx, cy, far, alts) {
     let n = null;
     if (kind === 'room') n = document.getElementById('mroom-' + id);
     else if (kind === 'zone') n = document.getElementById('mzh-' + id);
@@ -614,7 +615,8 @@ const H3D = {
     else if (kind === 'staff') n = document.querySelector(`#map [data-id="s-${id}"]`);
     if (n && far && n.dataset && n.dataset.clu) n = document.getElementById(n.dataset.clu) || n;   // zoomed out, a crowd opens its list
     U.mapTap = { t: performance.now() + 1500, x: cx, y: cy, x0: cx, y0: cy };   // the browser's own click for this tap comes later and lands on whatever opened: drop it (a busy 3D frame can delay it)
-    mapAct(n, cx, cy);
+    const many = kind === 'room' && alts && alts.length ? [n].concat(alts.map(a => document.getElementById('mroom-' + a))).filter(Boolean) : null;   // R4.16-02: two places under one fingertip
+    mapAct(n, cx, cy, many);
   },
 };
 

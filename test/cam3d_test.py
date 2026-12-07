@@ -54,6 +54,28 @@ with sync_playwright() as pw:
     J("(() => { const a = document.createElement('button'); a.dataset.act = 'cam3d'; document.body.appendChild(a); a.click(); a.remove(); })()"); page.wait_for_timeout(600)
     ok(J("OC3D.camera()") == 'top' and J("localStorage.getItem('oc-cam3d')") == 'top', 'and back to top-down')
     page.screenshot(path=os.path.join(os.path.dirname(__file__), 'shots', 'cam3d-top.png'))
+    # R4.16-01: every badge's smallest text is 12 CSS px or more at 844x390, zoomed all the way out
+    J("OC3D.zoom(0)"); page.wait_for_timeout(800)
+    mt = J("OC3D._minText()")
+    ok(mt['n'] > 30 and mt['min'] >= 12, f"3D badges: smallest text {mt['min']:.1f} px over {mt['n']} badges (12 or more), every room numbered")
+    # R4.16-02: placing a patient, a tap at a hallway bed or 12 px off it puts them there (not in the room next to it, not a nurse's card)
+    placed = 0; tried = 0
+    for hid, dx, dy in [('H1', 0, 0), ('H2', 0, -12), ('H3', 12, 0), ('H4', 0, 12)]:
+        clear()
+        pid = J(f"(() => {{ const r = OC.G.rooms.find(x => x.id === '{hid}'); if (!r || r.pid) return null; const p = Object.values(OC.G.pts).find(q => ['wall', 'waiting', 'triage'].includes(q.loc) && OC.canPlace(q, r).ok); return p ? p.id : null; }})()")
+        for _ in range(12):   # wait for someone who can go there: arrivals come in as the shift runs
+            if pid: break
+            J("for (let i = 0; i < 100; i++) OC.step(0.1); for (const q of Object.values(OC.G.pts)) if (['wall', 'triage'].includes(q.loc) && q.esi > 2 && !q.arrest) { q.reg = 'done'; q.tri = 'done'; }"); clear()   # registered and triaged, as the player would
+            pid = J(f"(() => {{ const r = OC.G.rooms.find(x => x.id === '{hid}'); if (!r || r.pid) return null; const p = Object.values(OC.G.pts).find(q => ['wall', 'waiting', 'triage'].includes(q.loc) && OC.canPlace(q, r).ok); return p ? p.id : null; }})()")
+        if not pid: continue
+        tried += 1
+        J(f"OCUI.U.sheet = null; OCUI.U.sel = {{ type: 'pt', pid: {repr(pid)} }}; OCUI.render()"); page.wait_for_timeout(500)
+        pt = J(f"OC3D.screenOf('room', '{hid}')")
+        page.touchscreen.tap(pt['x'] + dx, pt['y'] + dy); page.wait_for_timeout(500)
+        where = J(f"(OC.G.pts[{repr(pid)}] || {{}}).room || (OCUI.U.sheet && OCUI.U.sheet.type) || null")
+        if where == hid or where == 'pick': placed += 1
+        else: errors.append(f'  {hid} tapped at ({dx},{dy}): got {where}')
+    ok(tried >= 3 and placed == tried, f'3D: hallway beds take the patient at their centre and 12 px off it ({placed}/{tried})')
     b.close()
 
 print('\n'.join(checks))
