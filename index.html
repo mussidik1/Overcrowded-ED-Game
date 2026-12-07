@@ -559,7 +559,7 @@ body.mapmode .top { display: flex; flex-wrap: wrap; align-items: stretch; backgr
 body.mapmode .hud { flex: 1 1 500px; display: flex; align-items: center; gap: 10px; min-width: 0; padding: calc(5px + env(safe-area-inset-top)) 6px 6px max(10px, env(safe-area-inset-left)); }
 body.mapmode .hud-top { flex: none; gap: 8px; }
 body.mapmode .clock { margin-left: 0; font-size: 24px; }
-body.mapmode .pills { flex: 1; display: flex; gap: 5px; min-width: 0; padding: 0; }
+body.mapmode .pills { flex: 1; display: flex; gap: 5px; min-width: 0; padding: 0; overflow: hidden; }   /* R2.16-04: squeezed pills (portrait, behind the menu) never widen the page */
 body.mapmode .pill { flex: 1 1 0; flex-direction: row; align-items: center; gap: 6px; min-height: 44px; padding: 6px 9px; }
 body.mapmode .pill b { font-size: 17px; }
 body.mapmode.msgon:not(.msgover) .pill { flex: 0 0 auto; justify-content: center; }   /* a message is up: the scores are five numbers on the left, and it takes the rest */
